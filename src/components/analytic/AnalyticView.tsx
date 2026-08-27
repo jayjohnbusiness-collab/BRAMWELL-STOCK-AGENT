@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { CardContext } from "../../cards/types";
 import type { Candle, ChartRange } from "../../feed/types";
-import { hasToken } from "../../feed/token";
+import { hasLiveKey } from "../../feed";
 import { Mark } from "../../brand/Mark";
 import { Surface, symSeed, type SurfaceType } from "./Surface";
 import "../../styles/analytic.css";
@@ -182,7 +182,7 @@ function useSeries(ctx: CardContext, sym: string, range: ChartRange): { sym: str
   const last = candles[candles.length - 1]?.c ?? 0;
   const first = candles[0]?.c ?? last;
   const chg = first ? ((last - first) / first) * 100 : 0;
-  return { sym, candles, last, chg, real: fromFeed && hasToken() };
+  return { sym, candles, last, chg, real: fromFeed && hasLiveKey() };
 }
 
 export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () => void }) {

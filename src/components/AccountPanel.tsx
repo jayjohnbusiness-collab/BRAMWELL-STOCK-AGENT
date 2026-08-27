@@ -2,6 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import type { CardContext } from "../cards/types";
 import { hasToken, getToken, setToken, clearToken } from "../feed/token";
 import {
+  hasMassiveToken,
+  getMassiveToken,
+  setMassiveToken,
+  clearMassiveToken,
+} from "../feed/massiveToken";
+import {
   hasEleven,
   elevenKey,
   elevenVoice,
@@ -78,7 +84,16 @@ export function AccountPanel({ ctx, onClose }: { ctx: CardContext; onClose: () =
         </Group>
 
         <Group label="Connections">
-          <Panel title="Live market data" summary={hasToken() ? <Live>Connected</Live> : "Not connected"}>
+          <Panel
+            title="Market data · Massive"
+            summary={hasMassiveToken() ? <Live>Connected</Live> : "Not connected"}
+          >
+            <MassiveDataSection />
+          </Panel>
+          <Panel
+            title="Market data · Finnhub"
+            summary={hasToken() ? <Live>Connected</Live> : "Not connected"}
+          >
             <LiveDataSection />
           </Panel>
           <Panel title="Natural voice" summary={hasEleven() ? <Live>On</Live> : "Off"}>
@@ -165,6 +180,73 @@ function countLabel(n: number, noun: string, empty: string): string {
 
 function themeLabel(t: Theme): string {
   return t === "light" ? "Light" : t === "glass" ? "Glass" : "Dark";
+}
+
+/* ------------------------------------------------------ Live data (Massive) */
+
+function MassiveDataSection() {
+  const connected = hasMassiveToken();
+  const [key, setKey] = useState("");
+
+  function connect(e: React.FormEvent) {
+    e.preventDefault();
+    const k = key.trim();
+    if (!k) return;
+    setMassiveToken(k);
+    // The feed reads the key when it's constructed, so a reload swaps
+    // simulated data for live cleanly.
+    window.location.reload();
+  }
+
+  function disconnect() {
+    clearMassiveToken();
+    window.location.reload();
+  }
+
+  if (connected) {
+    const masked = maskKey(getMassiveToken());
+    return (
+      <div className="account-live">
+        <p className="account-line">
+          <span className="live-dot" aria-hidden="true" /> Connected to Massive
+          <span className="account-muted"> · {masked}</span>
+        </p>
+        <p className="account-muted" style={{ margin: 0, fontSize: "0.8rem" }}>
+          Massive is used ahead of Finnhub whenever its key is set.
+        </p>
+        <button type="button" className="chip" onClick={disconnect}>
+          Disconnect
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="account-live">
+      <p className="account-muted" style={{ margin: 0 }}>
+        Paste a{" "}
+        <a href="https://massive.com" target="_blank" rel="noreferrer" style={{ color: "var(--brass)" }}>
+          Massive
+        </a>{" "}
+        market-data key for live US prices. It's stored only in this browser — use a key with a tight
+        plan cap.
+      </p>
+      <form onSubmit={connect} className="account-live-form">
+        <input
+          aria-label="Massive API key"
+          type="password"
+          placeholder="Massive API key"
+          value={key}
+          onChange={(e) => setKey(e.target.value)}
+          autoComplete="off"
+          spellCheck={false}
+        />
+        <button type="submit" className="btn" disabled={!key.trim()}>
+          Connect
+        </button>
+      </form>
+    </div>
+  );
 }
 
 /* -------------------------------------------------------------- Live data */

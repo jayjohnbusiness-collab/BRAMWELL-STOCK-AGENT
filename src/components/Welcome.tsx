@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Mark } from "../brand/Mark";
-import { hasToken } from "../feed/token";
+import { hasLiveKey } from "../feed";
 import "../styles/welcome.css";
 
 /*
@@ -17,7 +17,7 @@ export function Welcome({
   onConnect: () => void;
 }) {
   const startRef = useRef<HTMLButtonElement>(null);
-  const connected = hasToken();
+  const connected = hasLiveKey();
 
   useEffect(() => {
     startRef.current?.focus();

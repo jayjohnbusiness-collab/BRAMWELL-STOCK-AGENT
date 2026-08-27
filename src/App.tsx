@@ -16,12 +16,11 @@ import type { Instrument, ScreenPayload } from "./agent/types";
 import { learnedAnswer, teach } from "./agent/learned";
 import { understandingEnabled, understand, translate } from "./agent/understand";
 import { getLang, isEnglish } from "./agent/lang";
-import { createFeed } from "./feed";
+import { createFeed, hasLiveKey } from "./feed";
 import { createAttributor } from "./attribution";
 import { useMarketFeed } from "./hooks/useMarketFeed";
 import { useVoice } from "./hooks/useVoice";
 import { loadWatchlist, saveWatchlist, loadCustom, saveCustom } from "./watchlist/storage";
-import { hasToken } from "./feed/token";
 import { TriggerStore } from "./triggers/store";
 import { firedLine, triggerFires, type Trigger, type TriggerKind } from "./triggers/types";
 import { fireNotification, notifyState, requestNotify } from "./notify";
@@ -631,7 +630,7 @@ export default function App() {
     }
     return {
       ok: false,
-      message: hasToken()
+      message: hasLiveKey()
         ? `I couldn't find anything under "${text.trim()}", I'm afraid.`
         : `Connect live data and I'll add "${text.trim()}" for you.`,
     };
@@ -681,8 +680,8 @@ export default function App() {
   // The live-feed status detail, shown beside the "Live data" badge. The badge
   // already carries the words "Live data", so this line drops that prefix.
   const liveError =
-    hasToken() && feedStatus != null && feedStatus.ok === 0 && feedStatus.failed > 0;
-  const liveDetail = !hasToken()
+    hasLiveKey() && feedStatus != null && feedStatus.ok === 0 && feedStatus.failed > 0;
+  const liveDetail = !hasLiveKey()
     ? null
     : feedStatus == null
       ? "connecting…"
