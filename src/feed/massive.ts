@@ -17,12 +17,15 @@ import { SEED } from "../agent/seed";
  *
  * Massive is a Polygon.io-compatible market-data API — same base shapes, same
  * endpoints — so this adapter speaks that dialect. Notes, kept honest:
+ *   - Massive (like Polygon) sends no CORS headers, so a browser can't call it
+ *     directly — the response is blocked before our code sees it. Two modes:
+ *       · Proxied (production): baseUrl points at the market-data proxy (see
+ *         /proxy), which holds the key server-side and forwards the call. No key
+ *         in the browser, no CORS wall.
+ *       · Direct: baseUrl is api.massive.com and the key rides in the `apiKey`
+ *         query string. Works only where CORS isn't enforced (server/tests).
  *   - Quotes come from the batched snapshot endpoint: one call covers every
  *     symbol, so a poll is a single request rather than a fan-out.
- *   - The key rides in the `apiKey` query string (not a Bearer header) so the
- *     browser doesn't trigger a CORS preflight — the same trade-off the Finnhub
- *     adapter makes. A production deployment should proxy this through a backend
- *     instead of shipping any key to the browser.
  *   - Indices aren't part of the US-stocks snapshot, so we skip them and leave
  *     those rows to their registry defaults.
  *   - Earnings dates aren't part of the core stocks API, so events() returns
@@ -32,7 +35,14 @@ import { SEED } from "../agent/seed";
  * lastDiagnostics() reports how the most recent poll went, so the UI can show
  * whether live data is actually flowing and why not when it isn't.
  */
-const BASE = "https://api.massive.com";
+const DIRECT_BASE = "https://api.massive.com";
+
+export interface MassiveOptions {
+  /** API base. Direct: https://api.massive.com. Proxied: your market-proxy URL. */
+  baseUrl?: string;
+  /** The Massive key, for direct calls. Omit in proxy mode — the worker holds it. */
+  apiKey?: string;
+}
 
 /** Massive is Polygon-shaped; these are the pieces of its snapshot we read. */
 interface Snap {
@@ -56,17 +66,23 @@ export class MassiveFeed implements Feed {
   readonly pollMs = 15_000;
 
   private diag: FeedDiagnostics = { ok: 0, failed: 0 };
+  private readonly base: string;
+  private readonly apiKey: string;
 
-  constructor(private readonly token: string) {}
+  constructor(opts: MassiveOptions = {}) {
+    this.base = (opts.baseUrl ?? DIRECT_BASE).replace(/\/$/, "");
+    this.apiKey = opts.apiKey ?? "";
+  }
 
   lastDiagnostics(): FeedDiagnostics {
     return this.diag;
   }
 
   private url(path: string, params: Record<string, string> = {}): string {
-    const u = new URL(BASE + path);
+    const u = new URL(this.base + path);
     for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
-    u.searchParams.set("apiKey", this.token);
+    // Direct mode carries the key; proxy mode leaves it to the worker.
+    if (this.apiKey) u.searchParams.set("apiKey", this.apiKey);
     return u.toString();
   }
 

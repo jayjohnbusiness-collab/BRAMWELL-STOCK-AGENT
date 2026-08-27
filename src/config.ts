@@ -9,3 +9,14 @@
  * without editing this file.
  */
 export const UNDERSTAND_PROXY = (import.meta.env.VITE_UNDERSTAND_PROXY ?? "").trim();
+
+/*
+ * MARKET_PROXY — the URL of your deployed market-data proxy (see /proxy). Set it
+ * to serve live Massive (massive.com) prices to every user through your server,
+ * which holds ONE Massive key server-side — no one enters a key, and it sidesteps
+ * the browser CORS wall that blocks calling Massive directly. Leave it empty to
+ * fall back to a user's own pasted key (Finnhub, which permits browser calls).
+ * Can also be provided at build time via VITE_MARKET_PROXY without editing this
+ * file. No trailing slash.
+ */
+export const MARKET_PROXY = (import.meta.env.VITE_MARKET_PROXY ?? "").trim().replace(/\/$/, "");

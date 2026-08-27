@@ -36,7 +36,7 @@ describe("MassiveFeed.quotes", () => {
         },
       ],
     });
-    const feed = new MassiveFeed("k");
+    const feed = new MassiveFeed({ apiKey: "k" });
     const quotes = await feed.quotes(["AAPL"]);
     expect(quotes).toHaveLength(1);
     expect(quotes[0].symbol).toBe("AAPL");
@@ -50,7 +50,7 @@ describe("MassiveFeed.quotes", () => {
     stubFetch({
       tickers: [{ ticker: "MSFT", todaysChangePerc: -1, day: { c: 410.25 }, prevDay: {} }],
     });
-    const feed = new MassiveFeed("k");
+    const feed = new MassiveFeed({ apiKey: "k" });
     const quotes = await feed.quotes(["MSFT"]);
     expect(quotes[0].price).toBe(410.25);
     expect(quotes[0].prevChangePct).toBeUndefined(); // no prior open/close
@@ -63,7 +63,7 @@ describe("MassiveFeed.quotes", () => {
         { ticker: "MSFT", todaysChangePerc: 1, lastTrade: { p: 200 } },
       ],
     });
-    const feed = new MassiveFeed("k");
+    const feed = new MassiveFeed({ apiKey: "k" });
     await feed.quotes(["AAPL", "MSFT", "SPX"]); // SPX is a seeded index
     expect(fetchFn).toHaveBeenCalledTimes(1); // one batched request
     const url = (fetchFn as unknown as { mock: { calls: string[][] } }).mock.calls[0][0];
@@ -73,11 +73,21 @@ describe("MassiveFeed.quotes", () => {
 
   it("reports the reason on an HTTP error, and returns no quotes", async () => {
     stubFetch({}, false, 401);
-    const feed = new MassiveFeed("k");
+    const feed = new MassiveFeed({ apiKey: "k" });
     const quotes = await feed.quotes(["AAPL"]);
     expect(quotes).toEqual([]);
     const diag = feed.lastDiagnostics();
     expect(diag.ok).toBe(0);
     expect(diag.error).toMatch(/unauthorized/);
+  });
+
+  it("hits the proxy base and never leaks a key when proxied", async () => {
+    const fetchFn = stubFetch({ tickers: [{ ticker: "AAPL", todaysChangePerc: 1, lastTrade: { p: 100 } }] });
+    const feed = new MassiveFeed({ baseUrl: "https://bramwell-market.example.dev" });
+    await feed.quotes(["AAPL"]);
+    const url = (fetchFn as unknown as { mock: { calls: string[][] } }).mock.calls[0][0];
+    expect(url).toContain("https://bramwell-market.example.dev/v2/snapshot"); // proxy base
+    expect(url).not.toContain("apiKey"); // the worker injects it, not us
+    expect(url).not.toContain("api.massive.com");
   });
 });

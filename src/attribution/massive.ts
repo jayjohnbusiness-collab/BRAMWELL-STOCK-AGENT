@@ -5,29 +5,41 @@ import { attributeFromNews, mentionsInstrument } from "./attribute";
 /*
  * The real attributor for Massive (massive.com) company-news.
  *
- * Massive is Polygon-compatible, so news comes from /v2/reference/news. It runs
- * the same pure rule as every other attributor, so the anti-fabrication
- * guarantee is identical: a grounded cause from a real headline, or null. It
- * never generates prose about the move — it only relays what a named outlet
- * actually published, and flags thin sourcing as unconfirmed. On any error it
- * returns null (silence), never a guess.
+ * Massive is Polygon-compatible, so news comes from /v2/reference/news. Like the
+ * feed it runs proxied (baseUrl = market proxy, key held server-side) or direct
+ * (baseUrl = api.massive.com, key in the query). It runs the same pure rule as
+ * every other attributor, so the anti-fabrication guarantee is identical: a
+ * grounded cause from a real headline, or null. It never generates prose about
+ * the move — it only relays what a named outlet actually published, and flags
+ * thin sourcing as unconfirmed. On any error it returns null (silence), never a
+ * guess.
  */
-const BASE = "https://api.massive.com";
+const DIRECT_BASE = "https://api.massive.com";
+
+export interface MassiveAttributorOptions {
+  baseUrl?: string;
+  apiKey?: string;
+}
 
 export class MassiveNewsAttributor implements Attributor {
   readonly name = "massive";
+  private readonly base: string;
+  private readonly apiKey: string;
 
-  constructor(private readonly token: string) {}
+  constructor(opts: MassiveAttributorOptions = {}) {
+    this.base = (opts.baseUrl ?? DIRECT_BASE).replace(/\/$/, "");
+    this.apiKey = opts.apiKey ?? "";
+  }
 
   async attribute(input: AttributionInput): Promise<Cause | null> {
     try {
       const now = Date.now();
-      const u = new URL(BASE + "/v2/reference/news");
+      const u = new URL(this.base + "/v2/reference/news");
       u.searchParams.set("ticker", input.symbol.toUpperCase());
       u.searchParams.set("order", "desc");
       u.searchParams.set("sort", "published_utc");
       u.searchParams.set("limit", "20");
-      u.searchParams.set("apiKey", this.token);
+      if (this.apiKey) u.searchParams.set("apiKey", this.apiKey);
       const res = await fetch(u.toString());
       if (!res.ok) return null;
       const d = (await res.json()) as {

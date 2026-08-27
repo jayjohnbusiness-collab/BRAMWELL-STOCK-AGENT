@@ -36,6 +36,11 @@ jobs:
           # VITE_UNDERSTAND_PROXY to turn on AI understanding and multilingual
           # replies for everyone. Empty (unset) simply keeps those off.
           VITE_UNDERSTAND_PROXY: ${{ vars.VITE_UNDERSTAND_PROXY }}
+          # The market-data proxy URL (see /proxy). Set it under
+          # Settings → Secrets and variables → Actions → Variables as
+          # VITE_MARKET_PROXY to serve live Massive prices to everyone through
+          # your worker. Empty (unset) falls back to a user's own Finnhub key.
+          VITE_MARKET_PROXY: ${{ vars.VITE_MARKET_PROXY }}
       - uses: actions/configure-pages@v5
         with:
           # Enable Pages automatically on first run (works for public repos, or

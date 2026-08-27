@@ -7,6 +7,7 @@ import {
   setMassiveToken,
   clearMassiveToken,
 } from "../feed/massiveToken";
+import { usingMarketProxy } from "../feed";
 import {
   hasEleven,
   elevenKey,
@@ -86,7 +87,15 @@ export function AccountPanel({ ctx, onClose }: { ctx: CardContext; onClose: () =
         <Group label="Connections">
           <Panel
             title="Market data · Massive"
-            summary={hasMassiveToken() ? <Live>Connected</Live> : "Not connected"}
+            summary={
+              usingMarketProxy() ? (
+                <Live>Managed</Live>
+              ) : hasMassiveToken() ? (
+                <Live>Connected</Live>
+              ) : (
+                "Not connected"
+              )
+            }
           >
             <MassiveDataSection />
           </Panel>
@@ -185,6 +194,7 @@ function themeLabel(t: Theme): string {
 /* ------------------------------------------------------ Live data (Massive) */
 
 function MassiveDataSection() {
+  const managed = usingMarketProxy();
   const connected = hasMassiveToken();
   const [key, setKey] = useState("");
 
@@ -203,19 +213,37 @@ function MassiveDataSection() {
     window.location.reload();
   }
 
+  // Managed proxy: live prices for everyone, no key to enter.
+  if (managed) {
+    return (
+      <div className="account-live">
+        <p className="account-line">
+          <span className="live-dot" aria-hidden="true" /> Live prices on
+          <span className="account-muted"> · served by Bramwell</span>
+        </p>
+        <p className="account-muted" style={{ margin: 0, fontSize: "0.8rem" }}>
+          Live US prices come through Bramwell's market-data proxy, which holds the Massive key
+          server-side — nothing to set up, and used ahead of Finnhub.
+        </p>
+      </div>
+    );
+  }
+
   if (connected) {
     const masked = maskKey(getMassiveToken());
     return (
       <div className="account-live">
         <p className="account-line">
-          <span className="live-dot" aria-hidden="true" /> Connected to Massive
+          <span className="live-dot" aria-hidden="true" /> Massive key stored
           <span className="account-muted"> · {masked}</span>
         </p>
         <p className="account-muted" style={{ margin: 0, fontSize: "0.8rem" }}>
-          Massive is used ahead of Finnhub whenever its key is set.
+          Note: Massive blocks direct browser calls (CORS), so a pasted key only works where that
+          isn't enforced. For live prices in the browser, deploy the market-data proxy (see
+          <code> /proxy</code>) — or use Finnhub below.
         </p>
         <button type="button" className="chip" onClick={disconnect}>
-          Disconnect
+          Remove key
         </button>
       </div>
     );
@@ -224,12 +252,13 @@ function MassiveDataSection() {
   return (
     <div className="account-live">
       <p className="account-muted" style={{ margin: 0 }}>
-        Paste a{" "}
         <a href="https://massive.com" target="_blank" rel="noreferrer" style={{ color: "var(--brass)" }}>
           Massive
         </a>{" "}
-        market-data key for live US prices. It's stored only in this browser — use a key with a tight
-        plan cap.
+        serves live US prices, but blocks direct browser calls (CORS). The clean way in is the
+        market-data proxy (see <code>/proxy</code>): it holds one Massive key server-side and every
+        user gets live data — no key here. A pasted key below is kept only in this browser and works
+        only where CORS isn't enforced.
       </p>
       <form onSubmit={connect} className="account-live-form">
         <input
@@ -242,7 +271,7 @@ function MassiveDataSection() {
           spellCheck={false}
         />
         <button type="submit" className="btn" disabled={!key.trim()}>
-          Connect
+          Store key
         </button>
       </form>
     </div>

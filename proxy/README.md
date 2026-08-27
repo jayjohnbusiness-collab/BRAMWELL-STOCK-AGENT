@@ -1,4 +1,16 @@
-# Bramwell understanding proxy
+# Bramwell proxies
+
+This folder holds two small, independent serverless endpoints. Deploy either,
+both, or neither:
+
+- **Understanding proxy** — one Anthropic key server-side, so AI understanding
+  and multilingual replies work for every user. (Below.)
+- **Market-data proxy** — one Massive (massive.com) key server-side, so live US
+  prices work in the browser despite Massive's CORS wall. ([Jump ↓](#market-data-proxy-massive).)
+
+---
+
+# Understanding proxy
 
 A tiny serverless endpoint that holds **one** Anthropic API key server-side so
 Bramwell's AI-understanding **and** multilingual replies work for **every**
@@ -97,3 +109,70 @@ request.
   on a local miss. Set a spend cap on the Anthropic key for peace of mind.
 - The BYO-key mode still works when no proxy is configured (useful for local
   testing) — see `src/agent/understand.ts`.
+
+---
+
+# Market-data proxy (Massive)
+
+Massive (massive.com) is a Polygon.io-compatible market-data API, and like
+Polygon it sends **no CORS headers** — so the browser blocks the response and
+the app can never read a live price by calling Massive directly. This proxy is
+the fix: a **narrow, read-only relay** that holds **one** Massive key
+server-side and forwards the app's `GET`s to `api.massive.com`, adding the key.
+The browser never sees the key, and there's no CORS wall because the call now
+comes from your server.
+
+It is deliberately locked down: `GET` only, host fixed to `api.massive.com`, and
+only the exact endpoints the app reads (snapshot, ticker reference, news,
+aggregates, dividends) — anything else is refused, so it can't be turned into an
+open proxy.
+
+**Contract**
+
+```
+GET <market-proxy-url>/v2/snapshot/locale/us/markets/stocks/tickers?tickers=AAPL,MSFT
+200 OK   { "tickers": [ … ] }        # forwarded verbatim from Massive
+```
+
+## Option A — Cloudflare Workers
+
+From this `/proxy` folder, using the market config file explicitly:
+
+```bash
+wrangler login
+wrangler secret put MASSIVE_API_KEY -c wrangler.market.toml   # paste your massive.com key
+wrangler deploy -c wrangler.market.toml
+```
+
+Wrangler prints a URL like `https://bramwell-market.<you>.workers.dev` — that's
+your market-proxy URL. Edit `ALLOWED_ORIGINS` in `wrangler.market.toml` only if
+your site lives somewhere other than the GitHub Pages origin. (Recommended: add
+a rate-limiting rule on this Worker too.)
+
+## Option B — Vercel
+
+The catch-all function lives at `proxy/vercel/api/market/[...path].js`.
+
+1. `cd proxy/vercel && vercel` (or import the folder in the Vercel dashboard).
+2. In **Settings → Environment Variables**, add:
+   - `MASSIVE_API_KEY` = your massive.com key
+   - `ALLOWED_ORIGINS` = `https://jayjohnbusiness-collab.github.io`
+3. Deploy. Your market-proxy URL is `https://<project>.vercel.app/api/market`.
+
+## Point the app at it
+
+1. GitHub → **Settings → Secrets and variables → Actions → Variables → New
+   repository variable**.
+2. Name `VITE_MARKET_PROXY`, value your market-proxy URL (the Worker root URL,
+   or the Vercel `…/api/market` base — **no trailing slash**).
+3. Re-run the deploy (push to `main`, or **Actions → Run workflow**).
+
+Once redeployed, **Account → Market data · Massive** reads "Live prices on ·
+served by Bramwell" with no key field, and every visitor gets live Massive
+prices. Massive is used ahead of Finnhub whenever the proxy is set.
+
+- **Cost:** one snapshot call per 15s poll (all symbols in a single request),
+  plus occasional detail/news/chart calls. Set a plan cap on the Massive key.
+- Without `VITE_MARKET_PROXY`, the app falls back to a user's own **Finnhub**
+  key (which permits browser calls). A pasted Massive key is kept but only works
+  where CORS isn't enforced — see `src/feed/massive.ts`.
