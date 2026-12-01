@@ -1,0 +1,131 @@
+# The Study on mobile — build plan (A-hybrid)
+
+A phone-native reflow of The Study (`AnalyticView`), built to the approved
+**A-hybrid** mockup: one vertical scroll, the active reading given a full-height
+hero, the mood read on top, sticky reading tabs, and **reading-specific**
+supporting panels. Everything here engages only under the app's existing
+`max-width: 860px` breakpoint; the desktop cockpit is left byte-for-byte
+unchanged.
+
+Mockups this plan builds to:
+- Reading modes — Vol / Liquidity / Corr visuals.
+- A-hybrid layout — scroll + hero swap, two states.
+
+## The core decision: a branched mobile tree, not a CSS reflow
+
+The desktop Study is a fixed 3-column cockpit — a 3D point-cloud surface in the
+centre, a Regime rail, an Order-Flow ledger, and a chart band. Its only current
+"mobile" behaviour is a `max-width: 1040px` rule that stacks those columns; on a
+phone that stack is the thing that reads badly (the 3D stage, the ledger table,
+the absolutely-positioned peak readout and axes all crammed).
+
+CSS alone can't turn a 3D surface into a 2D smile, and can't make the panels
+change per reading. So on mobile we **render a different tree** from the same
+data: `AnalyticView` computes the shared state, then branches —
+
+- narrow (`≤860px`) → `<StudyMobile …/>` (new)
+- otherwise → the existing cockpit JSX, untouched
+
+The branch is gated by a `useIsNarrow(860)` matchMedia hook. The desktop
+`1040px` stack still serves the 861–1040 band (small tablets / landscape).
+
+## The mobile scroll, top to bottom
+
+1. **Header** — back · `BRAMWELL` · The Study · live clock. Compact, not sticky.
+2. **Sticky tabs** — Vol / Liquidity / Corr, pinned as you scroll. Switching
+   swaps only the hero; everything else holds.
+3. **Mood strip** — "Risk appetite 68 · Risk-on · expanding" with the meter,
+   compact. Reading-agnostic (kept, per the decision).
+4. **Name rail** — a horizontal chip scroller of the held watchlist that sets
+   the focused symbol (the whole Study keys off `selected`, so switching has to
+   live near the top; the desktop does this through the ledger, which the phone
+   drops). The active chip is the steel accent.
+5. **Hero** — the active reading's 2D analytical visual at full width, with its
+   figure strip directly beneath. Swaps with the tab.
+6. **Reading-specific panels** — two supporting cards whose content changes with
+   the reading (see table below).
+7. **Intraday chart** — the existing `LuminousChannel` with its 1D/1W/1M range
+   tabs. Reading-agnostic, real price data.
+8. **Metrics** — the existing three cards (Momentum / Trend / Range). Reading-
+   agnostic, real price data.
+9. **Footer** — the honest data-source line (Finnhub · live / Simulated), plus
+   the "these readings describe the market — they never advise" note.
+
+The mono/semantic toggle is **dropped on mobile** — the 2D visuals render in
+their fixed Night palette (steel accent, green/red figures). It stays a desktop
+power-user control.
+
+## The three readings (hero + figures + panels)
+
+Each reading is a small self-contained module: a hero visual, a 4-up figure
+strip, and its own two panels.
+
+| Reading | Hero visual | Figures | Panels (reading-specific) |
+|---|---|---|---|
+| **Vol** | Implied-vol smile (SVG U-curve, ATM dot, strike/IV axes) | ATM IV · Peak σ · 25Δ skew · Term slope | Key levels (R/pivot/S) · Unusual flow (σ calls/puts) |
+| **Liquidity** | Market-depth chart (mirrored bid/ask around mid) | Spread · Imbalance · Depth ±1% · Top size | Key levels · Book wall (bid/ask size) |
+| **Corr** | Correlation heatmap (held names, ρ-coloured cells) | Book ρ · Concentration · Tightest pair · Loosest pair | Pair watch (tightest/loosest) · Concentration (sector %) |
+
+## Data honesty (what's real, what's illustrative)
+
+- **Corr is computable from real data** — correlation of daily returns across the
+  held names, from the feed's candle history. Wired in Phase 2 (needs one candle
+  fetch per held name; cached).
+- **Vol and Liquidity need data the feeds don't carry** — options IV and
+  order-book depth. Until the Massive proxy is deployed, their heroes and figures
+  are **derived deterministically** from the selected name (the same `symSeed`
+  the desktop surface already uses, so mobile and desktop agree), and each hero
+  carries a small "illustrative · live when Massive connected" caption. When the
+  proxy lands, swap the derivation for the real snapshot/chain call behind the
+  same component API.
+- The chart band and metrics are already real (price-derived) on any feed.
+
+## Build phases
+
+### Phase 1 — shell + readings (deterministic data)
+- `useIsNarrow(860)` hook; branch `AnalyticView` to `<StudyMobile/>`.
+- `StudyMobile.tsx`: the scroll skeleton (header, sticky tabs, mood strip, name
+  rail, hero slot, panel slot, chart band, metrics, footer). Reuse the existing
+  `LuminousChannel` and `Metrics` (lift them to exports if needed).
+- `readings.tsx`: `VolSmile`, `DepthChart`, `CorrMatrix` SVG components + a
+  `readingData(surface, selected, held, selInst)` helper returning
+  `{ hero, figures, panels }`. Deterministic `symSeed` source for Vol/Liquidity;
+  Corr uses placeholder ρ in this phase.
+- `study-mobile.css`: all styles scoped to a `.ana-m` root so they can't touch
+  the desktop cockpit; Night palette inherited from `.ana`.
+- Ensure the mobile tab bar is hidden beneath the Study (raise `.ana` z-index
+  above `.m-tabbar`, or hide the bar while Study is open).
+- Safe-area: the scroll pads `env(safe-area-inset-bottom)` so the last card
+  clears the home indicator.
+
+### Phase 2 — real correlation
+- Compute Book ρ, the matrix, tightest/loosest, and concentration from the held
+  names' candle returns (`ctx.candles(sym, "1M")` per name, cached; graceful
+  fallback to the deterministic placeholder when history is thin).
+- Corr becomes the first fully-live reading on mobile.
+
+### Phase 3 — polish + a11y
+- Tab switch animates the hero swap (respract `prefers-reduced-motion`).
+- Focus order, `aria-pressed` on tabs, the name rail as a proper radiogroup,
+  the help-dot definitions carried over.
+- Empty/thin states: one held name (Corr trivial → encourage state), no feed.
+
+## Backlog (unchanged, still relevant)
+- **Massive proxy → real Vol & Liquidity.** Deploying the market proxy unlocks
+  the options chain (IV smile) and order-book depth; swap the deterministic
+  derivation for live calls behind the reading components' API.
+- **Chart range tabs** already exist in the band; multi-day history still needs
+  the proxy's candle endpoint on the free Finnhub tier.
+- **Rotate the ElevenLabs voice key** (pasted in chat earlier; lives only in
+  browser localStorage).
+
+## Verification (every phase)
+- `npm test` — 227 passing stays green; add tests for `readingData` (figure
+  derivation, matrix sizes to held count, Corr from returns in Phase 2).
+- Playwright local, mobile viewport: open Study → tabs swap the hero in place
+  while mood strip + name rail hold; panels change per reading; chart + metrics
+  render; no clipping; bottom clears the home indicator.
+- Playwright desktop regression: the cockpit is visually unchanged.
+- `npm run build` + typecheck clean.
+- Deploy on `claude/new-session-lmgv9o` → ff-merge → Pages; verify on the device
+  URL before calling it done.
