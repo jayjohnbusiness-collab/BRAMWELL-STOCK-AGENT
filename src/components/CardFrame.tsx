@@ -8,6 +8,7 @@ import type { CardSize } from "../cards/types";
  */
 export function CardFrame({
   title,
+  cardType,
   size,
   onCycleSize,
   onRemove,
@@ -21,6 +22,8 @@ export function CardFrame({
   children,
 }: {
   title: string;
+  /** The card's type, exposed as data-card-type for styling hooks. */
+  cardType?: string;
   size: CardSize;
   onCycleSize: () => void;
   onRemove: () => void;
@@ -44,6 +47,7 @@ export function CardFrame({
     <section
       ref={setRef}
       className={`card board-card size-${size}${dragging ? " dragging" : ""}`}
+      data-card-type={cardType}
       onDragOver={(e) => {
         e.preventDefault();
         e.dataTransfer.dropEffect = "move";

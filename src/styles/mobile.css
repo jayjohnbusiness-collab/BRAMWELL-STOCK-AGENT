@@ -62,6 +62,12 @@
     gap: 0;
   }
 
+  /* The Home hero already shows the portfolio, so the Portfolio board card is
+     redundant on the phone — hide it there. */
+  .board-card[data-card-type="portfolio"] {
+    display: none;
+  }
+
   /* --- Home hero --- */
   .m-hero {
     background: linear-gradient(180deg, var(--paper) 0%, color-mix(in srgb, var(--paper) 70%, var(--ground)) 100%);

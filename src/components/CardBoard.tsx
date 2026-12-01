@@ -134,6 +134,7 @@ export function CardBoard({ ctx }: { ctx: CardContext }) {
           <CardFrame
             key={c.id}
             title={CARD_META[c.type].title}
+            cardType={c.type}
             size={c.size}
             onCycleSize={() => cycleSize(c.id)}
             onRemove={() => remove(c.id)}
