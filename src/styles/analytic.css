@@ -248,3 +248,145 @@
   .ana-pane { height: 200px; }
   .ana { overflow-y: auto; }
 }
+
+/* ======================================================================
+   Reading Room — the calm, one-reading-at-a-time desktop Study (Direction A).
+   Reuses the .ana tokens; the header reuses .ana-top / .ana-seg / .ana-close.
+   ====================================================================== */
+.ana-rr {
+  display: flex;
+  flex-direction: column;
+}
+.rr-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0;
+  padding: 40px 32px 48px;
+}
+
+/* focused-name pills */
+.rr-names {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 26px;
+}
+.rr-name {
+  font-family: var(--m);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--dim);
+  background: transparent;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  padding: 5px 13px;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.rr-name:hover { color: var(--ink); }
+.rr-name.on {
+  color: var(--ink);
+  background: rgba(95, 147, 207, 0.16);
+  border-color: rgba(95, 147, 207, 0.4);
+}
+.rr-name:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--void), 0 0 0 4px var(--live); }
+
+.rr-kicker {
+  font-family: var(--m);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--live);
+  margin-bottom: 14px;
+}
+.rr-q {
+  font-family: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.7rem, 3.2vw, 2.3rem);
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  margin: 0 0 30px;
+  max-width: 22ch;
+  text-wrap: balance;
+}
+
+/* the visual */
+.rr-viz {
+  position: relative;
+  width: 100%;
+  max-width: 660px;
+  min-height: 236px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: rr-fade 0.4s ease;
+}
+@keyframes rr-fade {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .rr-viz { animation: none; } }
+.rr-viz .anm-svg { width: 100%; height: 236px; display: block; }
+.rr-peak {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  pointer-events: none;
+}
+.rr-peak-n { display: block; font-family: var(--m); font-weight: 600; font-size: 1.7rem; color: var(--ink); }
+.rr-peak-l { display: block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); margin-top: 2px; }
+
+/* correlation heatmap in the reading room — kept compact so it never crowds
+   the heading or the sentence. */
+.rr-viz .anm-cm { display: flex; flex-direction: column; gap: 4px; width: 100%; max-width: 340px; margin: 0 auto; }
+.rr-viz .anm-cm-row { display: grid; gap: 4px; align-items: center; }
+.rr-viz .anm-cm-hd,
+.rr-viz .anm-cm-rl { font-family: var(--m); font-size: 10px; color: var(--dim); text-align: center; }
+.rr-viz .anm-cm-rl { text-align: right; padding-right: 2px; }
+.rr-viz .anm-cm-cell { aspect-ratio: 1; border-radius: 5px; display: grid; place-items: center; font-family: var(--m); font-size: 10px; color: #e4edf7; }
+.rr-viz .anm-empty { color: var(--dim); font-size: 14px; line-height: 1.6; max-width: 36ch; }
+
+/* Bramwell's sentence */
+.rr-say {
+  max-width: 58ch;
+  font-size: 1.02rem;
+  line-height: 1.62;
+  color: var(--ink);
+  margin: 28px 0 30px;
+}
+
+/* quiet supporting figures */
+.rr-stats {
+  display: flex;
+  gap: 48px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.rr-stat { display: flex; flex-direction: column; gap: 5px; }
+.rr-stat-n { font-family: var(--m); font-weight: 600; font-size: 1.5rem; color: var(--ink); }
+.rr-stat-n.up { color: var(--ana-up); }
+.rr-stat-n.down { color: var(--ana-down); }
+.rr-stat-n.live { color: var(--live); }
+.rr-stat-n.warm { color: #c79a5c; }
+.rr-stat-l { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); }
+
+.rr-illus {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--m);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--faint);
+  margin: 30px 0 0;
+}
+.rr-illus.rr-live { color: var(--ana-up); }

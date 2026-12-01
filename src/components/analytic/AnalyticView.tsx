@@ -3,7 +3,9 @@ import type { CardContext } from "../../cards/types";
 import type { Candle, ChartRange } from "../../feed/types";
 import { hasLiveKey } from "../../feed";
 import { Mark } from "../../brand/Mark";
-import { Surface, symSeed, type SurfaceType } from "./Surface";
+import type { SurfaceType } from "./Surface";
+import { readingData, type Reading } from "./readings";
+import { useCorrelation } from "./correlation";
 import { useIsNarrow } from "./useIsNarrow";
 import { StudyMobile } from "./StudyMobile";
 import "../../styles/analytic.css";
@@ -18,34 +20,44 @@ import "../../styles/analytic.css";
  * liquidity depth, correlation). Fits the viewport — nothing clips.
  */
 
-const SURFACES: Record<SurfaceType, { label: string }> = {
-  iv: { label: "Vol" },
-  liquidity: { label: "Liquidity" },
-  correlation: { label: "Corr" },
+// The Study's three readings, as the "Reading Room" desktop presents them: a
+// full label for the tab, the question each one answers, and a sentence in
+// Bramwell's voice built from the reading's own figures.
+const READING_LABEL: Record<SurfaceType, string> = {
+  iv: "Volatility",
+  liquidity: "Liquidity",
+  correlation: "Correlation",
 };
+const READING_KEYS = Object.keys(READING_LABEL) as SurfaceType[];
 
-/** Titles, axes, and the peak readout — all keyed to the selected symbol. */
-function surfaceMeta(
-  type: SurfaceType,
-  sym: string,
-  base: number,
-  chg: number,
-): { title: string; sub: string; ax: string; ay: string; tag: string; val: string } {
-  const seed = symSeed(sym);
-  if (type === "liquidity") {
-    return { title: `${sym} · Liquidity Depth`, sub: "top of book", ax: "Price →", ay: "Size →", tag: "book wall", val: `$${base.toFixed(2)}` };
+function readingQuestion(key: SurfaceType, sym: string): string {
+  if (key === "liquidity") return `How easily ${sym} absorbs a trade`;
+  if (key === "correlation") return "How much your names move as one";
+  return "What the options market is pricing";
+}
+
+function figVal(r: Reading, k: string): string {
+  return r.figures.find((f) => f.k === k)?.v ?? "";
+}
+
+/** One sentence that reads the active figure in plain language — never advice. */
+function readingSay(key: SurfaceType, r: Reading, sym: string, heldCount: number): string {
+  if (key === "liquidity") {
+    const depth = figVal(r, "Depth ±1%");
+    const lean = figVal(r, "Imbalance").includes("bid");
+    return `${sym}'s order book carries about ${depth} within a percent of the mid, and the weight is on the ${lean ? "bid — buyers are leaning in" : "ask — sellers are leaning in"}.`;
   }
-  if (type === "correlation") {
-    return { title: `${sym} · Correlation Surface`, sub: "20d · your book", ax: "Asset →", ay: "Asset →", tag: "max ρ", val: (0.5 + seed * 0.48).toFixed(2) };
+  if (key === "correlation") {
+    if (heldCount < 2) return "Follow at least two names and I'll show how closely your book moves together.";
+    const rho = figVal(r, "Book ρ");
+    const conc = figVal(r, "Concen.");
+    return `Your names move largely as one — the book's average correlation is ${rho}. With ${conc} in a single sector, a shock there would carry most of the book with it.`;
   }
-  return {
-    title: `${sym} · Implied Volatility`,
-    sub: "0–90 DTE · live",
-    ax: "Strike →",
-    ay: "Expiry →",
-    tag: "peak σ",
-    val: `${(20 + seed * 40 + Math.abs(chg) * 1.4).toFixed(1)}%`,
-  };
+  const skew = r.figures.find((f) => f.k === "25Δ skew");
+  const up = skew?.tone === "up";
+  return `The options market is pricing a ${r.peakVal} annualized swing in ${sym} over the coming weeks${
+    skew ? `, and ${up ? "calls carry the premium — the crowd is paying for upside" : "puts carry the premium — the crowd is paying for protection"}` : ""
+  }.`;
 }
 
 /*
@@ -121,12 +133,6 @@ function useClock(): string {
 }
 
 /** Interval options for the intraday band. */
-const RANGES: { key: ChartRange; label: string; full: string }[] = [
-  { key: "1D", label: "1D", full: "1 Day" },
-  { key: "1W", label: "1W", full: "1 Week" },
-  { key: "1M", label: "1M", full: "1 Month" },
-];
-
 /** A deterministic-enough walk, used when no feed history is available. Its
  * span and step follow the requested range so the tape reads sensibly. */
 function synth(base: number, range: ChartRange): Candle[] {
@@ -188,7 +194,6 @@ function useSeries(ctx: CardContext, sym: string, range: ChartRange): { sym: str
 }
 
 export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () => void }) {
-  const [mono, setMono] = useState(true);
   const [surface, setSurface] = useState<SurfaceType>("iv");
   const [range, setRange] = useState<ChartRange>("1D");
   const clock = useClock();
@@ -234,11 +239,12 @@ export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () =
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [held.map((i) => i.symbol).join(",")]);
 
-  const sparkColor = (up: boolean) => (mono ? (up ? "#eaf0f7" : "#737e8c") : up ? "#46c98a" : "#e2726f");
   const series = useSeries(ctx, selected, range);
-  const rangeMeta = RANGES.find((r) => r.key === range) ?? RANGES[0];
   const selInst = ctx.market.bySymbol(selected);
-  const S = surfaceMeta(surface, selected, selInst?.basePrice ?? 100, selInst?.changePct ?? 0);
+  // Live correlation from candle returns (null until the first fetch resolves,
+  // when readingData falls back to its deterministic matrix).
+  const corr = useCorrelation(ctx, held);
+  const reading = readingData(surface, selected, held, selInst, corr);
 
   // Phone: a purpose-built A-hybrid tree from the same state. Desktop (below)
   // is untouched. All hooks above run every render, so this branch is safe.
@@ -263,8 +269,7 @@ export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () =
   }
 
   return (
-    <div className={`ana ${mono ? "ana-mono" : "ana-semantic"}`} role="dialog" aria-label="Bramwell — The Study">
-      {/* top strip */}
+    <div className="ana ana-rr" role="dialog" aria-label="Bramwell — The Study">
       <header className="ana-top">
         <div className="ana-brand">
           <b>BRAMWELL</b>
@@ -276,10 +281,9 @@ export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () =
           <span className="ana-lab">Live</span>
           <span className="ana-num">{clock}</span>
         </span>
-
         <div className="ana-controls">
-          <div className="ana-seg" role="group" aria-label="Surface reading">
-            {(Object.keys(SURFACES) as SurfaceType[]).map((k) => (
+          <div className="ana-seg" role="group" aria-label="Reading">
+            {READING_KEYS.map((k) => (
               <button
                 key={k}
                 type="button"
@@ -287,17 +291,9 @@ export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () =
                 aria-pressed={surface === k}
                 onClick={() => setSurface(k)}
               >
-                {SURFACES[k].label}
+                {READING_LABEL[k]}
               </button>
             ))}
-          </div>
-          <div className="ana-seg" role="group" aria-label="Colour mode">
-            <button type="button" className={mono ? "on" : ""} aria-pressed={mono} onClick={() => setMono(true)}>
-              Mono
-            </button>
-            <button type="button" className={!mono ? "on" : ""} aria-pressed={!mono} onClick={() => setMono(false)}>
-              Semantic
-            </button>
           </div>
           <button type="button" className="ana-close" onClick={onClose} title="Back to dashboard (Esc)">
             ✕ Dashboard
@@ -305,141 +301,62 @@ export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () =
         </div>
       </header>
 
-      {/* main 3-col — Regime left, surface centre, Order Flow right */}
-      <div className="ana-main">
-        <aside className="ana-col ana-tiles">
-          <div className="ana-col-head">
-            <span className="ana-lab ana-with-help">Regime<HelpDot term="Regime" def={DEFS.regime} /></span>
-            <span className="ana-lab">signal</span>
+      <main className="rr-body">
+        {held.length > 1 && surface !== "correlation" ? (
+          <div className="rr-names" role="group" aria-label="Focused name">
+            {held.map((i) => (
+              <button
+                key={i.symbol}
+                type="button"
+                className={`rr-name${i.symbol === selected ? " on" : ""}`}
+                aria-pressed={i.symbol === selected}
+                onClick={() => setSelected(i.symbol)}
+              >
+                {i.symbol}
+              </button>
+            ))}
           </div>
-          <div className="ana-tile">
-            <span className="ana-lab ana-with-help">Risk appetite<HelpDot term="Risk appetite" def={DEFS.riskAppetite} /></span>
-            <div className="ana-big ana-num">68<span className="ana-big-sub">/100</span></div>
-            <span className="ana-lab ana-accent">Risk-on · expanding — and widening</span>
-            <div className="ana-meter"><i style={{ width: "68%" }} /></div>
-          </div>
-          <div className="ana-tile">
-            <span className="ana-lab ana-with-help">Key levels · {selected}<HelpDot term="Key levels" def={DEFS.keyLevels} /></span>
-            <p className="ana-read">Where {selected} has tended to turn.</p>
-            <div className="ana-kv"><span className="dn">Resistance</span><span className="ana-num">{((selInst?.basePrice ?? 100) * 1.021).toFixed(2)}</span></div>
-            <div className="ana-kv"><span className="dn">Pivot</span><span className="ana-num">{(selInst?.basePrice ?? 100).toFixed(2)}</span></div>
-            <div className="ana-kv"><span className="dn">Support</span><span className="ana-num">{((selInst?.basePrice ?? 100) * 0.979).toFixed(2)}</span></div>
-          </div>
-          <div className="ana-tile">
-            <span className="ana-lab ana-with-help">Unusual flow<HelpDot term="Unusual flow" def={DEFS.unusualFlow} /></span>
-            <p className="ana-read">Outsized options bets — a tell, not a verdict.</p>
-            <div className="ana-kv"><span>NVDA</span><span className="ana-num up">+4.2σ calls</span></div>
-            <div className="ana-kv"><span>TSLA</span><span className="ana-num dn">−2.1σ puts</span></div>
-            <div className="ana-kv"><span>AAPL</span><span className="ana-num up">+1.6σ calls</span></div>
-          </div>
-          <div className="ana-tile">
-            <span className="ana-lab ana-with-help">Correlation · 20d<HelpDot term="Correlation" def={DEFS.correlation} /></span>
-            <p className="ana-read">Your names move largely as one.</p>
-            <div className="ana-kv"><span className="dn">Your book ρ</span><span className="ana-num">0.74</span></div>
-            <div className="ana-kv"><span className="dn">Concentration</span><span className="ana-num">61% tech</span></div>
-          </div>
-        </aside>
+        ) : null}
 
-        <section className="ana-stage">
-          <Surface type={surface} mono={mono} symbol={selected} bias={selInst?.changePct ?? 0} />
-          <div className="ana-stage-head">
-            <span className="ana-title ana-with-help">{S.title}<HelpDot term={surfaceDef(surface).term} def={surfaceDef(surface).def} /></span>
-            <span className="ana-lab">{S.sub}</span>
-          </div>
-          <div className="ana-peak">
-            <span className="ana-peak-tag">{S.tag}</span>
-            <span className="ana-peak-val ana-num">{S.val}</span>
-          </div>
-          <div className="ana-axis ana-ax-x ana-lab">{S.ax}</div>
-          <div className="ana-axis ana-ax-y ana-lab">{S.ay}</div>
-          <div className="ana-drag-hint ana-lab">drag to rotate</div>
-        </section>
-
-        <aside className="ana-col ana-ledger">
-          <div className="ana-col-head">
-            <span className="ana-lab ana-with-help">Order Flow<HelpDot term="Order Flow" def={DEFS.orderFlow} /></span>
-            <span className="ana-lab">60m</span>
-          </div>
-          <div className="ana-ledger-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Sym</th>
-                  <th className="r">Last</th>
-                  <th className="r">Δ%</th>
-                  <th className="r">Trend</th>
-                  <th className="r" aria-label="Open detail"></th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => (
-                  <tr key={r.sym} className={r.sym === selected ? "on" : ""} onClick={() => setSelected(r.sym)} tabIndex={0}
-                    onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelected(r.sym); } }}
-                    title={`Load ${r.sym} into the surface and charts`}>
-                    <td className="ana-sym">{r.sym}</td>
-                    <td className="r ana-num">{r.last.toFixed(2)}</td>
-                    <td className={`r ana-num ${r.up ? "up" : "dn"}`}>{r.up ? "+" : ""}{r.chg.toFixed(2)}</td>
-                    <td className="r">
-                      <svg width="46" height="16" viewBox="0 0 60 16" preserveAspectRatio="none" className="ana-spark" aria-hidden="true">
-                        <polyline points={r.spark} fill="none" stroke={sparkColor(r.up)} strokeWidth="1.4" vectorEffect="non-scaling-stroke" />
-                      </svg>
-                    </td>
-                    <td className="r ana-detail">
-                      <button
-                        type="button"
-                        className="ana-detail-btn"
-                        title={`Open ${r.sym} detail`}
-                        onClick={(e) => { e.stopPropagation(); ctx.openDetail(r.sym); }}
-                      >
-                        ↗
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-                {rows.length === 0 ? (
-                  <tr><td colSpan={5} className="ana-empty">Follow names to populate the flow.</td></tr>
-                ) : null}
-              </tbody>
-            </table>
-          </div>
-          <div className="ana-hint">Click a name to load it · ↗ for detail</div>
-        </aside>
-      </div>
-
-      {/* bottom band — pulls from the account's feed (Finnhub when connected) */}
-      <div className="ana-band">
-        <div className="ana-pane">
-          <div className="ana-pane-head">
-            <span className="ana-lab">{series.sym} · {rangeMeta.full}</span>
-            <div className="ana-pane-head-r">
-              <div className="ana-iv" role="group" aria-label="Chart interval">
-                {RANGES.map((r) => (
-                  <button
-                    key={r.key}
-                    type="button"
-                    className={range === r.key ? "on" : ""}
-                    aria-pressed={range === r.key}
-                    onClick={() => setRange(r.key)}
-                    title={`View ${r.full}`}
-                  >
-                    {r.label}
-                  </button>
-                ))}
-              </div>
-              <span className={`ana-lab ana-num ${series.chg >= 0 ? "up" : "dn"}`}>
-                {series.last.toFixed(2)} {series.chg >= 0 ? "▲" : "▼"} {series.chg >= 0 ? "+" : ""}{series.chg.toFixed(2)}%
-              </span>
-            </div>
-          </div>
-          <LuminousChannel candles={series.candles} mono={mono} symbol={series.sym} range={range} />
-          <span className="ana-scrub-hint ana-lab">hover to scrub</span>
+        <div className="rr-kicker">
+          {reading.title} · {reading.sub}
         </div>
-        <Metrics candles={series.candles} mono={mono} symbol={series.sym} />
-      </div>
+        <h2 className="rr-q">{readingQuestion(surface, selected)}</h2>
+
+        <div className="rr-viz" key={`${surface}-${selected}`}>
+          {surface !== "correlation" ? (
+            <div className="rr-peak">
+              <span className="rr-peak-n ana-num">{reading.peakVal}</span>
+              <span className="rr-peak-l">{reading.peakTag}</span>
+            </div>
+          ) : null}
+          {reading.hero}
+        </div>
+
+        <p className="rr-say">{readingSay(surface, reading, selected, held.length)}</p>
+
+        <div className="rr-stats">
+          {reading.figures.map((f) => (
+            <div key={f.k} className="rr-stat">
+              <span className={`rr-stat-n ana-num ${f.tone ?? ""}`}>{f.v}</span>
+              <span className="rr-stat-l">{f.k}</span>
+            </div>
+          ))}
+        </div>
+
+        {reading.illustrative ? (
+          <p className="rr-illus">Illustrative — live when Massive carries the options chain.</p>
+        ) : (
+          <p className="rr-illus rr-live">
+            <span className="ana-dot" /> Live from candle returns
+          </p>
+        )}
+      </main>
 
       <footer className="ana-status">
-        <span><span className="ana-accent">●</span> {series.real ? "Finnhub · live data" : "Simulated data"}</span>
-        <span>Charts · {series.sym} · {range}</span>
+        <span>
+          <span className="ana-accent">●</span> {series.real ? "Finnhub · live prices" : "Simulated data"}
+        </span>
         <span>The Study · Concierge tier</span>
         <span className="ana-status-r">These readings describe the market — they never advise.</span>
       </footer>
