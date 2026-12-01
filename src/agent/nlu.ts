@@ -70,6 +70,17 @@ const PORTFOLIO =
 const MINE =
   /\bmy\b[\w\s'-]*\b(stocks?|shares?|holdings?|portfolio|positions?|names?|watch\s?list|book|winners?|losers?|performers?|gainers?|movers?)\b/i;
 
+// Plain direction and superlative words. Within a scoped question (the user's
+// holdings, or a named market) these pick a side when the strict GAINERS/LOSERS
+// patterns miss the phrasing — "which of my holdings are up?", "my best
+// positions", "what's red in my book?", "my top names". Bare direction is kept
+// out of GAINERS/LOSERS so a quote question ("is NVDA up 5%?") isn't swept in;
+// here it only applies once a universe is established.
+const DIR_UP = /\b(up|higher|gaining|green|rising|climbing|advancing|positive|in the black)\b/i;
+const DIR_DOWN = /\b(down|lower|losing|red|falling|dropping|sinking|declining|slipping|negative|in the red)\b/i;
+const SUP_UP = /\b(best|top|biggest|strongest|highest)\b/i;
+const SUP_DOWN = /\b(worst|weakest|lowest)\b/i;
+
 const NASDAQ = /\b(nasdaq|the market|overall|broadly|today'?s market)\b/i;
 
 const YESTERDAY = /\b(yesterday|prior session|last session|day before)\b/i;
@@ -302,6 +313,15 @@ export function parse(input: string): Intent {
 
   // "What's moving?" with no explicit direction → the day's leaders.
   if (!metric && MOVERS.test(body)) metric = "gainers";
+
+  // Within a scoped question, resolve the direction / superlative words the
+  // strict gainers/losers patterns miss — "which of my holdings are up?", "my
+  // best positions", "what's down in my book?". Only once a universe is set, so
+  // a bare quote question stays a quote.
+  if (!metric && universe) {
+    if (DIR_DOWN.test(body) || SUP_DOWN.test(body)) metric = "losers";
+    else if (DIR_UP.test(body) || SUP_UP.test(body)) metric = "gainers";
+  }
 
   // A whole-portfolio question with no metric and no filter → a status read.
   if (!metric && portfolio && !filter) metric = "status";

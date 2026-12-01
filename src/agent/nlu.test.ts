@@ -65,6 +65,39 @@ describe("parse — my top/highest performers reads the watchlist", () => {
   });
 });
 
+// Regression: varied holdings questions used to all collapse to a "status" read,
+// so different requests repeated the same answer. Direction / superlative words
+// within a scoped question now pick the right side.
+describe("parse — varied holdings phrasings pick the right side", () => {
+  const gainers = [
+    "What are my best holdings?",
+    "Which of my holdings are up?",
+    "My top positions",
+    "which of my stocks are green",
+  ];
+  for (const u of gainers) {
+    it(`"${u}" → watchlist gainers`, () => {
+      expect(parse(u)).toMatchObject({ metric: "gainers", universe: "watchlist" });
+    });
+  }
+
+  const losers = ["Which of my stocks are down?", "what's red in my book", "my worst positions"];
+  for (const u of losers) {
+    it(`"${u}" → watchlist losers`, () => {
+      expect(parse(u)).toMatchObject({ metric: "losers", universe: "watchlist" });
+    });
+  }
+
+  it("a plain health question stays a status read", () => {
+    expect(parse("how are my holdings?")).toMatchObject({ metric: "status", universe: "watchlist" });
+    expect(parse("how is my portfolio doing?")).toMatchObject({ metric: "status", universe: "watchlist" });
+  });
+
+  it("a bare quote question is not swept into a list", () => {
+    expect(parse("is NVDA up 5%?").metric).toBeUndefined();
+  });
+});
+
 describe("looseIntent — forgiving fallback for unfamiliar phrasing", () => {
   it("routes 'any stocks I should be keeping my eyes out on?' to the day's leaders", () => {
     expect(looseIntent("any stocks I should be keeping my eyes out on?")).toMatchObject({ metric: "gainers" });
