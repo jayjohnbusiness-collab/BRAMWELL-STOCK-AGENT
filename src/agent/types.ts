@@ -49,7 +49,7 @@ export interface Instrument {
 /** What the last exchange was about, so follow-ups resolve without restatement. */
 export interface Subject {
   universe: "nasdaq" | "watchlist";
-  metric: "gainers" | "losers" | "status";
+  metric: "gainers" | "losers" | "status" | "largest";
   day: "today" | "yesterday";
   /** When the subject is a single instrument (price follow-ups). */
   symbol?: string;

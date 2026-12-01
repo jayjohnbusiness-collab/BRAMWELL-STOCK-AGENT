@@ -8,7 +8,7 @@
  * held subject upstream, which is exactly how "and yesterday" resolves.
  */
 
-export type Metric = "gainers" | "losers" | "status";
+export type Metric = "gainers" | "losers" | "status" | "largest";
 export type Universe = "nasdaq" | "watchlist";
 export type Day = "today" | "yesterday";
 
@@ -78,8 +78,16 @@ const MINE =
 // here it only applies once a universe is established.
 const DIR_UP = /\b(up|higher|gaining|green|rising|climbing|advancing|positive|in the black)\b/i;
 const DIR_DOWN = /\b(down|lower|losing|red|falling|dropping|sinking|declining|slipping|negative|in the red)\b/i;
-const SUP_UP = /\b(best|top|biggest|strongest|highest)\b/i;
-const SUP_DOWN = /\b(worst|weakest|lowest)\b/i;
+// "best" implies performance (→ gainers); "biggest/largest/top … holding" implies
+// size by value (→ largest), handled by LARGEST below, so it is not here.
+const SUP_UP = /\b(best|strongest|highest performing|top performing)\b/i;
+const SUP_DOWN = /\b(worst|weakest)\b/i;
+
+// The biggest position(s) by value — a holdings concept, distinct from the
+// biggest % gainer: "my top holding", "what's my largest position", "my main
+// stake", "what do I own the most of". A size word next to a holdings noun.
+const LARGEST =
+  /\b(biggest|largest|top|main|heaviest|number\s?one|#\s?1|most\s+valuable)\b[\w\s'-]{0,18}?\b(holding|position|stake|bet|weight|name|stock|share|chunk)s?\b/i;
 
 const NASDAQ = /\b(nasdaq|the market|overall|broadly|today'?s market)\b/i;
 
@@ -306,10 +314,18 @@ export function parse(input: string): Intent {
       ? "losers"
       : undefined;
 
+  // The biggest position by value — checked before the direction words so "top
+  // holding" reads as size, not as a gainer.
+  if (!metric && LARGEST.test(body)) metric = "largest";
+
   const filter = FILTER.test(body);
   const portfolio = PORTFOLIO.test(body) || MINE.test(body);
   const universe: Universe | undefined =
-    filter || portfolio ? "watchlist" : NASDAQ.test(body) ? "nasdaq" : undefined;
+    filter || portfolio || metric === "largest"
+      ? "watchlist"
+      : NASDAQ.test(body)
+        ? "nasdaq"
+        : undefined;
 
   // "What's moving?" with no explicit direction → the day's leaders.
   if (!metric && MOVERS.test(body)) metric = "gainers";

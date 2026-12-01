@@ -119,7 +119,9 @@ export class Bramwell {
       const day: Day = intent.day ?? subject?.day ?? "today";
       return metric === "status"
         ? this.statusReply(day)
-        : this.moversReply(universe, metric, day);
+        : metric === "largest"
+          ? this.largestReply()
+          : this.moversReply(universe, metric, day);
     }
 
     // Otherwise, read it as a single instrument (a quote).
@@ -142,7 +144,11 @@ export class Bramwell {
       if (loose && (loose.metric || loose.universe)) {
         const universe = loose.universe ?? "nasdaq";
         const metric: Metric = loose.metric ?? (universe === "watchlist" ? "status" : "gainers");
-        return metric === "status" ? this.statusReply("today") : this.moversReply(universe, metric, "today");
+        return metric === "status"
+          ? this.statusReply("today")
+          : metric === "largest"
+            ? this.largestReply()
+            : this.moversReply(universe, metric, "today");
       }
     }
     return this.notUnderstood(text, res);
@@ -239,6 +245,35 @@ export class Bramwell {
         kind: "table",
         title: `Your holdings${day === "yesterday" ? ", prior session" : ""}`,
         rows: held,
+      },
+    };
+  }
+
+  /** The biggest position by value — "what's my top holding?". */
+  private largestReply(): Reply {
+    const rows = this.market.holdingsByValue();
+    if (rows.length === 0) {
+      return {
+        spoken:
+          "I don't have your position sizes yet — add your holdings in Account and I'll tell you what carries the most weight.",
+        screen: { kind: "none" },
+      };
+    }
+    this.session.subject = { universe: "watchlist", metric: "largest", day: "today" };
+    const pct = (w: number) => Math.round(w * 100);
+    const top = rows[0];
+    let spoken = `Your largest holding is ${shortName(top.instrument)} — about ${pct(
+      top.weight,
+    )} percent of the book, worth ${moneyShort(top.value)}.`;
+    if (rows[1]) {
+      spoken += ` ${shortName(rows[1].instrument)}'s next, at ${pct(rows[1].weight)} percent.`;
+    }
+    return {
+      spoken,
+      screen: {
+        kind: "table",
+        title: "Your holdings — by size",
+        rows: rows.slice(0, 6).map((r) => r.instrument),
       },
     };
   }
@@ -588,6 +623,14 @@ function listSentence(items: Instrument[], day: Day): string {
 /** In speech Bramwell uses the plain name; strips a leading article. */
 function shortName(i: Instrument): string {
   return cap(i.name.replace(/^the\s+/i, ""));
+}
+
+/** A spoken-friendly, abbreviated dollar amount: $7.6M, $985K, $1,250. */
+function moneyShort(n: number): string {
+  if (n >= 1e9) return `$${(n / 1e9).toFixed(1).replace(/\.0$/, "")}B`;
+  if (n >= 1e6) return `$${(n / 1e6).toFixed(1).replace(/\.0$/, "")}M`;
+  if (n >= 1e4) return `$${Math.round(n / 1e3)}K`;
+  return `$${Math.round(n).toLocaleString("en-US")}`;
 }
 
 /** The connective tissue: one sector story, or the top name's cause. */

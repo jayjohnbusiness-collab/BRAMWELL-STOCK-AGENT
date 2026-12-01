@@ -200,3 +200,25 @@ describe("the wake word is acknowledged silently (§2)", () => {
     expect(r.spoken).toBe("");
   });
 });
+
+describe("largest holding — by value, not by the day's move", () => {
+  it("names the biggest position by value (not the biggest gainer)", () => {
+    const market = new Market(FIXTURE);
+    market.setPositionsProvider(() => [
+      { symbol: "SUN", shares: 50 }, // $5,000 — the day's top gainer
+      { symbol: "WHEEL", shares: 1000 }, // $20,000 — the largest holding
+      { symbol: "MOON", shares: 100 }, // $5,000
+    ]);
+    const r = new Bramwell(market).respond("what's my top holding?");
+    expect(r.spoken).toContain("Wheelworks");
+    expect(r.spoken).not.toMatch(/^Sunrise/);
+    expect(r.spoken).toMatch(/largest holding/i);
+    expect(r.spoken).toContain("67 percent");
+    expect(r.screen?.kind).toBe("table");
+  });
+
+  it("asks for positions when none are recorded", () => {
+    const r = mk().respond("what is my biggest position?");
+    expect(r.spoken).toMatch(/position sizes|add your holdings/i);
+  });
+});

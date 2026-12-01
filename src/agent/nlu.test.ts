@@ -72,7 +72,6 @@ describe("parse — varied holdings phrasings pick the right side", () => {
   const gainers = [
     "What are my best holdings?",
     "Which of my holdings are up?",
-    "My top positions",
     "which of my stocks are green",
   ];
   for (const u of gainers) {
@@ -95,6 +94,28 @@ describe("parse — varied holdings phrasings pick the right side", () => {
 
   it("a bare quote question is not swept into a list", () => {
     expect(parse("is NVDA up 5%?").metric).toBeUndefined();
+  });
+});
+
+// "Top holding" means the biggest position by value — not the biggest % gainer.
+describe("parse — largest holding by value", () => {
+  const largest = [
+    "What is my top holding?",
+    "What is my top holding in my portfolio?",
+    "what's my biggest position",
+    "my largest stake",
+    "my main holding",
+    "my top positions",
+  ];
+  for (const u of largest) {
+    it(`"${u}" → largest / watchlist`, () => {
+      expect(parse(u)).toMatchObject({ metric: "largest", universe: "watchlist" });
+    });
+  }
+
+  it("does not catch top/best performers (those stay gainers)", () => {
+    expect(parse("my top performers").metric).toBe("gainers");
+    expect(parse("my best performing stocks").metric).toBe("gainers");
   });
 });
 

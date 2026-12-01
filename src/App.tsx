@@ -105,7 +105,11 @@ export default function App() {
 
   // The book of positions, built once.
   const portfolioStoreRef = useRef<PortfolioStore | null>(null);
-  if (portfolioStoreRef.current === null) portfolioStoreRef.current = new PortfolioStore();
+  if (portfolioStoreRef.current === null) {
+    portfolioStoreRef.current = new PortfolioStore();
+    // Let the agent weigh the user's positions by value ("my top holding").
+    market.setPositionsProvider(() => portfolioStoreRef.current?.all() ?? []);
+  }
   const portfolioStore = portfolioStoreRef.current;
 
   const { alert, ack, feedStatus, hydrated } = useMarketFeed(

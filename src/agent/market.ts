@@ -19,6 +19,8 @@ export class Market {
   private instruments: Instrument[];
   /** The watchlist: the symbols the user follows. The source of truth. */
   private watched: Set<string>;
+  /** Live read of the user's positions (shares per symbol), set by the app. */
+  private positionsProvider: () => { symbol: string; shares: number }[] = () => [];
 
   constructor(registry: Instrument[] = SEED) {
     // Clone so the registry stays pristine and updates don't mutate module state.
@@ -52,6 +54,34 @@ export class Market {
   /** The instruments on the watchlist ("the ones you follow"). */
   held(): Instrument[] {
     return this.instruments.filter((i) => this.watched.has(i.symbol));
+  }
+
+  /** Point the model at the user's live positions so it can weigh them. */
+  setPositionsProvider(fn: () => { symbol: string; shares: number }[]): void {
+    this.positionsProvider = fn;
+  }
+
+  /**
+   * The user's positions ranked by current market value (shares × price), each
+   * with its weight in the book. Positions whose symbol isn't in the registry,
+   * or that have no value yet, are dropped. This is "my biggest holding" — by
+   * size, not by the day's move.
+   */
+  holdingsByValue(): { instrument: Instrument; shares: number; value: number; weight: number }[] {
+    const rows = this.positionsProvider()
+      .map((p) => {
+        const instrument = this.bySymbol(p.symbol);
+        if (!instrument) return null;
+        const value = p.shares * instrument.basePrice;
+        return value > 0 ? { instrument, shares: p.shares, value } : null;
+      })
+      .filter(
+        (r): r is { instrument: Instrument; shares: number; value: number } => r !== null,
+      );
+    const total = rows.reduce((s, r) => s + r.value, 0) || 1;
+    return rows
+      .map((r) => ({ ...r, weight: r.value / total }))
+      .sort((a, b) => b.value - a.value);
   }
 
   /** The watchlist as bare symbols, for persistence. */
