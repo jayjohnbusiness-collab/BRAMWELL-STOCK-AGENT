@@ -571,7 +571,7 @@ export function LuminousChannel({ candles, mono, symbol, range }: { candles: Can
       pctx.globalCompositeOperation = "source-over";
       // price tag
       pctx.fillStyle = `rgba(${glow},0.16)`; pctx.fillRect(W - AX, ey - 9 * DPR, AX, 18 * DPR);
-      pctx.fillStyle = "#eaf0f7"; pctx.font = `${10 * DPR}px 'Space Mono', monospace`; pctx.textBaseline = "middle"; pctx.textAlign = "left";
+      pctx.fillStyle = "#eaf0f7"; pctx.font = `${10 * DPR}px 'Archivo Variable', ui-sans-serif, sans-serif`; pctx.textBaseline = "middle"; pctx.textAlign = "left";
       pctx.fillText(closes[N - 1].toFixed(2), W - AX + 4 * DPR, ey);
 
       // hover crosshair + readout
@@ -584,7 +584,7 @@ export function LuminousChannel({ candles, mono, symbol, range }: { candles: Can
         pctx.fillStyle = "#eaf0f7"; pctx.beginPath(); pctx.arc(hx, hy, 3.5 * DPR, 0, 6.28); pctx.fill();
         pctx.strokeStyle = `rgba(${glow},0.7)`; pctx.lineWidth = 1.4 * DPR; pctx.beginPath(); pctx.arc(hx, hy, 6.5 * DPR, 0, 6.28); pctx.stroke();
         const label = `${fmtTime(fi)}  ${hv.toFixed(2)}`;
-        pctx.font = `${10 * DPR}px 'Space Mono', monospace`;
+        pctx.font = `${10 * DPR}px 'Archivo Variable', ui-sans-serif, sans-serif`;
         const tw2 = pctx.measureText(label).width + 14 * DPR;
         const bx = Math.min(W - AX - tw2, Math.max(0, hx + 8 * DPR)), by = Math.max(PAD, hy - 26 * DPR);
         pctx.fillStyle = "rgba(8,12,20,0.9)"; pctx.strokeStyle = `rgba(${glow},0.4)`; pctx.lineWidth = 1;
