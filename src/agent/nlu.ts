@@ -23,6 +23,7 @@ export interface Intent {
     | "brief"
     | "compare"
     | "why"
+    | "diversify"
     | "unknown";
   metric?: Metric;
   universe?: Universe;
@@ -45,6 +46,11 @@ const ADVICE =
 
 const HELP =
   /\b(what can you do|who are you|what are you|how do you work|help me understand|what do you (do|watch|follow))\b/i;
+
+// How spread out the book is — "rate my diversification", "how diversified am
+// I?", "am I too concentrated?", "is my book balanced?".
+const DIVERSIFY =
+  /\bdiversif\w*\b|\bconcentrat\w*\b|\bbalanced\b|\blop[\s-]?sided\b|\bunbalanced\b|\bspread\s+out\b|\bsingle[\s-]?(?:stock|name)\s+risk\b/i;
 
 const GAINERS =
   /\b(gainers?|top performers?|best performers?|highest[\s-]?performing|best[\s-]?performing|top[\s-]?performing|highest performers?|strongest|winners?|leading|leaders|carrying|who'?s up|up the most|biggest gains?|advancers?)\b/i;
@@ -303,6 +309,7 @@ export function parse(input: string): Intent {
   if (COMPARE.test(body)) return { kind: "compare", explicit: false, text: body };
   if (ADVICE.test(body)) return { kind: "advice", explicit: false, text: body };
   if (HELP.test(body)) return { kind: "help", explicit: false, text: body };
+  if (DIVERSIFY.test(body)) return { kind: "diversify", explicit: false, text: body };
   if (UNWATCH.test(body)) return { kind: "unwatch", explicit: false, text: body };
   if (WATCH.test(body)) return { kind: "watch", explicit: false, text: body };
   // "Why?" and its kin — resolved against the current subject (or a named one).

@@ -222,3 +222,24 @@ describe("largest holding — by value, not by the day's move", () => {
     expect(r.spoken).toMatch(/position sizes|add your holdings/i);
   });
 });
+
+describe("diversification read (concentration, not a ticker)", () => {
+  it("describes the book's concentration from position weights", () => {
+    const market = new Market(FIXTURE);
+    market.setPositionsProvider(() => [
+      { symbol: "SUN", shares: 55 }, // 55%
+      { symbol: "MOON", shares: 70 }, // 35%
+      { symbol: "STAR", shares: 13 }, // ~10%
+    ]);
+    const r = new Bramwell(market).respond("rate my diversification");
+    expect(r.spoken).toMatch(/concentrated/i);
+    expect(r.spoken).toContain("55 percent");
+    expect(r.spoken).not.toMatch(/I heard/); // never treated as a ticker
+    expect(r.screen?.kind).toBe("table");
+  });
+
+  it("asks for positions when none are recorded", () => {
+    const r = mk().respond("how diversified am I?");
+    expect(r.spoken).toMatch(/positions|add your holdings/i);
+  });
+});

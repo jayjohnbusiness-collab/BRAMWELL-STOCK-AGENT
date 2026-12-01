@@ -241,3 +241,18 @@ describe("isPortfolioValueQuery", () => {
     expect(isPortfolioValueQuery("how are my holdings?")).toBe(false);
   });
 });
+
+describe("parse — diversification is its own intent, not a ticker", () => {
+  const qs = [
+    "rate my diversification",
+    "how well is my book diversified?",
+    "diversification rating?",
+    "am I too concentrated?",
+    "is my book balanced?",
+  ];
+  for (const q of qs) {
+    it(`"${q}" → diversify`, () => {
+      expect(parse(q).kind).toBe("diversify");
+    });
+  }
+});

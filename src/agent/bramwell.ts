@@ -71,6 +71,8 @@ export class Bramwell {
         return this.compareReply(intent.text);
       case "why":
         return this.whyReply(intent.text);
+      case "diversify":
+        return this.diversificationReply();
       case "query":
         return this.handleQuery(intent);
       case "unknown":
@@ -274,6 +276,58 @@ export class Bramwell {
         kind: "table",
         title: "Your holdings — by size",
         rows: rows.slice(0, 6).map((r) => r.instrument),
+      },
+    };
+  }
+
+  /**
+   * How concentrated the book is — "rate my diversification". Describes, never
+   * advises (§8): the shape of the weights, not what to do about it. Uses the
+   * effective-holdings count (1 / sum of squared weights) so one dominant name
+   * reads as concentrated even across several positions.
+   */
+  private diversificationReply(): Reply {
+    const rows = this.market.holdingsByValue();
+    if (rows.length === 0) {
+      return {
+        spoken:
+          "I'd need your positions to weigh that — add your holdings in Account and I'll tell you how concentrated the book is.",
+        screen: { kind: "none" },
+      };
+    }
+    const n = rows.length;
+    const hhi = rows.reduce((s, r) => s + r.weight * r.weight, 0);
+    const effective = 1 / hhi; // effective number of equally-weighted holdings
+    const top = rows[0];
+    const topPct = Math.round(top.weight * 100);
+    const top2 = rows[1] ? Math.round((rows[0].weight + rows[1].weight) * 100) : topPct;
+
+    const verdict = hhi >= 0.3 || n <= 2 ? "concentrated" : hhi >= 0.18 ? "a touch concentrated" : "reasonably spread";
+
+    let spoken = `${cap(verdict)}, honestly. ${cap(numberToWords(n))} ${
+      n === 1 ? "name" : "names"
+    } — ${shortName(top.instrument)} is ${topPct} percent of the book`;
+    spoken += rows[1] ? `, the top two ${top2} percent.` : ".";
+    if (n > 2) spoken += ` That's about ${effective.toFixed(1)} names' worth of real spread.`;
+
+    // One sector carrying most of the book is its own concentration.
+    const bySector = new Map<string, number>();
+    for (const r of rows) {
+      const sec = r.instrument.sector;
+      if (sec) bySector.set(sec, (bySector.get(sec) ?? 0) + r.weight);
+    }
+    const topSector = [...bySector.entries()].sort((a, b) => b[1] - a[1])[0];
+    if (topSector && topSector[1] >= 0.6) {
+      spoken += ` And ${Math.round(topSector[1] * 100)} percent sits in ${topSector[0]} — one sector carries most of it.`;
+    }
+
+    this.session.subject = { universe: "watchlist", metric: "largest", day: "today" };
+    return {
+      spoken,
+      screen: {
+        kind: "table",
+        title: "Your holdings — by weight",
+        rows: rows.map((r) => r.instrument),
       },
     };
   }
