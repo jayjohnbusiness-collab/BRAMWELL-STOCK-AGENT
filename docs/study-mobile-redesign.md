@@ -102,11 +102,17 @@ strip, and its own two panels.
 - Safe-area: the scroll pads `env(safe-area-inset-bottom)` so the last card
   clears the home indicator.
 
-### Phase 2 — real correlation
-- Compute Book ρ, the matrix, tightest/loosest, and concentration from the held
-  names' candle returns (`ctx.candles(sym, "1M")` per name, cached; graceful
-  fallback to the deterministic placeholder when history is thin).
-- Corr becomes the first fully-live reading on mobile.
+### Phase 2 — real correlation — done
+- `useCorrelation(ctx, held)` fetches a month of candles per held name, turns
+  each into a log-return series, and computes pairwise Pearson ρ on the
+  overlapping window. Book ρ, tightest/loosest, and the matrix all derive from
+  it; concentration stays sector-based.
+- Pairs without feed history fall back to the deterministic placeholder per
+  pair; the reading is "returns ρ · live" only when every pair is real, else
+  it keeps the illustrative label. Same candle source as the chart band, so
+  Corr agrees with the rest of the view.
+- The heatmap is diverging: steel for positive ρ, muted brass for negative (an
+  inverse mover / diversifier); the cell numbers keep their sign.
 
 ### Phase 3 — polish + a11y
 - Tab switch animates the hero swap (respract `prefers-reduced-motion`).

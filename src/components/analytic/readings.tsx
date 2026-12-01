@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from "react";
 import type { Instrument } from "../../agent/types";
 import { symSeed, type SurfaceType } from "./Surface";
+import type { LiveCorr } from "./correlation";
 
 /*
  * The Study's three reading modes, as phone-native 2D analytics (the desktop
@@ -109,11 +110,20 @@ function DepthChart({ imbalance }: { imbalance: number }) {
   );
 }
 
-/** ρ∈[0,1] → a cell colour from faint slate (low) to steel (high). */
+/** ρ∈[-1,1] → a diverging cell colour: faint slate near zero, steel for strong
+ *  positive, muted brass for strong negative (an inverse mover, a diversifier). */
 function rhoColor(r: number): string {
-  const t = Math.max(0, Math.min(1, (r - 0.3) / 0.7));
+  const t = Math.max(0, Math.min(1, (Math.abs(r) - 0.1) / 0.85));
   const mix = (a: number, b: number) => Math.round(a + (b - a) * t);
-  return `rgb(${mix(40, 47)},${mix(58, 114)},${mix(78, 201)})`;
+  if (r >= 0) return `rgb(${mix(40, 47)},${mix(58, 114)},${mix(78, 201)})`;
+  return `rgb(${mix(40, 150)},${mix(58, 120)},${mix(78, 66)})`;
+}
+
+/** Correlation as ".63" / "-.12" / "1.00" — leading zero dropped, sign kept. */
+function rhoShort(r: number): string {
+  if (r >= 0.995) return "1.00";
+  const s = r < 0 ? "-" : "";
+  return `${s}${Math.abs(r).toFixed(2).slice(1)}`;
 }
 
 /** Correlation heatmap of the held names. */
@@ -136,7 +146,7 @@ function CorrMatrix({ names, rho }: { names: string[]; rho: (a: string, b: strin
             const v = r === c ? 1 : rho(r, c);
             return (
               <span key={c} className="anm-cm-cell" style={{ background: rhoColor(v) }}>
-                {v === 1 ? "1.00" : v.toFixed(2).slice(1)}
+                {rhoShort(v)}
               </span>
             );
           })}
@@ -148,8 +158,9 @@ function CorrMatrix({ names, rho }: { names: string[]; rho: (a: string, b: strin
 
 /* ------------------------------------------------------------ derivations */
 
-/** Deterministic pair correlation (Phase 1); symmetric and stable per pair. */
-function pairRho(a: string, b: string): number {
+/** Deterministic pair correlation — the fallback when the feed has no candle
+ *  history for a pair; symmetric and stable per pair. */
+export function pairRho(a: string, b: string): number {
   if (a === b) return 1;
   const key = [a, b].sort().join("~");
   return Math.max(0.28, Math.min(0.94, 0.32 + symSeed(key) * 0.62));
@@ -175,6 +186,7 @@ export function readingData(
   sym: string,
   held: Instrument[],
   inst: Instrument | undefined,
+  corr?: LiveCorr | null,
 ): Reading {
   const base = inst?.basePrice ?? 100;
   const chg = inst?.changePct ?? 0;
@@ -236,14 +248,18 @@ export function readingData(
         illustrative: true,
       };
     }
-    // book-average ρ and the tightest / loosest pairs
+    // ρ comes from real candle returns when the feed supplied them, otherwise
+    // from the deterministic placeholder.
+    const rho = corr?.rho ?? pairRho;
+    const live = !!corr?.computed;
+    // book-average ρ and the tightest / loosest pairs over the active ρ
     let sum = 0;
     let count = 0;
-    let tight = { pair: "", r: -1 };
-    let loose = { pair: "", r: 2 };
+    let tight = { pair: "", r: -Infinity };
+    let loose = { pair: "", r: Infinity };
     for (let a = 0; a < names.length; a++)
       for (let b = a + 1; b < names.length; b++) {
-        const r = pairRho(names[a], names[b]);
+        const r = rho(names[a], names[b]);
         sum += r;
         count++;
         if (r > tight.r) tight = { pair: `${names[a]}·${names[b]}`, r };
@@ -252,15 +268,15 @@ export function readingData(
     const bookRho = count ? sum / count : 0;
     return {
       title: "Your book · Correlation",
-      sub: "90-day ρ",
+      sub: live ? "returns ρ · live" : "ρ · illustrative",
       peakTag: "book ρ",
       peakVal: bookRho.toFixed(2),
-      hero: <CorrMatrix names={names} rho={pairRho} />,
+      hero: <CorrMatrix names={names} rho={rho} />,
       figures: [
         { k: "Book ρ", v: bookRho.toFixed(2), tone: "live" },
         { k: "Concen.", v: `${conc.pct}%`, tone: "warm" },
-        { k: "Tightest", v: tight.r.toFixed(2).slice(1) },
-        { k: "Loosest", v: loose.r.toFixed(2).slice(1) },
+        { k: "Tightest", v: rhoShort(tight.r) },
+        { k: "Loosest", v: rhoShort(loose.r) },
       ],
       panels: [
         {
@@ -273,7 +289,7 @@ export function readingData(
         },
         { title: "Concentration", rows: [{ k: conc.sector, v: `${conc.pct}%`, tone: "warm" }] },
       ],
-      illustrative: true,
+      illustrative: !live,
     };
   }
 

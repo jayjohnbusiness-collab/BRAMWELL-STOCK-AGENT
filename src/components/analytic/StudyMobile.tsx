@@ -1,5 +1,6 @@
 import { LuminousChannel, Metrics } from "./AnalyticView";
 import { readingData } from "./readings";
+import { useCorrelation } from "./correlation";
 import { Mark } from "../../brand/Mark";
 import type { CardContext } from "../../cards/types";
 import type { Instrument } from "../../agent/types";
@@ -67,7 +68,10 @@ const RANGES: { key: ChartRange; label: string; full: string }[] = [
 
 export function StudyMobile(props: StudyMobileProps) {
   const { ctx, onClose, clock, held, rows, selected, setSelected, surface, setSurface, range, setRange, series, selInst } = props;
-  const reading = readingData(surface, selected, held, selInst);
+  // Real correlation from the feed's candle returns (Phase 2); null until the
+  // first fetch resolves, when readingData falls back to the deterministic matrix.
+  const corr = useCorrelation(ctx, held);
+  const reading = readingData(surface, selected, held, selInst, corr);
   const rangeMeta = RANGES.find((r) => r.key === range) ?? RANGES[0];
   const sparkColor = (up: boolean) => (up ? "#46c98a" : "#e2726f");
 
