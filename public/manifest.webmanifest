@@ -1,0 +1,15 @@
+{
+  "name": "Bramwell — Your market, kept in order.",
+  "short_name": "Bramwell",
+  "description": "A market-monitoring agent with the manner of a butler. You'll hear from him when it matters.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f141b",
+  "theme_color": "#0f141b",
+  "icons": [
+    { "src": "apple-touch-icon.png", "sizes": "360x360", "type": "image/png", "purpose": "any" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
