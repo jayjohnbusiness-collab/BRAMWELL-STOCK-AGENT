@@ -1080,17 +1080,23 @@
     display: none;
   }
 
-  /* The right cluster drops to its own full-width utility bar beneath the
-     wordmark: market status on the left, action buttons grouped on the right. */
+  /* The action icons stay inline with the wordmark, pinned to the top-right —
+     not dropped to a second row. The brand lockup shrinks a touch so the whole
+     thing fits one line on a phone. */
   .live-detail {
     display: none;
   }
+  .app-header {
+    flex-wrap: nowrap;
+  }
+  .wordmark {
+    font-size: 19px;
+  }
   .header-right {
-    width: 100%;
-    margin-left: 0;
-    justify-content: space-between;
+    margin-left: auto;
+    margin-top: 0;
     gap: var(--space-2);
-    margin-top: var(--space-3);
+    flex: none;
   }
   .header-actions {
     gap: var(--space-2);

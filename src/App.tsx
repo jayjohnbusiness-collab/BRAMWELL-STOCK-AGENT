@@ -43,11 +43,21 @@ import { AnalyticView } from "./components/analytic/AnalyticView";
 import { conciergeEnabled } from "./analytic/gate";
 import { MobileTabBar } from "./components/mobile/MobileTabBar";
 import { PortfolioSummary } from "./components/mobile/PortfolioSummary";
+import { getProfile } from "./profile";
 import { HoldingsView } from "./components/mobile/HoldingsView";
 import { MarketsView } from "./components/mobile/MarketsView";
 import "./styles/global.css";
 import "./styles/app.css";
 import "./styles/mobile.css";
+
+/** A time-of-day greeting for the mobile Home hero, with the user's first name
+ *  when they've set one in Profile (else just the greeting). */
+function greeting(): string {
+  const h = new Date().getHours();
+  const part = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+  const first = getProfile().name.trim().split(/\s+/)[0];
+  return first ? `${part}, ${first}` : part;
+}
 
 // A butler is always in the room: one quiet line of presence on arrival,
 // no chime, no "Yes?".
@@ -816,6 +826,7 @@ export default function App() {
               swaps in when that tab is active. */}
           <div className="home-stack">
             <div className="m-hero-wrap">
+              <p className="m-welcome">{greeting()}</p>
               <PortfolioSummary ctx={cardCtx} />
             </div>
             <div className="board-wrap">
