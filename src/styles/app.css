@@ -42,6 +42,57 @@
   align-items: center;
   gap: var(--space-4);
 }
+.header-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* Compact feed-state chip for the mobile header (the verbose .live-detail is
+   desktop-only). Hidden on desktop; revealed in the mobile media query. */
+.live-chip {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.live-chip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink-soft);
+}
+.live-chip.live {
+  color: var(--data-up);
+}
+.live-chip.live .live-chip-dot {
+  background: var(--data-up);
+  animation: live-pulse 2s ease-in-out infinite;
+}
+.live-chip.error {
+  color: var(--data-down);
+}
+.live-chip.error .live-chip-dot {
+  background: var(--data-down);
+}
+
+@keyframes live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
 
 /* The Study button carries the Arch mark; keep it centred with the label. */
 .analytic-arch {
@@ -891,7 +942,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .tick-up,
-  .tick-down {
+  .tick-down,
+  .live-chip.live .live-chip-dot {
     animation: none;
   }
 }
@@ -1021,19 +1073,22 @@
   }
 
   /* The right cluster drops to its own full-width utility bar beneath the
-     wordmark: market status on the left, action buttons grouped on the right. */
+     wordmark: market status (+ live chip) on the left, actions on the right. */
   .live-detail {
     display: none;
+  }
+  .live-chip {
+    display: inline-flex;
   }
   .header-right {
     width: 100%;
     margin-left: 0;
-    justify-content: flex-end;
+    justify-content: space-between;
     gap: var(--space-2);
     margin-top: var(--space-3);
   }
-  .mkt-pill {
-    margin-right: auto;
+  .header-actions {
+    gap: var(--space-2);
   }
   .account-btn .btn-label {
     display: none;

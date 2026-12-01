@@ -693,6 +693,17 @@ export default function App() {
           }`
         : `no prices — ${feedStatus.error ?? "request failed"}`;
 
+  // A compact feed state for the mobile header (the verbose detail above is
+  // desktop-only): live when quotes are flowing, connecting while it spins up,
+  // or a clear warning when a fetch fails. Null with no key (the demo feed).
+  const liveState: { tone: "live" | "wait" | "error"; label: string } | null = !hasLiveKey()
+    ? null
+    : feedStatus == null
+      ? { tone: "wait", label: "Connecting" }
+      : feedStatus.ok > 0
+        ? { tone: "live", label: "Live" }
+        : { tone: "error", label: "No data" };
+
   // The shared context both the board and the Account panel read from.
   const cardCtx: CardContext = {
     market,
@@ -749,52 +760,66 @@ export default function App() {
             on desktop; on mobile the whole cluster drops to a tidy utility bar
             beneath the wordmark (status left, actions right). */}
         <div className="header-right">
-          <span
-            className={`mkt-pill ${mkt.phase}`}
-            title={`${mkt.label} · ${mkt.detail}`}
-          >
-            <span className="mkt-dot" aria-hidden="true" />
-            {mkt.label}
-          </span>
-          {liveDetail ? (
+          <div className="header-status">
             <span
-              className="small live-detail"
-              style={{ color: liveError ? "var(--data-down)" : "var(--ink-soft)" }}
+              className={`mkt-pill ${mkt.phase}`}
+              title={`${mkt.label} · ${mkt.detail}`}
             >
-              {liveDetail}
+              <span className="mkt-dot" aria-hidden="true" />
+              {mkt.label}
             </span>
-          ) : null}
-          {conciergeEnabled() ? (
+            {liveState ? (
+              <span
+                className={`live-chip ${liveState.tone}`}
+                title={liveDetail ?? undefined}
+                aria-label={`Market data: ${liveState.label}`}
+              >
+                <span className="live-chip-dot" aria-hidden="true" />
+                {liveState.label}
+              </span>
+            ) : null}
+            {liveDetail ? (
+              <span
+                className="small live-detail"
+                style={{ color: liveError ? "var(--data-down)" : "var(--ink-soft)" }}
+              >
+                {liveDetail}
+              </span>
+            ) : null}
+          </div>
+          <div className="header-actions">
+            {conciergeEnabled() ? (
+              <button
+                type="button"
+                className="chip account-btn analytic-btn"
+                onClick={() => setAnalyticOpen(true)}
+                title="The Study — an optional research room for members"
+              >
+                <span aria-hidden="true" className="analytic-arch">
+                  <Mark size={15} tone="brass" title="The Study" />
+                </span>{" "}
+                <span className="btn-label">The Study</span>
+              </button>
+            ) : null}
             <button
               type="button"
-              className="chip account-btn analytic-btn"
-              onClick={() => setAnalyticOpen(true)}
-              title="The Study — an optional research room for members"
+              className="chip account-btn"
+              onClick={() => setAccountOpen(true)}
+              title="Holdings, watchlist, and settings"
             >
-              <span aria-hidden="true" className="analytic-arch">
-                <Mark size={15} tone="brass" title="The Study" />
-              </span>{" "}
-              <span className="btn-label">The Study</span>
+              <AccountIcon /> <span className="btn-label">Account</span>
             </button>
-          ) : null}
-          <button
-            type="button"
-            className="chip account-btn"
-            onClick={() => setAccountOpen(true)}
-            title="Holdings, watchlist, and settings"
-          >
-            <AccountIcon /> <span className="btn-label">Account</span>
-          </button>
-          {/* Mobile-only: open the chat drawer (cards are the main view). */}
-          <button
-            type="button"
-            className="chip account-btn chat-toggle"
-            onClick={() => setChatOpen(true)}
-            title="Ask Bramwell"
-            aria-label="Ask Bramwell"
-          >
-            <ChatIcon /> <span className="btn-label">Chat</span>
-          </button>
+            {/* Mobile-only: open the chat drawer (cards are the main view). */}
+            <button
+              type="button"
+              className="chip account-btn chat-toggle"
+              onClick={() => setChatOpen(true)}
+              title="Ask Bramwell"
+              aria-label="Ask Bramwell"
+            >
+              <ChatIcon /> <span className="btn-label">Chat</span>
+            </button>
+          </div>
         </div>
       </header>
       <hr className="rule" />
