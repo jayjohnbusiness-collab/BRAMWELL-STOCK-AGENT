@@ -802,7 +802,7 @@ export default function App() {
             the header and never scrolls away. Mobile keeps the small corner
             peek in .home-greet instead (this is hidden ≤860px). */}
         <div className="home-arch" aria-hidden="true">
-          <svg viewBox="0 0 360 620" fill="none" preserveAspectRatio="xMidYMid meet">
+          <svg viewBox="0 0 430 620" fill="none" preserveAspectRatio="xMidYMid meet">
             <defs>
               <linearGradient id="archFull" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0" stopColor="currentColor" stopOpacity="1" />
@@ -810,8 +810,8 @@ export default function App() {
                 <stop offset="1" stopColor="currentColor" stopOpacity="0.07" />
               </linearGradient>
             </defs>
-            <path d="M40 620 L40 180 A140 140 0 0 1 320 180 L320 620" stroke="url(#archFull)" strokeWidth="3" vectorEffect="non-scaling-stroke" />
-            <path d="M92 620 L92 200 A88 88 0 0 1 268 200 L268 620" stroke="url(#archFull)" strokeWidth="2" opacity="0.6" vectorEffect="non-scaling-stroke" />
+            <path d="M40 620 L40 215 A175 175 0 0 1 390 215 L390 620" stroke="url(#archFull)" strokeWidth="3" vectorEffect="non-scaling-stroke" />
+            <path d="M98 620 L98 235 A117 117 0 0 1 332 235 L332 620" stroke="url(#archFull)" strokeWidth="2" opacity="0.6" vectorEffect="non-scaling-stroke" />
           </svg>
         </div>
         <section className={`conv-pane${chatOpen ? " open" : ""}`} aria-label="Conversation">
