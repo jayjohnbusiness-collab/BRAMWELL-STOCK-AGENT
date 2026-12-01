@@ -28,6 +28,10 @@ multi-day history needs the feed's candle endpoint, which the free Finnhub
 tier blocks (the Massive proxy supports it). To add later, wire the range
 tabs to `feed.candles(symbol, range)` with a graceful fall back to the tape.
 
-## Phase 4 — card chrome
-Drop the desktop-only drag handles, size chips, and close buttons on mobile;
-move board arrangement into settings.
+## Phase 4 — card chrome (done)
+On mobile the board cards drop their desktop-only chrome — the drag grip,
+the size cycle, and the remove control — so each card reads as a clean
+block, and the "+ Add card" control is hidden too (arranging the board is a
+desktop activity). The remove rule is scoped to `.board-card`, so the
+detail-drawer and Account-panel close buttons, which share the `.card-x`
+class, keep working on the phone. Desktop is unchanged.

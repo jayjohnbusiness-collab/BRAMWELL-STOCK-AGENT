@@ -47,6 +47,20 @@
     display: none !important;
   }
 
+  /* Cards read as clean blocks on the phone — no drag grip, size cycle, or
+     remove control; arranging the board is a desktop activity. The remove
+     control (.card-x) is scoped to .board-card so the detail-drawer and
+     Account-panel close buttons, which share the class, keep working. */
+  .board-card .card-grip,
+  .board-card .card-tools,
+  .add-card-btn {
+    display: none;
+  }
+  /* With the grip gone, the title sits flush at the card's left edge. */
+  .board-card .card-head {
+    gap: 0;
+  }
+
   /* --- Home hero --- */
   .m-hero {
     background: linear-gradient(180deg, var(--paper) 0%, color-mix(in srgb, var(--paper) 70%, var(--ground)) 100%);
