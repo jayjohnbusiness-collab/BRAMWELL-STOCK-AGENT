@@ -451,8 +451,11 @@
 }
 .composer-row input:focus-visible {
   outline: none;
+  /* A single focus treatment: the border turns brass with one soft halo flush
+     against it. (The shared --focus token draws a second, gapped ring that read
+     as a doubled outline on this bordered field.) */
   border-color: var(--brass);
-  box-shadow: var(--focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brass) 22%, transparent);
 }
 
 /*
