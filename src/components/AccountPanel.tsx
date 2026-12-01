@@ -30,6 +30,7 @@ import { hasLLMKey, llmKey, setLLMKey, understand, llmLastError, usingManagedPro
 import { LANGS, getLang, setLang, isLangPinned, detectLang, langName, type LangCode } from "../agent/lang";
 import { currentTheme, setTheme, type Theme } from "../theme";
 import { chimeMuted, setChimeMuted } from "../chime";
+import { getProfile, setProfile } from "../profile";
 import { PortfolioCard } from "./cards/PortfolioCard";
 import { TriggersCard } from "./cards/TriggersCard";
 import { WatchlistManager } from "./WatchlistManager";
@@ -87,6 +88,9 @@ export function AccountPanel({ ctx, onClose }: { ctx: CardContext; onClose: () =
         {/* The everyday things — a flat, headerless list so it reads as one
             clean column. Ordered by how often you touch each. */}
         <Group>
+          <Panel title="Profile" summary={profileSummary()}>
+            <ProfileSection />
+          </Panel>
           <Panel title="Holdings" summary={countLabel(ctx.portfolio.all().length, "position", "None")} defaultOpen>
             <PortfolioCard ctx={ctx} size="lg" />
           </Panel>
@@ -176,6 +180,58 @@ function Live({ children, tone = "live" }: { children: React.ReactNode; tone?: "
       <span className="acc-live-dot" aria-hidden="true" />
       {children}
     </span>
+  );
+}
+
+/* Profile summary for the panel header: the name, else the email, else a hint. */
+function profileSummary() {
+  const p = getProfile();
+  return p.name || p.email || "Not set";
+}
+
+/* A local profile — name + email kept in the browser for personalization. NOT
+   a login (Bramwell has no account backend), so there is deliberately no
+   password field; storing one client-side would be unsafe and misleading. */
+function ProfileSection() {
+  const [p, setP] = useState(() => getProfile());
+  const [saved, setSaved] = useState(false);
+  function save(e: React.FormEvent) {
+    e.preventDefault();
+    setProfile(p);
+    setSaved(true);
+    window.setTimeout(() => setSaved(false), 1600);
+  }
+  return (
+    <form className="account-live" onSubmit={save}>
+      <label className="acc-field">
+        <span className="acc-field-lab">Name</span>
+        <input
+          value={p.name}
+          onChange={(e) => setP({ ...p, name: e.target.value })}
+          placeholder="Your name"
+          autoComplete="name"
+        />
+      </label>
+      <label className="acc-field">
+        <span className="acc-field-lab">Email</span>
+        <input
+          type="email"
+          value={p.email}
+          onChange={(e) => setP({ ...p, email: e.target.value })}
+          placeholder="you@example.com"
+          autoComplete="email"
+          spellCheck={false}
+        />
+      </label>
+      <div className="acc-field-row">
+        <button type="submit" className="btn">Save</button>
+        {saved ? <span className="acc-saved">Saved ✓</span> : null}
+      </div>
+      <p className="account-muted" style={{ margin: "4px 0 0", fontSize: "0.8rem" }}>
+        Saved on this device only, for personalization — Bramwell has no login accounts yet, so this
+        never leaves your browser. No password is kept here.
+      </p>
+    </form>
   );
 }
 

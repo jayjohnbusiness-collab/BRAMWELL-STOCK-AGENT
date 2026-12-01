@@ -388,3 +388,43 @@
   padding-top: 12px;
   border-top: var(--hairline) solid var(--rule);
 }
+
+/* --- Profile fields (name / email) --- */
+.acc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: var(--space-2);
+}
+.acc-field-lab {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.acc-field input {
+  width: 100%;
+  color: var(--ink);
+  background: var(--paper);
+  border: var(--hairline) solid var(--rule);
+  border-radius: var(--radius);
+  padding: 8px 11px;
+  font: inherit;
+  font-size: 0.9rem;
+}
+.acc-field input:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+  border-color: var(--brass);
+}
+.acc-field-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.acc-saved {
+  color: var(--data-up);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
