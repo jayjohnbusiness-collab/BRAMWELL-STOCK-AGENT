@@ -117,14 +117,18 @@
    directly over the Regime column beneath it (as the dashboard's wordmark sits
    over its content). Vertical padding keeps the lockup at the dashboard's top
    38 / mark 34 in an ~81px band. */
-.ana-top { display: flex; align-items: center; gap: 20px; padding: 34px 15px 17px; background: var(--panel); flex-wrap: wrap; }
+.ana-top { display: flex; align-items: center; gap: 20px; padding: 26px 15px; background: var(--panel); flex-wrap: wrap; }
 /* The lockup matches the main page exactly: 22px wordmark + 30px Arch mark,
    12px gap, 0.14em tracking, ink. */
 .ana-brand { display: flex; align-items: center; gap: 12px; }
 .ana-brand b { font-family: var(--font-display); font-weight: 700; font-size: 22px; line-height: 1; letter-spacing: 0.14em; text-transform: uppercase; padding-left: 0.14em; }
 .ana-brand .ana-accent { letter-spacing: 0.22em; font-size: 10px; text-transform: uppercase; }
-.ana-live { display: inline-flex; align-items: center; gap: 8px; }
-.ana-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--live); box-shadow: 0 0 10px var(--live); animation: ana-blink 2.2s ease-in-out infinite; }
+/* The live label and the clock are different sizes; sit them on a shared text
+   baseline (caption next to value) so they read as aligned, and keep the pulse
+   dot centred against them. */
+.ana-live { display: inline-flex; align-items: baseline; gap: 8px; }
+.ana-live .ana-lab, .ana-live .ana-num { line-height: 1; }
+.ana-dot { align-self: center; width: 7px; height: 7px; border-radius: 50%; background: var(--live); box-shadow: 0 0 10px var(--live); animation: ana-blink 2.2s ease-in-out infinite; }
 @keyframes ana-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 .ana-controls { margin-left: auto; display: flex; align-items: center; gap: 12px; }
 
