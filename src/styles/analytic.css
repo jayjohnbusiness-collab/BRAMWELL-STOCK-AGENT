@@ -128,15 +128,28 @@
 @keyframes ana-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 .ana-controls { margin-left: auto; display: flex; align-items: center; gap: 12px; }
 
-.ana-seg { display: inline-flex; gap: 2px; padding: 2px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; }
+.ana-seg { position: relative; display: inline-flex; gap: 2px; padding: 2px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; }
 .ana-seg button {
+  position: relative; z-index: 1;
   font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase;
   color: var(--dim); background: none; border: none; border-radius: 999px; padding: 5px 12px; cursor: pointer;
-  transition: color 0.15s, background 0.15s;
+  transition: color 0.2s ease;
 }
 .ana-seg button:hover { color: var(--ink); }
-.ana-seg button.on { color: var(--on-accent); background: var(--live); }
+.ana-seg button.on { color: var(--on-accent); }
 .ana-seg button:focus-visible { outline: 2px solid var(--live); outline-offset: 2px; }
+/* The single fill that glides beneath the active tab; JS sets its transform and
+   size, CSS tweens the move. Sits behind the button labels (z-index above). */
+.ana-seg-pill {
+  position: absolute; left: 0; top: 0; z-index: 0;
+  border-radius: 999px; background: var(--live);
+  pointer-events: none; will-change: transform, width;
+  transition: transform 0.32s cubic-bezier(0.22, 0.61, 0.36, 1),
+    width 0.32s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ana-seg-pill { transition: none; }
+}
 .ana-close {
   font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase;
   color: var(--dim); background: none; border: 1px solid var(--line-2); border-radius: 999px; padding: 6px 13px; cursor: pointer;
