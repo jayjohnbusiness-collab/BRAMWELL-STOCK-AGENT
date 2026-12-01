@@ -745,24 +745,25 @@ export default function App() {
         <span className="wordmark">Bramwell</span>
         <Mark size={30} tone="ink" />
         <span className="tagline small state-note">Your market, kept in order.</span>
-        {/* Market status sits top-right, across from the logo (its own row on
-            mobile; grouped with the actions on desktop). */}
-        <span
-          className={`mkt-pill ${mkt.phase}`}
-          title={`${mkt.label} · ${mkt.detail}`}
-        >
-          <span className="mkt-dot" aria-hidden="true" />
-          {mkt.label}
-        </span>
-        {liveDetail ? (
-          <span
-            className="small live-detail"
-            style={{ color: liveError ? "var(--data-down)" : "var(--ink-soft)" }}
-          >
-            {liveDetail}
-          </span>
-        ) : null}
+        {/* The market status leads the right cluster — grouped with the actions
+            on desktop; on mobile the whole cluster drops to a tidy utility bar
+            beneath the wordmark (status left, actions right). */}
         <div className="header-right">
+          <span
+            className={`mkt-pill ${mkt.phase}`}
+            title={`${mkt.label} · ${mkt.detail}`}
+          >
+            <span className="mkt-dot" aria-hidden="true" />
+            {mkt.label}
+          </span>
+          {liveDetail ? (
+            <span
+              className="small live-detail"
+              style={{ color: liveError ? "var(--data-down)" : "var(--ink-soft)" }}
+            >
+              {liveDetail}
+            </span>
+          ) : null}
           {conciergeEnabled() ? (
             <button
               type="button"

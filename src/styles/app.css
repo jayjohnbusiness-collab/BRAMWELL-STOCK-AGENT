@@ -31,12 +31,13 @@
   padding-left: 0.14em;
 }
 
-/* The market pill takes the leading auto-margin so the whole right cluster
-   (pill + live detail + action buttons) sits together on the right. */
+/* The whole right cluster (status pill + live detail + action buttons) takes
+   the leading auto-margin so it sits together at the right on desktop. */
 .mkt-pill {
-  margin-left: auto;
+  flex: none;
 }
 .header-right {
+  margin-left: auto;
   display: flex;
   align-items: center;
   gap: var(--space-4);
@@ -1019,16 +1020,20 @@
     display: none;
   }
 
-  /* Market status pins to the top-right, across from the logo; the action
-     buttons drop to their own row beneath it, right-aligned and icon-only. */
+  /* The right cluster drops to its own full-width utility bar beneath the
+     wordmark: market status on the left, action buttons grouped on the right. */
   .live-detail {
     display: none;
   }
   .header-right {
     width: 100%;
+    margin-left: 0;
     justify-content: flex-end;
     gap: var(--space-2);
-    margin-top: var(--space-1);
+    margin-top: var(--space-3);
+  }
+  .mkt-pill {
+    margin-right: auto;
   }
   .account-btn .btn-label {
     display: none;
