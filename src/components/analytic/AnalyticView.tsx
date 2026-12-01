@@ -245,6 +245,17 @@ function useSeries(ctx: CardContext, sym: string, range: ChartRange): { sym: str
 
 export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () => void }) {
   const [surface, setSurface] = useState<SurfaceType>("iv");
+  // Which way the reading slides when the surface changes: forward (new tab to
+  // the right) enters from the right, backward from the left. Derived from the
+  // surface during render so the direction is set before the panel remounts.
+  const [prevSurface, setPrevSurface] = useState<SurfaceType>(surface);
+  const [slideDir, setSlideDir] = useState<"fwd" | "back">("fwd");
+  if (prevSurface !== surface) {
+    const from = READING_KEYS.indexOf(prevSurface);
+    const to = READING_KEYS.indexOf(surface);
+    setSlideDir(to >= from ? "fwd" : "back");
+    setPrevSurface(surface);
+  }
   const [range, setRange] = useState<ChartRange>("1D");
   const clock = useClock();
   const isNarrow = useIsNarrow(860);
@@ -352,6 +363,10 @@ export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () =
       </header>
 
       <main className="rr-body">
+        <div
+          className={`rr-slide ${slideDir === "fwd" ? "from-right" : "from-left"}`}
+          key={surface}
+        >
         {held.length > 1 && surface !== "correlation" ? (
           <div className="rr-names" role="group" aria-label="Focused name">
             {held.map((i) => (
@@ -409,6 +424,7 @@ export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () =
             <span className="ana-dot" /> Live from candle returns
           </p>
         )}
+        </div>
       </main>
 
       <footer className="ana-status">

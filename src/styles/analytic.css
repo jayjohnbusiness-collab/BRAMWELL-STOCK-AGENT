@@ -271,6 +271,9 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  /* Clip the horizontal travel of the slide transition so it never spills a
+     scrollbar as a reading enters or leaves. */
+  overflow-x: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -280,6 +283,35 @@
   text-align: center;
   gap: 0;
   padding: 30px 32px 36px;
+}
+
+/* The reading slides in when the surface changes — forward (a tab to the right)
+   enters from the right, backward from the left. It's a full-width flex column
+   so the pills / kicker / question / viz / stats keep stacking exactly as they
+   do when they're direct children of .rr-body. */
+.rr-slide {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.rr-slide.from-right {
+  animation: rr-slide-right 0.34s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.rr-slide.from-left {
+  animation: rr-slide-left 0.34s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+@keyframes rr-slide-right {
+  from { opacity: 0; transform: translateX(34px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes rr-slide-left {
+  from { opacity: 0; transform: translateX(-34px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rr-slide.from-right,
+  .rr-slide.from-left { animation: none; }
 }
 
 /* focused-name pills */

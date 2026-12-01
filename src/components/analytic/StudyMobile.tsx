@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { LuminousChannel, Metrics, HelpDot, DEFS, surfaceDef } from "./AnalyticView";
 import { AnimatedNumber } from "./AnimatedNumber";
 import { readingData } from "./readings";
@@ -90,6 +91,16 @@ export function StudyMobile(props: StudyMobileProps) {
   // first fetch resolves, when readingData falls back to the deterministic matrix.
   const corr = useCorrelation(ctx, held);
   const reading = readingData(surface, selected, held, selInst, corr);
+  // Direction the reading slides when the tab changes — a tab to the right
+  // enters from the right, one to the left from the left. Derived during render
+  // so the direction is set before the keyed reading block remounts.
+  const [prevSurface, setPrevSurface] = useState<SurfaceType>(surface);
+  const [slideDir, setSlideDir] = useState<"fwd" | "back">("fwd");
+  if (prevSurface !== surface) {
+    const order = TABS.map((t) => t.key);
+    setSlideDir(order.indexOf(surface) >= order.indexOf(prevSurface) ? "fwd" : "back");
+    setPrevSurface(surface);
+  }
   const rangeMeta = RANGES.find((r) => r.key === range) ?? RANGES[0];
   const sparkColor = (up: boolean) => (up ? "#46c98a" : "#e2726f");
 
@@ -161,7 +172,10 @@ export function StudyMobile(props: StudyMobileProps) {
         </div>
 
         {/* reading — hero + its panels, keyed so the tab swap animates together */}
-        <div className="anm-reading" key={surface}>
+        <div
+          className={`anm-reading ${slideDir === "fwd" ? "from-right" : "from-left"}`}
+          key={surface}
+        >
           <section className="anm-hero" aria-label={reading.title}>
             <div className="anm-hero-hd">
               <span className="anm-hero-t">
