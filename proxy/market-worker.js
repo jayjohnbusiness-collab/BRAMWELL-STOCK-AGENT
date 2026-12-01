@@ -42,13 +42,22 @@ const ALLOW = [
   "/v3/snapshot/options/",
 ];
 
+// An origin is scheme + host + optional port, never a trailing slash — but
+// it's an easy mistake to paste "https://site.com/" into ALLOWED_ORIGINS, which
+// would then never match the browser's slash-less Origin and reject every real
+// request. Normalise both sides so a stray trailing slash can't lock the app out.
+function normalizeOrigin(o) {
+  return o.trim().replace(/\/+$/, "");
+}
+
 function corsHeaders(origin, env) {
   const allowed = (env.ALLOWED_ORIGINS || "*")
     .split(",")
     .map((s) => s.trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    .map((s) => (s === "*" ? s : normalizeOrigin(s)));
   const allowAll = allowed.includes("*");
-  const ok = allowAll || (origin && allowed.includes(origin));
+  const ok = allowAll || (origin && allowed.includes(normalizeOrigin(origin)));
   return {
     "access-control-allow-origin": ok ? origin || "*" : allowed[0] || "*",
     "access-control-allow-methods": "GET, OPTIONS",

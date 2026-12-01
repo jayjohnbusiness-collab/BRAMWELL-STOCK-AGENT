@@ -27,10 +27,21 @@ const ALLOW = [
   "/v3/snapshot/options/",
 ];
 
+// Normalise away a trailing slash so a pasted "https://site.com/" in
+// ALLOWED_ORIGINS still matches the browser's slash-less Origin (see the
+// Cloudflare worker for the full note).
+function normalizeOrigin(o) {
+  return o.trim().replace(/\/+$/, "");
+}
+
 function allow(origin) {
-  const allowed = (process.env.ALLOWED_ORIGINS || "*").split(",").map((s) => s.trim()).filter(Boolean);
+  const allowed = (process.env.ALLOWED_ORIGINS || "*")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((s) => (s === "*" ? s : normalizeOrigin(s)));
   if (allowed.includes("*")) return origin || "*";
-  return origin && allowed.includes(origin) ? origin : null;
+  return origin && allowed.includes(normalizeOrigin(origin)) ? origin : null;
 }
 
 function isAllowed(path) {
