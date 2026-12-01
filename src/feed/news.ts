@@ -47,10 +47,33 @@ function source(): NewsSource {
  * carries the symbol it was fetched under, so the card can show a ticker chip.
  * A story tagged to several held names appears once, under the first it matched.
  */
+// A short shared cache. On a tight news-plan rate limit, repeated calls (a card
+// remount, the periodic refresh, several consumers) must not each spend a
+// request. Within the window the cached list is returned without a fetch; and
+// if a fetch comes back empty — including a 429 — the last good list is kept so
+// a momentary limit doesn't blank an already-populated card.
+const CACHE_TTL_MS = 90_000;
+let cache: { key: string; at: number; items: NewsCardItem[] } | null = null;
+
 export async function fetchLatestNews(symbols: string[]): Promise<NewsCardItem[]> {
   const src = source();
   if (symbols.length === 0) return [];
 
+  const key = symbols.slice().sort().join(",");
+  const now = Date.now();
+  if (cache && cache.key === key && now - cache.at < CACHE_TTL_MS) return cache.items;
+
+  const fresh = await fetchUncached(src, symbols);
+  if (fresh.length > 0) {
+    cache = { key, at: now, items: fresh };
+    return fresh;
+  }
+  // Empty or rate-limited: keep showing the last good list for these names.
+  if (cache && cache.key === key) return cache.items;
+  return fresh;
+}
+
+async function fetchUncached(src: NewsSource, symbols: string[]): Promise<NewsCardItem[]> {
   // One request when the source supports it (the Massive proxy) — a request per
   // name trips the plan's per-minute rate limit, which empties the card.
   if (src.latestNewsAcross) return src.latestNewsAcross(symbols);
