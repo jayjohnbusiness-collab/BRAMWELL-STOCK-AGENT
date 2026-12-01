@@ -411,3 +411,9 @@
 .ana .anm-plot-fill { fill: var(--live); }
 .ana .anm-up-stroke { stroke: var(--ana-up); }
 .ana .anm-down-stroke { stroke: var(--ana-down); }
+
+/* Help ("?") dots inline with the reading name and each figure label. */
+.rr-kicker { display: inline-flex; align-items: center; gap: 1px; }
+.rr-stat { align-items: center; }
+.rr-stat-l { display: inline-flex; align-items: center; }
+.rr-kicker .ana-help-dot { margin-left: 5px; }

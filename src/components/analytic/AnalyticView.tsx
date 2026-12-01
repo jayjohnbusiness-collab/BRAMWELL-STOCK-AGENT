@@ -132,14 +132,45 @@ export const DEFS = {
   rangePos: "Where the last print sits inside the period's high–low, as a percentage. Near 100% is trading at the highs, near 0% at the lows.",
 } as const;
 
-/** The surface reading's definition, keyed to which surface is shown. */
+/** The reading's definition in plain English — written for someone brand new to
+ *  investing. Keyed to which reading is shown. */
 export function surfaceDef(type: SurfaceType): { term: string; def: string } {
   if (type === "liquidity")
-    return { term: "Liquidity Depth", def: "How much size rests on the order book at each price — the bid wall (buyers) and ask wall (sellers), with the thin trough between them being where price moves most easily." };
+    return {
+      term: "Market depth",
+      def: "How easy it is to buy or sell this stock without nudging its price. When lots of buyers and sellers are waiting, even big trades go through smoothly; when few are, a single order can move the price.",
+    };
   if (type === "correlation")
-    return { term: "Correlation Surface", def: "How each pair of your holdings has moved together, drawn as a landscape — the bright peaks are the most tightly linked pairs." };
-  return { term: "Implied Volatility", def: "The market's expected future movement across option strikes and expiries. The peak marks where traders are pricing in the most volatility." };
+    return {
+      term: "Correlation",
+      def: "Whether the companies you follow tend to rise and fall at the same time. If they move together, owning several of them protects you less than it looks — a rough day for one is often a rough day for all.",
+    };
+  return {
+    term: "Implied volatility",
+    def: "How big a price swing investors expect from this stock soon — a measure of how bumpy the ride is likely to be, up or down. A higher number means bigger expected moves; it does not say which direction.",
+  };
 }
+
+/** Plain-English definitions for every figure shown in a reading — no finance
+ *  background assumed. Keyed by the figure's label exactly as readingData sets
+ *  it, so the Study can drop a "?" beside each one. */
+export const FIGURE_HELP: Record<string, { term: string; def: string }> = {
+  // Volatility
+  "ATM IV": { term: "Expected movement", def: "The market's best guess for how much this stock will move over the next year, as a percentage. Bigger means investors expect larger swings." },
+  "Peak σ": { term: "Biggest expected swing", def: "The highest level of expected movement the options are pricing in — the market's most nervous reading for this stock." },
+  "25Δ skew": { term: "Up-bets vs. down-bets", def: "Whether people are paying more to bet the price rises or to protect against a fall. A plus number leans toward 'up' bets; a minus leans toward protection." },
+  "Term": { term: "Sooner vs. later", def: "Whether bigger moves are expected soon or further out. A plus number means more movement is expected the longer you look ahead." },
+  // Liquidity
+  "Spread": { term: "Buy–sell gap", def: "The gap between the best price to buy at and the best price to sell at. A smaller gap means it's cheaper and easier to trade." },
+  "Imbalance": { term: "More buyers or sellers?", def: "Whether more buyers or more sellers are waiting right now. 'Bid' means buyers outnumber sellers; 'ask' means sellers outnumber buyers." },
+  "Depth ±1%": { term: "How much you can trade", def: "Roughly how much money's worth of the stock you could trade without moving its price more than about 1%. Bigger means easier to trade in size." },
+  "Top size": { term: "Shares at the best prices", def: "How many shares are waiting right at the best buy price and the best sell price at this moment." },
+  // Correlation
+  "Book ρ": { term: "How alike your names move", def: "On average, how closely the companies you follow move together — from 0 (they move independently) to 1 (they move in lockstep). Higher means less of a safety net." },
+  "Concen.": { term: "One-industry risk", def: "How much of your list sits in a single industry. A high number means one industry's bad day could pull most of your names down at once." },
+  "Tightest": { term: "Most alike pair", def: "The two companies on your list that move together the most — the least diversifying to own side by side." },
+  "Loosest": { term: "Least alike pair", def: "The two companies that move together the least — your best natural diversifiers." },
+};
 
 function useClock(): string {
   const [now, setNow] = useState(() => Date.now());
@@ -338,6 +369,7 @@ export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () =
 
         <div className="rr-kicker">
           <LabelText text={`${reading.title} · ${reading.sub}`} />
+          <HelpDot term={surfaceDef(surface).term} def={surfaceDef(surface).def} />
         </div>
         <h2 className="rr-q">{readingQuestion(surface, selected)}</h2>
 
@@ -357,7 +389,10 @@ export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () =
           {reading.figures.map((f) => (
             <div key={f.k} className="rr-stat">
               <span className={`rr-stat-n ana-num ${f.tone ?? ""}`}>{f.v}</span>
-              <span className="rr-stat-l"><LabelText text={f.k} /></span>
+              <span className="rr-stat-l">
+                <LabelText text={f.k} />
+                {FIGURE_HELP[f.k] ? <HelpDot term={FIGURE_HELP[f.k].term} def={FIGURE_HELP[f.k].def} /> : null}
+              </span>
             </div>
           ))}
         </div>
