@@ -41,8 +41,12 @@ import { VoiceOverlay } from "./components/VoiceOverlay";
 import { VoiceOrb } from "./components/VoiceOrb";
 import { AnalyticView } from "./components/analytic/AnalyticView";
 import { conciergeEnabled } from "./analytic/gate";
+import { MobileTabBar } from "./components/mobile/MobileTabBar";
+import { PortfolioSummary } from "./components/mobile/PortfolioSummary";
+import { MarketsView } from "./components/mobile/MarketsView";
 import "./styles/global.css";
 import "./styles/app.css";
+import "./styles/mobile.css";
 
 // A butler is always in the room: one quiet line of presence on arrival,
 // no chime, no "Yes?".
@@ -141,6 +145,10 @@ export default function App() {
   const [analyticOpen, setAnalyticOpen] = useState(false);
   // The one-time welcome, shown on a visitor's first arrival.
   const [showWelcome, setShowWelcome] = useState(() => !hasWelcomed());
+  // Mobile-only: which tab's view fills the main pane (Home = hero + board,
+  // Markets = the index/movers view). Holdings, Ask, and Study open overlays
+  // and leave this as it was. Ignored entirely on desktop.
+  const [mobileView, setMobileView] = useState<"home" | "markets">("home");
   const [, forceRender] = useState(0);
 
   // Voice dispatches spoken commands through the same pipeline as typing.
@@ -752,7 +760,7 @@ export default function App() {
   };
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-mview={mobileView}>
       <header className="app-header">
         <span className="wordmark">Bramwell</span>
         <Mark size={30} tone="ink" />
@@ -837,9 +845,45 @@ export default function App() {
         </section>
 
         <div className="screen-pane">
-          <CardBoard ctx={cardCtx} />
+          {/* home-stack is transparent to layout (display:contents), so on
+              desktop the board stays a direct child of .screen-pane exactly as
+              before. On mobile the hero sits above it, and the Markets view
+              swaps in when that tab is active. */}
+          <div className="home-stack">
+            <div className="m-hero-wrap">
+              <PortfolioSummary ctx={cardCtx} />
+            </div>
+            <div className="board-wrap">
+              <CardBoard ctx={cardCtx} />
+            </div>
+          </div>
+          <div className="markets-stack">
+            <MarketsView ctx={cardCtx} onOpen={(s) => setDetailSymbol(s)} />
+          </div>
         </div>
       </div>
+
+      <MobileTabBar
+        active={mobileView}
+        showStudy={conciergeEnabled()}
+        onHome={() => {
+          setAccountOpen(false);
+          setChatOpen(false);
+          setAnalyticOpen(false);
+          setDetailSymbol(null);
+          setMobileView("home");
+        }}
+        onHoldings={() => setAccountOpen(true)}
+        onAsk={() => setChatOpen(true)}
+        onMarkets={() => {
+          setAccountOpen(false);
+          setChatOpen(false);
+          setAnalyticOpen(false);
+          setDetailSymbol(null);
+          setMobileView("markets");
+        }}
+        onStudy={() => setAnalyticOpen(true)}
+      />
 
       {/* Mobile-only: the Bramwell orb floats bottom-right and starts voice. */}
       {voice.available && !voice.enabled && !chatOpen && !accountOpen && !analyticOpen && !detailSymbol && !showWelcome ? (

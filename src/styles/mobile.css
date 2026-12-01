@@ -1,0 +1,215 @@
+/*
+ * Mobile shell — the phone-only navigation redesign. Everything here is scoped
+ * to the existing ≤860px breakpoint (or hidden above it), so desktop is left
+ * exactly as it was. Tokens come from tokens.css.
+ */
+
+/* The hero and Markets view are mobile-only; the tab bar too. Hidden by
+   default (desktop) and revealed in the media query below. */
+.m-hero-wrap,
+.markets-stack,
+.m-tabbar {
+  display: none;
+}
+
+/* home-stack is transparent to layout, so on desktop the board stays a direct
+   flex child of .screen-pane exactly as before. */
+.home-stack {
+  display: contents;
+}
+
+@media (max-width: 860px) {
+  /* --- The view router: Home shows hero + board; Markets shows the strip. --- */
+  .m-hero-wrap {
+    display: block;
+  }
+  .app-shell[data-mview="markets"] .m-hero-wrap,
+  .app-shell[data-mview="markets"] .board-wrap {
+    display: none;
+  }
+  .app-shell[data-mview="markets"] .markets-stack {
+    display: block;
+  }
+
+  /* Leave room for the fixed tab bar at the bottom of the scroll. */
+  .screen-pane {
+    padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* The old floating voice orb is replaced by the Ask tab. */
+  .orb-fab {
+    display: none !important;
+  }
+
+  /* --- Home hero --- */
+  .m-hero {
+    background: linear-gradient(180deg, var(--paper) 0%, color-mix(in srgb, var(--paper) 70%, var(--ground)) 100%);
+    border: var(--hairline) solid var(--rule);
+    border-radius: var(--radius-card);
+    padding: var(--space-4) var(--space-4) var(--space-3);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  .m-hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .m-hero-label {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .m-hero-value {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 2.1rem;
+    line-height: 1;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .m-hero-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .m-hero-chg {
+    font-weight: 700;
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .m-hero-chg.sm {
+    font-size: 0.82rem;
+  }
+  .m-hero-sub {
+    color: var(--ink-soft);
+    font-weight: 600;
+    font-size: 0.8rem;
+  }
+
+  /* --- Markets view --- */
+  .m-markets {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .m-indices {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-2);
+  }
+  .m-idx {
+    background: var(--paper);
+    border: var(--hairline) solid var(--rule);
+    border-radius: var(--radius);
+    padding: 10px 11px;
+    min-width: 0;
+  }
+  .m-idx-nm {
+    font-size: 0.68rem;
+    color: var(--ink-soft);
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .m-idx-lv {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.98rem;
+    margin: 3px 0 1px;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+  .m-idx-ch {
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+  .m-idx-ch.up {
+    color: var(--data-up);
+  }
+  .m-idx-ch.down {
+    color: var(--data-down);
+  }
+  .m-sec {
+    margin: 0 0 calc(-1 * var(--space-2));
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--ink);
+  }
+  .m-card {
+    background: var(--paper);
+    border: var(--hairline) solid var(--rule);
+    border-radius: var(--radius-card);
+    padding: var(--space-3) var(--space-4);
+  }
+
+  /* --- Bottom tab bar --- */
+  .m-tabbar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: end;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 55;
+    padding: 9px max(14px, env(safe-area-inset-left, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-right, 0px));
+    background: color-mix(in srgb, var(--ground) 86%, transparent);
+    border-top: var(--hairline) solid var(--rule);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .m-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.64rem;
+    font-weight: 600;
+    color: var(--ink-faint, var(--ink-soft));
+    padding: 0;
+  }
+  .m-tab.on {
+    color: var(--brass);
+  }
+  .m-tab:disabled {
+    opacity: 0.4;
+  }
+  .m-tab:focus-visible {
+    outline: none;
+    box-shadow: var(--focus);
+    border-radius: var(--radius);
+  }
+  /* Ask: the raised orb in its own centre column. */
+  .m-ask {
+    position: relative;
+    color: var(--brass-strong);
+  }
+  .m-ask-orb {
+    position: absolute;
+    left: 50%;
+    top: -26px;
+    transform: translateX(-50%);
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(60% 55% at 38% 30%, rgba(130, 171, 220, 0.3) 0%, transparent 55%),
+      radial-gradient(130% 120% at 35% 25%, #26405c 0%, #0c141d 60%, #05090e 100%);
+    border: 1px solid #35506e;
+    box-shadow: 0 10px 22px -6px rgba(0, 0, 0, 0.7), inset 0 1px 2px rgba(255, 255, 255, 0.12);
+  }
+}
