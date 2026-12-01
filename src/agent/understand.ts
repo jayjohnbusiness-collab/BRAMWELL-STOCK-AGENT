@@ -23,9 +23,21 @@ const KEY = "bramwell.llm.key";
 const ENDPOINT = "https://api.anthropic.com/v1/messages";
 const MODEL = "claude-haiku-4-5"; // small + fast; ample for intent
 
+/**
+ * An API key is plain ASCII. A paste from a styled source (email, PDF, chat)
+ * can carry an invisible or "smart" character — a zero-width space, a curly
+ * quote, a non-breaking space — that survives .trim() and then crashes fetch's
+ * header validation ("String contains non ISO-8859-1 code point"). Strip
+ * anything that isn't printable ASCII (which also covers the old trim), so a
+ * stray character is dropped instead of breaking the request.
+ */
+function cleanToken(v: string | null | undefined): string {
+  return (v ?? "").replace(/[^\x21-\x7E]/g, "");
+}
+
 export function llmKey(): string {
   try {
-    return localStorage.getItem(KEY)?.trim() ?? "";
+    return cleanToken(localStorage.getItem(KEY));
   } catch {
     return "";
   }
@@ -36,11 +48,48 @@ export function hasLLMKey(): boolean {
 }
 export function setLLMKey(k: string): void {
   try {
-    const v = k.trim();
+    const v = cleanToken(k);
     if (v) localStorage.setItem(KEY, v);
     else localStorage.removeItem(KEY);
   } catch {
     /* private mode */
+  }
+}
+
+/**
+ * Probe the key with a tiny request. Resolves to null when the key works, or a
+ * short human-readable reason when it doesn't — for the Account panel's "Verify
+ * key" button. Not used by the understanding path; it only checks the key.
+ */
+export async function verifyLLMKey(): Promise<string | null> {
+  if (usingManagedProxy()) return null; // a managed proxy holds the key, not the user
+  const key = llmKey();
+  if (!key) return "No key entered.";
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), 10000);
+  try {
+    const res = await fetch(ENDPOINT, {
+      method: "POST",
+      headers: {
+        "x-api-key": key,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ model: MODEL, max_tokens: 4, messages: [{ role: "user", content: "ping" }] }),
+      signal: abort.signal,
+    });
+    if (res.ok) return null;
+    const body = await res.text().catch(() => "");
+    if (res.status === 401)
+      return "Key rejected (401) — check the key, or that it has Messages API access.";
+    if (res.status === 429) return "The key works, but it's rate-limited right now (429). Try again shortly.";
+    return `Error ${res.status}. ${body.slice(0, 120)}`;
+  } catch (e) {
+    const msg = String((e as { message?: string })?.message || e);
+    return /abort/i.test(msg) ? "Timed out reaching Anthropic." : `Couldn't reach Anthropic — ${msg}`;
+  } finally {
+    clearTimeout(timer);
   }
 }
 

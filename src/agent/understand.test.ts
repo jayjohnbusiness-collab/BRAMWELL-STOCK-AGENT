@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { hasLLMKey, llmKey, setLLMKey, translate } from "./understand";
+import { hasLLMKey, llmKey, setLLMKey, translate, verifyLLMKey } from "./understand";
 
 class MemStore {
   private m = new Map<string, string>();
@@ -28,6 +28,22 @@ describe("understand — key config", () => {
     setLLMKey("sk-ant-abc123");
     setLLMKey("  ");
     expect(hasLLMKey()).toBe(false);
+  });
+
+  it("strips stray non-ASCII characters a paste can smuggle in", () => {
+    // zero-width space, non-breaking space, curly quote
+    setLLMKey("​sk-ant-abc 123’");
+    expect(llmKey()).toBe("sk-ant-abc123");
+    expect(hasLLMKey()).toBe(true);
+  });
+
+  it("sanitizes an already-stored key on read", () => {
+    localStorage.setItem("bramwell.llm.key", "sk-ant-live​_42");
+    expect(llmKey()).toBe("sk-ant-live_42");
+  });
+
+  it("verifyLLMKey reports when no key is entered", async () => {
+    expect(await verifyLLMKey()).toMatch(/no key/i);
   });
 });
 

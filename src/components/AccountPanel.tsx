@@ -26,7 +26,7 @@ import {
   DEFAULT_VOICE,
   BRITISH_VOICE,
 } from "../speech/eleven";
-import { hasLLMKey, llmKey, setLLMKey, understand, llmLastError, usingManagedProxy, understandingEnabled } from "../agent/understand";
+import { hasLLMKey, llmKey, setLLMKey, understand, llmLastError, usingManagedProxy, understandingEnabled, verifyLLMKey } from "../agent/understand";
 import { LANGS, getLang, setLang, isLangPinned, detectLang, langName, type LangCode } from "../agent/lang";
 import { currentTheme, setTheme, type Theme } from "../theme";
 import { chimeMuted, setChimeMuted } from "../chime";
@@ -685,6 +685,14 @@ function UnderstandingSection() {
     );
   }
 
+  async function verifyKey() {
+    setTesting(true);
+    setTestMsg("Verifying…");
+    const err = await verifyLLMKey();
+    setTesting(false);
+    setTestMsg(err ?? "Key verified — valid and reachable.");
+  }
+
   // Managed proxy: understanding is on for everyone, no key to enter.
   if (managed) {
     return (
@@ -720,9 +728,12 @@ function UnderstandingSection() {
           Bramwell falls back to AI only when his built-in understanding can't place a request — so unfamiliar wording
           still lands on a real answer. It classifies the request; it never invents market data.
         </p>
-        <div style={{ display: "flex", gap: "8px", marginTop: "8px" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "8px" }}>
           <button type="button" className="btn" onClick={testUnderstanding} disabled={testing}>
-            {testing ? "Testing…" : "Test"}
+            {testing ? "Working…" : "Test"}
+          </button>
+          <button type="button" className="chip" onClick={verifyKey} disabled={testing}>
+            Verify key
           </button>
           <button type="button" className="chip" onClick={disconnect}>
             Turn off
