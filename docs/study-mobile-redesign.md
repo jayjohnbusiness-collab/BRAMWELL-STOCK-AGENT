@@ -135,9 +135,20 @@ never be read at StudyMobile's module top level — panel help is looked up in a
 function, not a top-level map.
 
 ## Backlog (unchanged, still relevant)
-- **Massive proxy → real Vol & Liquidity.** Deploying the market proxy unlocks
-  the options chain (IV smile) and order-book depth; swap the deterministic
-  derivation for live calls behind the reading components' API.
+- **Massive proxy → real Vol & Liquidity.** The proxy is code-complete and
+  deploy-ready (`/proxy`, Cloudflare + Vercel); its allowlist now includes the
+  options-chain snapshot. Deploying it (owner action: `wrangler deploy -c
+  wrangler.market.toml` + `VITE_MARKET_PROXY`) lights up real prices across the
+  whole app immediately. **Next build, once it's live:** wire the Vol and
+  Liquidity readings to real data, replacing the deterministic derivation —
+    - *Liquidity*: real spread, top-of-book size and imbalance from the stock
+      snapshot's quote (any stocks plan). The multi-level depth **curve** isn't
+      in the REST API, so that shape stays representative.
+    - *Vol*: a real IV smile from the options-chain snapshot — **feature-detect**
+      it (one probe through the proxy); light up Vol when the chain returns
+      data, otherwise keep the illustrative smile. So the owner needn't know up
+      front whether their Massive plan includes options.
+  Build this against the real responses the deployed proxy returns, not blind.
 - **Chart range tabs** already exist in the band; multi-day history still needs
   the proxy's candle endpoint on the free Finnhub tier.
 - **Rotate the ElevenLabs voice key** (pasted in chat earlier; lives only in
