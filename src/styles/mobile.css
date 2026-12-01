@@ -75,6 +75,7 @@
      live in app.css so it also shows on desktop. */
   .home-greet {
     margin: 10px 0 var(--space-5);
+    max-width: none; /* full width on the phone; the arch bleeds off the edge */
     overflow: hidden; /* clips the Arch peek bleeding off the right edge */
   }
   .home-greet-peek {

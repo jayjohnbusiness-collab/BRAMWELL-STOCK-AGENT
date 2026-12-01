@@ -96,6 +96,10 @@
      mobile overflow:hidden below would otherwise collapse it). */
   flex: none;
   margin: 0 0 var(--space-5);
+  /* Contained on desktop so the Arch graphic sits beside the text, not out at
+     the far edge of the wide board column. Mobile removes the cap (full width,
+     the arch bleeds off the phone's edge). */
+  max-width: 440px;
 }
 .home-greet > *:not(.home-greet-peek) {
   position: relative;
@@ -127,10 +131,23 @@
   text-transform: uppercase;
   color: var(--ink-faint, var(--ink-soft));
 }
-/* The Arch peek is a phone-only flourish (mobile.css positions it); on the
-   wider desktop pane it would float far from the text, so it's hidden here. */
+/* The Arch graphic, faded, peeking off the greeting's right edge. Mobile
+   repositions it (mobile.css) to bleed off the phone's edge. */
 .home-greet-peek {
-  display: none;
+  position: absolute;
+  top: -12px;
+  right: -24px;
+  width: 168px;
+  height: 192px;
+  z-index: 0;
+  color: var(--brass);
+  opacity: 0.13;
+  pointer-events: none;
+}
+.home-greet-peek svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 @keyframes live-pulse {
