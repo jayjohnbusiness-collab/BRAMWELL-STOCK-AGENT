@@ -38,8 +38,12 @@ The branch is gated by a `useIsNarrow(860)` matchMedia hook. The desktop
    compact. Reading-agnostic (kept, per the decision).
 4. **Name rail** — a horizontal chip scroller of the held watchlist that sets
    the focused symbol (the whole Study keys off `selected`, so switching has to
-   live near the top; the desktop does this through the ledger, which the phone
-   drops). The active chip is the steel accent.
+   live near the top; the desktop does this through the ledger). The active chip
+   is the steel accent. **Decided: rail + ledger-section hybrid** — the lean rail
+   up top for instant switching, and the full Order-Flow ledger kept as a section
+   lower in the scroll (price · today's move · trend spark · ↗ detail, focused
+   row lit) for when you want the whole tape. Switching stays one tap and the
+   hero stays high; the richer tape is there when you reach for it.
 5. **Hero** — the active reading's 2D analytical visual at full width, with its
    figure strip directly beneath. Swaps with the tab.
 6. **Reading-specific panels** — two supporting cards whose content changes with
@@ -82,7 +86,7 @@ strip, and its own two panels.
 
 ## Build phases
 
-### Phase 1 — shell + readings (deterministic data)
+### Phase 1 — shell + readings (deterministic data) — done
 - `useIsNarrow(860)` hook; branch `AnalyticView` to `<StudyMobile/>`.
 - `StudyMobile.tsx`: the scroll skeleton (header, sticky tabs, mood strip, name
   rail, hero slot, panel slot, chart band, metrics, footer). Reuse the existing

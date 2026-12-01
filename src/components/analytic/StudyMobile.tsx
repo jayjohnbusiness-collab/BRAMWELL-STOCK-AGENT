@@ -1,0 +1,234 @@
+import { LuminousChannel, Metrics } from "./AnalyticView";
+import { readingData } from "./readings";
+import { Mark } from "../../brand/Mark";
+import type { CardContext } from "../../cards/types";
+import type { Instrument } from "../../agent/types";
+import type { Candle, ChartRange } from "../../feed/types";
+import type { SurfaceType } from "./Surface";
+import "../../styles/study-mobile.css";
+
+/*
+ * The Study, reflowed for the phone — the approved "A-hybrid": one vertical
+ * scroll, the active reading given a full hero, the mood read on top, sticky
+ * Vol/Liquidity/Corr tabs, a lean name rail for switching the focused symbol,
+ * reading-specific panels, then the full Order-Flow ledger as a section, and
+ * the real-data chart band + metrics beneath. Desktop renders the cockpit
+ * instead; this tree only mounts at <=860px.
+ *
+ * It reuses the desktop's already-computed state (passed as props) and its two
+ * real-data visuals (LuminousChannel, Metrics), so the phone and the cockpit
+ * never disagree.
+ */
+
+export interface StudyLedgerRow {
+  sym: string;
+  last: number;
+  chg: number;
+  up: boolean;
+  spark: string;
+  z: number;
+}
+
+export interface StudySeries {
+  sym: string;
+  candles: Candle[];
+  last: number;
+  chg: number;
+  real: boolean;
+}
+
+export interface StudyMobileProps {
+  ctx: CardContext;
+  onClose: () => void;
+  clock: string;
+  held: Instrument[];
+  rows: StudyLedgerRow[];
+  selected: string;
+  setSelected: (s: string) => void;
+  surface: SurfaceType;
+  setSurface: (s: SurfaceType) => void;
+  range: ChartRange;
+  setRange: (r: ChartRange) => void;
+  series: StudySeries;
+  selInst: Instrument | undefined;
+}
+
+const TABS: { key: SurfaceType; label: string }[] = [
+  { key: "iv", label: "Vol" },
+  { key: "liquidity", label: "Liquidity" },
+  { key: "correlation", label: "Corr" },
+];
+
+const RANGES: { key: ChartRange; label: string; full: string }[] = [
+  { key: "1D", label: "1D", full: "1 Day" },
+  { key: "1W", label: "1W", full: "1 Week" },
+  { key: "1M", label: "1M", full: "1 Month" },
+];
+
+export function StudyMobile(props: StudyMobileProps) {
+  const { ctx, onClose, clock, held, rows, selected, setSelected, surface, setSurface, range, setRange, series, selInst } = props;
+  const reading = readingData(surface, selected, held, selInst);
+  const rangeMeta = RANGES.find((r) => r.key === range) ?? RANGES[0];
+  const sparkColor = (up: boolean) => (up ? "#46c98a" : "#e2726f");
+
+  return (
+    <div className="ana ana-m" role="dialog" aria-label="Bramwell — The Study">
+      <header className="anm-sh">
+        <button type="button" className="anm-bk" onClick={onClose} aria-label="Back to dashboard" title="Back (Esc)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
+        </button>
+        <b>BRAMWELL</b>
+        <Mark size={22} tone="ink" title="Bramwell" />
+        <span className="anm-sh-lab">The Study</span>
+        <span className="anm-live">
+          <span className="anm-dot" />
+          <span className="ana-num">{clock}</span>
+        </span>
+      </header>
+
+      <div className="anm-tabs" role="group" aria-label="Surface reading">
+        {TABS.map((t) => (
+          <button key={t.key} type="button" className={surface === t.key ? "on" : ""} aria-pressed={surface === t.key} onClick={() => setSurface(t.key)}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="anm-scroll">
+        {/* name rail — switch the focused symbol */}
+        {held.length ? (
+          <div className="anm-rail-wrap">
+            <div className="anm-rail-lab">Focus</div>
+            <div className="anm-rail" role="group" aria-label="Focused name">
+              {held.map((i) => (
+                <button key={i.symbol} type="button" className={`anm-chip${i.symbol === selected ? " on" : ""}`} aria-pressed={i.symbol === selected} onClick={() => setSelected(i.symbol)}>
+                  <span className="s">{i.symbol}</span>
+                  <span className={`d ana-num ${i.changePct >= 0 ? "up" : "dn"}`}>
+                    {i.changePct >= 0 ? "+" : ""}
+                    {i.changePct.toFixed(1)}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        {/* mood strip — one-glance risk read */}
+        <div className="anm-mood">
+          <div className="anm-mood-num ana-num">68</div>
+          <div className="anm-mood-mid">
+            <div className="anm-mood-lab">Risk appetite</div>
+            <div className="anm-mood-st">Risk-on · expanding</div>
+            <div className="anm-mood-meter">
+              <i />
+            </div>
+          </div>
+        </div>
+
+        {/* hero — the active reading */}
+        <section className="anm-hero" aria-label={reading.title}>
+          <div className="anm-hero-hd">
+            <span className="anm-hero-t">
+              {reading.title} <small>{reading.sub}</small>
+            </span>
+            <span className="anm-hero-pk ana-num">
+              {reading.peakTag} {reading.peakVal}
+            </span>
+          </div>
+          <div className="anm-hero-viz">{reading.hero}</div>
+          <div className="anm-figs">
+            {reading.figures.map((f) => (
+              <div className="anm-fig" key={f.k}>
+                <div className="k">{f.k}</div>
+                <div className={`v ana-num ${f.tone ?? ""}`}>{f.v}</div>
+              </div>
+            ))}
+          </div>
+          {reading.illustrative ? <p className="anm-illus">Illustrative — live when Massive is connected.</p> : null}
+        </section>
+
+        {/* reading-specific panels */}
+        {reading.panels.map((p) => (
+          <section className="anm-panel" key={p.title}>
+            <div className="anm-panel-t">{p.title}</div>
+            {p.note ? <p className="anm-panel-note">{p.note}</p> : null}
+            {p.rows.map((r, idx) => (
+              <div className="anm-kv" key={`${r.k}-${idx}`}>
+                <span className="k">{r.k}</span>
+                <span className={`v ana-num ${r.tone ?? ""}`}>{r.v}</span>
+              </div>
+            ))}
+          </section>
+        ))}
+
+        {/* full ledger — the whole tape, kept as a section */}
+        <section className="anm-ledger" aria-label="Order flow">
+          <div className="anm-ledger-h">
+            <span className="anm-panel-t">Order Flow</span>
+            <span className="anm-ledger-sub">60m · tap to focus</span>
+          </div>
+          {rows.length ? (
+            rows.map((r) => (
+              <div className={`anm-lrow${r.sym === selected ? " on" : ""}`} key={r.sym}>
+                <button type="button" className="anm-lrow-main" aria-pressed={r.sym === selected} onClick={() => setSelected(r.sym)} title={`Focus ${r.sym}`}>
+                  <span className="sym">{r.sym}</span>
+                  <span className="last ana-num">{r.last.toFixed(2)}</span>
+                  <span className={`anm-chg ana-num ${r.up ? "up" : "dn"}`}>
+                    {r.up ? "+" : ""}
+                    {r.chg.toFixed(2)}
+                  </span>
+                  <svg width="46" height="16" viewBox="0 0 60 16" preserveAspectRatio="none" className="anm-lspark" aria-hidden="true">
+                    <polyline points={r.spark} fill="none" stroke={sparkColor(r.up)} strokeWidth="1.4" vectorEffect="non-scaling-stroke" />
+                  </svg>
+                </button>
+                <button type="button" className="anm-lrow-arr" aria-label={`Open ${r.sym} detail`} onClick={() => ctx.openDetail(r.sym)}>
+                  ↗
+                </button>
+              </div>
+            ))
+          ) : (
+            <div className="anm-empty">Follow names to populate the flow.</div>
+          )}
+        </section>
+
+        {/* real-data band — intraday chart + the three metrics */}
+        <section className="anm-band">
+          <div className="anm-band-h">
+            <span className="ana-lab">
+              {series.sym} · {rangeMeta.full}
+            </span>
+            <div className="anm-band-hr">
+              <div className="ana-iv" role="group" aria-label="Chart interval">
+                {RANGES.map((r) => (
+                  <button key={r.key} type="button" className={range === r.key ? "on" : ""} aria-pressed={range === r.key} onClick={() => setRange(r.key)} title={`View ${r.full}`}>
+                    {r.label}
+                  </button>
+                ))}
+              </div>
+              <span className={`ana-lab ana-num ${series.chg >= 0 ? "up" : "dn"}`}>
+                {series.last.toFixed(2)} {series.chg >= 0 ? "▲" : "▼"} {series.chg >= 0 ? "+" : ""}
+                {series.chg.toFixed(2)}%
+              </span>
+            </div>
+          </div>
+          <div className="anm-chan">
+            <LuminousChannel candles={series.candles} mono={false} symbol={series.sym} range={range} />
+          </div>
+        </section>
+
+        <section className="anm-metrics-wrap" aria-label="Price metrics">
+          <Metrics candles={series.candles} mono={false} symbol={series.sym} />
+        </section>
+
+        <footer className="anm-foot">
+          <span>
+            <span className="ana-accent">●</span> {series.real ? "Finnhub · live data" : "Simulated data"}
+          </span>
+          <span>The readings describe the market — they never advise.</span>
+        </footer>
+      </div>
+    </div>
+  );
+}

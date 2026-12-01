@@ -4,6 +4,8 @@ import type { Candle, ChartRange } from "../../feed/types";
 import { hasLiveKey } from "../../feed";
 import { Mark } from "../../brand/Mark";
 import { Surface, symSeed, type SurfaceType } from "./Surface";
+import { useIsNarrow } from "./useIsNarrow";
+import { StudyMobile } from "./StudyMobile";
 import "../../styles/analytic.css";
 
 /*
@@ -190,6 +192,7 @@ export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () =
   const [surface, setSurface] = useState<SurfaceType>("iv");
   const [range, setRange] = useState<ChartRange>("1D");
   const clock = useClock();
+  const isNarrow = useIsNarrow(860);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -236,6 +239,28 @@ export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () =
   const rangeMeta = RANGES.find((r) => r.key === range) ?? RANGES[0];
   const selInst = ctx.market.bySymbol(selected);
   const S = surfaceMeta(surface, selected, selInst?.basePrice ?? 100, selInst?.changePct ?? 0);
+
+  // Phone: a purpose-built A-hybrid tree from the same state. Desktop (below)
+  // is untouched. All hooks above run every render, so this branch is safe.
+  if (isNarrow) {
+    return (
+      <StudyMobile
+        ctx={ctx}
+        onClose={onClose}
+        clock={clock}
+        held={held}
+        rows={rows}
+        selected={selected}
+        setSelected={setSelected}
+        surface={surface}
+        setSurface={setSurface}
+        range={range}
+        setRange={setRange}
+        series={series}
+        selInst={selInst}
+      />
+    );
+  }
 
   return (
     <div className={`ana ${mono ? "ana-mono" : "ana-semantic"}`} role="dialog" aria-label="Bramwell — The Study">
@@ -454,7 +479,7 @@ const lerp = (arr: number[], fi: number) => {
   return arr[i] + (arr[j] - arr[i]) * f;
 };
 
-function LuminousChannel({ candles, mono, symbol, range }: { candles: Candle[]; mono: boolean; symbol: string; range: ChartRange }) {
+export function LuminousChannel({ candles, mono, symbol, range }: { candles: Candle[]; mono: boolean; symbol: string; range: ChartRange }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const monoRef = useRef(mono);
   monoRef.current = mono;
@@ -766,7 +791,7 @@ function MetricCanvas({
 const glowFor = (mono: boolean, dir: number) => (mono ? "122,170,226" : dir >= 0 ? "70,201,138" : "226,114,111");
 const dustFor = (mono: boolean, dir: number) => (mono ? "150,200,255" : dir >= 0 ? "120,205,160" : "230,150,150");
 
-function Metrics({ candles, mono, symbol }: { candles: Candle[]; mono: boolean; symbol: string }) {
+export function Metrics({ candles, mono, symbol }: { candles: Candle[]; mono: boolean; symbol: string }) {
   const s = useMemo(() => metricStats(candles), [candles]);
   const momState = s.rsiNow > 70 ? "Overbought" : s.rsiNow < 30 ? "Oversold" : s.rsiRising ? "Firm · rising" : "Softening";
   const trendState = Math.abs(s.stretchNow) < 0.3 ? "Near fair" : s.stretchNow > 0 ? "Extended up" : "Extended down";

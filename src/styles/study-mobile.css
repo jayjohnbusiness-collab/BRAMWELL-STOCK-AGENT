@@ -1,0 +1,530 @@
+/*
+ * The Study on the phone — the A-hybrid. Everything here is scoped to the
+ * .ana-m root (the mobile tree only mounts at <=860px), so the desktop cockpit
+ * in analytic.css is untouched. Palette tokens (--panel, --live, --ana-up …)
+ * are inherited from the .ana block.
+ *
+ * Colour convention: value text is left to inherit ink; the tone classes
+ * (.up / .dn / .down / .live / .warm) are the only things that colour a figure,
+ * so an un-toned number always reads as plain ink.
+ */
+
+/* .ana.ana-m (specificity 0,2,0) so these win over the .ana cockpit base
+   regardless of stylesheet load order — StudyMobile's CSS can import ahead of
+   analytic.css through the component graph. */
+.ana.ana-m {
+  /* override the desktop grid; a fixed header + tabs over one scroll area */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 60; /* above the mobile tab bar (55) */
+  background: var(--void);
+}
+
+/* ---- header ---- */
+.anm-sh {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 9px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.anm-bk {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--dim);
+  background: none;
+  border: 1px solid var(--line-2);
+  cursor: pointer;
+}
+.anm-bk:active {
+  color: var(--ink);
+  border-color: var(--live);
+}
+.anm-sh b {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  padding-left: 0.13em;
+}
+.anm-sh-lab {
+  color: var(--live);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.anm-live {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--dim);
+}
+.anm-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--live);
+  box-shadow: 0 0 8px var(--live);
+  animation: ana-blink 2.2s ease-in-out infinite;
+}
+
+/* ---- sticky reading tabs ---- */
+.anm-tabs {
+  flex: none;
+  display: flex;
+  gap: 6px;
+  padding: 9px 14px;
+  background: var(--void);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 6px 12px -8px rgba(0, 0, 0, 0.6);
+}
+.anm-tabs button {
+  flex: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--dim);
+  cursor: pointer;
+  transition: color 0.14s, background 0.14s, border-color 0.14s;
+}
+.anm-tabs button.on {
+  background: var(--live);
+  color: #0b1017;
+  border-color: var(--live);
+}
+.anm-tabs button:focus-visible {
+  outline: 2px solid var(--live);
+  outline-offset: 2px;
+}
+
+/* ---- the scroll ---- */
+.anm-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 12px 14px calc(26px + env(safe-area-inset-bottom, 0px));
+}
+/* Sections must not flex-shrink: several set overflow:hidden (for their rounded
+   corners), which otherwise computes min-height:0 and lets them collapse to
+   their borders inside this flex column. Each section keeps its content height
+   and the column scrolls. */
+.anm-scroll > * {
+  flex: 0 0 auto;
+}
+
+/* ---- name rail ---- */
+.anm-rail-lab {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin: 0 0 6px 2px;
+}
+.anm-rail {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 2px;
+}
+.anm-rail::-webkit-scrollbar {
+  display: none;
+}
+.anm-chip {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 7px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  cursor: pointer;
+  font: inherit;
+}
+.anm-chip .s {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13px;
+}
+.anm-chip .d {
+  font-size: 10px;
+}
+.anm-chip.on {
+  background: var(--live);
+  border-color: var(--live);
+}
+.anm-chip.on .s {
+  color: #0b1017;
+}
+.anm-chip.on .d {
+  color: #0b2037;
+}
+.anm-chip:focus-visible {
+  outline: 2px solid var(--live);
+  outline-offset: 2px;
+}
+
+/* ---- mood strip ---- */
+.anm-mood {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 13px;
+}
+.anm-mood-num {
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1;
+}
+.anm-mood-mid {
+  flex: 1;
+  min-width: 0;
+}
+.anm-mood-lab {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.anm-mood-st {
+  font-size: 12px;
+  color: var(--live);
+  font-weight: 600;
+  margin-top: 1px;
+}
+.anm-mood-meter {
+  height: 5px;
+  border-radius: 999px;
+  background: #0e151e;
+  overflow: hidden;
+  margin-top: 7px;
+}
+.anm-mood-meter i {
+  display: block;
+  height: 100%;
+  width: 68%;
+  background: linear-gradient(90deg, #2c4a66, var(--live));
+}
+
+/* ---- hero ---- */
+.anm-hero {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 13px;
+}
+.anm-hero-hd {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.anm-hero-t {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+}
+.anm-hero-t small {
+  color: var(--dim);
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0;
+}
+.anm-hero-pk {
+  flex: none;
+  font-size: 11px;
+  color: var(--live);
+}
+.anm-svg {
+  width: 100%;
+  height: 140px;
+  display: block;
+}
+.anm-figs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  margin-top: 12px;
+}
+.anm-fig {
+  background: var(--void);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 8px 7px;
+  min-width: 0;
+}
+.anm-fig .k {
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.anm-fig .v {
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: -0.02em;
+  margin-top: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.anm-illus {
+  margin: 11px 0 0;
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  color: var(--faint);
+}
+
+/* correlation heatmap (Corr hero) */
+.anm-cm {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.anm-cm-row {
+  display: grid;
+  gap: 3px;
+  align-items: center;
+}
+.anm-cm-hd {
+  font-family: var(--m);
+  font-size: 9px;
+  color: var(--dim);
+  text-align: center;
+}
+.anm-cm-rl {
+  font-family: var(--m);
+  font-size: 9px;
+  color: var(--dim);
+}
+.anm-cm-cell {
+  aspect-ratio: 1;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  font-family: var(--m);
+  font-size: 9px;
+  color: #dce7f2;
+}
+
+/* ---- reading-specific panels ---- */
+.anm-panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 13px;
+}
+.anm-panel-t {
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dim);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.anm-panel-note {
+  margin: 4px 0 2px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--ink) 66%, var(--faint));
+}
+.anm-kv {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 7px 0;
+  font-size: 13px;
+}
+.anm-kv + .anm-kv {
+  border-top: 1px solid var(--line);
+}
+.anm-kv .v {
+  font-weight: 700;
+}
+
+/* ---- full ledger section ---- */
+.anm-ledger {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.anm-ledger-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 13px;
+  border-bottom: 1px solid var(--line);
+}
+.anm-ledger-sub {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.anm-lrow {
+  display: flex;
+  align-items: stretch;
+  border-top: 1px solid var(--line);
+}
+.anm-lrow:first-of-type {
+  border-top: none;
+}
+.anm-lrow.on {
+  background: color-mix(in srgb, var(--live) 12%, transparent);
+  box-shadow: inset 2px 0 0 var(--live);
+}
+.anm-lrow-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 54px 48px;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  padding: 11px 6px 11px 13px;
+  text-align: left;
+}
+.anm-lrow-main .sym {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+}
+.anm-lrow.on .sym {
+  color: var(--live);
+}
+.anm-lrow-main .last {
+  font-size: 13px;
+  text-align: right;
+}
+.anm-lrow-main .anm-chg {
+  font-size: 13px;
+  text-align: right;
+}
+.anm-lspark {
+  justify-self: end;
+}
+.anm-lrow-arr {
+  flex: none;
+  width: 42px;
+  background: none;
+  border: none;
+  border-left: 1px solid var(--line);
+  color: var(--faint);
+  font-size: 15px;
+  cursor: pointer;
+}
+.anm-lrow-arr:active {
+  color: var(--live);
+}
+.anm-empty {
+  padding: 22px 14px;
+  text-align: center;
+  color: var(--dim);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ---- real-data band ---- */
+.anm-band {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.anm-band-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 13px 6px;
+}
+.anm-band-hr {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.anm-chan {
+  height: 190px;
+  display: flex;
+}
+
+.anm-metrics-wrap {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.ana-m .ana-metrics {
+  grid-template-rows: repeat(3, 76px);
+}
+
+/* ---- footer ---- */
+.anm-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 2px 0;
+  font-size: 11px;
+  color: var(--faint);
+}
+.anm-foot .ana-accent {
+  color: var(--live);
+}
+
+/* ---- tone colours (inherited ink for everything else) ---- */
+.ana-m .up {
+  color: var(--ana-up);
+}
+.ana-m .dn,
+.ana-m .down {
+  color: var(--ana-down);
+}
+.ana-m .live {
+  color: var(--live);
+}
+.ana-m .warm {
+  color: #c9a24b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anm-dot {
+    animation: none;
+  }
+}
