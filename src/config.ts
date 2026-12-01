@@ -17,7 +17,9 @@ export const UNDERSTAND_PROXY = (import.meta.env.VITE_UNDERSTAND_PROXY ?? "").tr
  * build time with VITE_MARKET_PROXY, or set it to "" to turn the proxy off.
  * No trailing slash.
  */
-export const MARKET_PROXY = (import.meta.env.VITE_MARKET_PROXY ?? "https://bramwell-market.jayjohnbusiness.workers.dev")
+// `||` (not `??`): the Pages workflow injects VITE_MARKET_PROXY as an EMPTY
+// string when the repo variable is unset, and `??` wouldn't fall back on "".
+export const MARKET_PROXY = (import.meta.env.VITE_MARKET_PROXY || "https://bramwell-market.jayjohnbusiness.workers.dev")
   .trim()
   .replace(/\/$/, "");
 
@@ -31,4 +33,4 @@ export const MARKET_PROXY = (import.meta.env.VITE_MARKET_PROXY ?? "https://bramw
  * takes over everything.
  */
 export const MARKET_PROXY_PRICES =
-  (import.meta.env.VITE_MARKET_PROXY_PRICES ?? "false").trim().toLowerCase() !== "false";
+  (import.meta.env.VITE_MARKET_PROXY_PRICES || "false").trim().toLowerCase() !== "false";
