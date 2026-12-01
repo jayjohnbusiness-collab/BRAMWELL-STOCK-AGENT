@@ -1,5 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import type { CardContext } from "../cards/types";
+import {
+  loadCards,
+  addCardToBoard,
+  removeCardFromBoard,
+  BOARD_CHANGED_EVENT,
+} from "../cards/storage";
+import { CARD_META, ALL_CARD_TYPES } from "../cards/registry";
 import { hasToken, getToken, setToken, clearToken } from "../feed/token";
 import {
   hasMassiveToken,
@@ -130,6 +137,9 @@ export function AccountPanel({ ctx, onClose }: { ctx: CardContext; onClose: () =
         </Group>
 
         <Group label="Preferences">
+          <Panel title="Dashboard cards" summary={countLabel(loadCards().length, "card", "None")}>
+            <DashboardCardsSection />
+          </Panel>
           <Panel title="Language" summary={langName(getLang())}>
             <LanguageSection />
           </Panel>
@@ -195,6 +205,65 @@ function Live({ children }: { children: React.ReactNode }) {
 }
 
 /* "3 positions" / "1 name" / an empty-state word when the count is zero. */
+/* Add or remove dashboard cards from settings — the on-board controls are
+   desktop-only, so this is how you compose the board on a phone while the home
+   screen stays uncluttered. Edits persist and the board updates live. */
+function DashboardCardsSection() {
+  const [cards, setCards] = useState(() => loadCards());
+  useEffect(() => {
+    const onChange = () => setCards(loadCards());
+    window.addEventListener(BOARD_CHANGED_EVENT, onChange);
+    return () => window.removeEventListener(BOARD_CHANGED_EVENT, onChange);
+  }, []);
+  const present = new Set(cards.map((c) => c.type));
+  const available = ALL_CARD_TYPES.filter((t) => !present.has(t));
+  return (
+    <div className="acc-cards">
+      <p className="account-muted" style={{ margin: "0 0 2px", fontSize: "0.8rem" }}>
+        Add or remove cards here, so the home board stays tidy on your phone. Reordering and resizing
+        live on the desktop board.
+      </p>
+      {cards.length > 0 ? (
+        <ul className="acc-card-list">
+          {cards.map((c) => (
+            <li key={c.type} className="acc-card-row">
+              <span className="acc-card-name">{CARD_META[c.type].title}</span>
+              <button
+                type="button"
+                className="chip"
+                onClick={() => setCards(removeCardFromBoard(c.type))}
+                aria-label={`Remove ${CARD_META[c.type].title} card`}
+              >
+                Remove
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="account-muted" style={{ margin: 0 }}>No cards on the board.</p>
+      )}
+      {available.length > 0 ? (
+        <div className="acc-card-add">
+          <span className="acc-card-add-lab">Add a card</span>
+          {available.map((t) => (
+            <button
+              key={t}
+              type="button"
+              className="picker-item"
+              onClick={() => setCards(addCardToBoard(t))}
+            >
+              <span className="picker-title">{CARD_META[t].title}</span>
+              <span className="picker-blurb small">{CARD_META[t].blurb}</span>
+            </button>
+          ))}
+        </div>
+      ) : (
+        <p className="account-muted" style={{ margin: 0 }}>Every card is on the board.</p>
+      )}
+    </div>
+  );
+}
+
 function countLabel(n: number, noun: string, empty: string): string {
   if (n === 0) return empty;
   return `${n} ${noun}${n === 1 ? "" : "s"}`;

@@ -1,8 +1,8 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CardConfig, CardContext, CardSize, CardType } from "../cards/types";
 import { nextSize } from "../cards/types";
 import { CARD_META, ALL_CARD_TYPES } from "../cards/registry";
-import { loadCards, saveCards } from "../cards/storage";
+import { loadCards, saveCards, BOARD_CHANGED_EVENT } from "../cards/storage";
 import { CardFrame } from "./CardFrame";
 import { WatchlistManager } from "./WatchlistManager";
 import { SpotlightCard, AlertsCard, MoversCard, BreadthCard, CausesCard } from "./cards/simpleCards";
@@ -70,6 +70,17 @@ export function CardBoard({ ctx }: { ctx: CardContext }) {
       }
     });
   }, [cards]);
+
+  // The board can be edited from the Account panel's card manager (how you
+  // add/remove on mobile). Reload when that happens so the change shows live.
+  useEffect(() => {
+    const onChange = () => {
+      captureFirst();
+      setCards(loadCards());
+    };
+    window.addEventListener(BOARD_CHANGED_EVENT, onChange);
+    return () => window.removeEventListener(BOARD_CHANGED_EVENT, onChange);
+  }, []);
 
   // Every layout-changing edit captures positions first, so cards animate.
   function mutate(next: CardConfig[]) {

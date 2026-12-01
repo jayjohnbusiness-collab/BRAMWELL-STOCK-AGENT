@@ -1,5 +1,5 @@
 import type { CardConfig, CardSize, CardType } from "./types";
-import { ALL_CARD_TYPES } from "./registry";
+import { ALL_CARD_TYPES, CARD_META } from "./registry";
 
 /*
  * The board layout persists like the watchlist does — which cards, in what
@@ -48,4 +48,38 @@ export function saveCards(cards: CardConfig[]): void {
   } catch {
     /* private mode or full disk — the board just won't persist */
   }
+}
+
+/*
+ * The board can also be edited from outside CardBoard — the Account panel's
+ * "Dashboard cards" manager, which is how you add/remove cards on mobile (the
+ * on-board controls are desktop-only). These helpers persist the change and
+ * fire BOARD_CHANGED_EVENT so a mounted board reloads and animates.
+ */
+export const BOARD_CHANGED_EVENT = "bramwell:cards-changed";
+
+function notifyBoardChanged(): void {
+  try {
+    window.dispatchEvent(new CustomEvent(BOARD_CHANGED_EVENT));
+  } catch {
+    /* no window (tests/SSR) */
+  }
+}
+
+/** Add a card by type if it isn't already on the board. Returns the new list. */
+export function addCardToBoard(type: CardType): CardConfig[] {
+  const cards = loadCards();
+  if (cards.some((c) => c.type === type)) return cards;
+  const next = [...cards, { id: type, type, size: CARD_META[type].defaultSize }];
+  saveCards(next);
+  notifyBoardChanged();
+  return next;
+}
+
+/** Remove a card by type from the board. Returns the new list. */
+export function removeCardFromBoard(type: CardType): CardConfig[] {
+  const next = loadCards().filter((c) => c.type !== type);
+  saveCards(next);
+  notifyBoardChanged();
+  return next;
 }
