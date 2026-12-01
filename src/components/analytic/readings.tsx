@@ -68,15 +68,15 @@ function VolSmile({ seed }: { seed: number }) {
   const d = `M6,${wing} C70,${wing + 52} 110,122 150,124 C190,122 230,${wing + 52} 294,${wing}`;
   return (
     <svg viewBox="0 0 300 140" preserveAspectRatio="none" className="anm-svg" aria-hidden="true">
-      <g stroke="rgba(255,255,255,0.05)" strokeWidth="1">
+      <g className="anm-grid" strokeWidth="1">
         <line x1="0" y1="35" x2="300" y2="35" />
         <line x1="0" y1="70" x2="300" y2="70" />
         <line x1="0" y1="105" x2="300" y2="105" />
       </g>
-      <path d={d} fill="none" stroke="#9ec2ea" strokeWidth="2.2" />
-      <circle cx="150" cy="124" r="3.6" fill="#5f93cf" />
-      <circle cx="6" cy={wing} r="2.4" fill="#9ec2ea" />
-      <circle cx="294" cy={wing} r="2.4" fill="#9ec2ea" />
+      <path className="anm-plot" d={d} fill="none" strokeWidth="2.2" />
+      <circle className="anm-plot-fill" cx="150" cy="124" r="3.6" />
+      <circle className="anm-plot-fill" cx="6" cy={wing} r="2.4" />
+      <circle className="anm-plot-fill" cx="294" cy={wing} r="2.4" />
     </svg>
   );
 }
@@ -102,10 +102,10 @@ function DepthChart({ imbalance }: { imbalance: number }) {
         </linearGradient>
       </defs>
       <path d={`M6,118 L44,100 L86,84 L120,60 L${mid},${bidPeakY} L${mid},126 L6,126 Z`} fill={`url(#b${uid})`} />
-      <path d={`M6,118 L44,100 L86,84 L120,60 L${mid},${bidPeakY}`} fill="none" stroke="#46c98a" strokeWidth="1.9" />
+      <path className="anm-up-stroke" d={`M6,118 L44,100 L86,84 L120,60 L${mid},${bidPeakY}`} fill="none" strokeWidth="1.9" />
       <path d={`M${mid},${askPeakY} L182,70 L222,90 L262,104 L294,118 L294,126 L${mid},126 Z`} fill={`url(#a${uid})`} />
-      <path d={`M${mid},${askPeakY} L182,70 L222,90 L262,104 L294,118`} fill="none" stroke="#e2726f" strokeWidth="1.9" />
-      <line x1={mid} y1="14" x2={mid} y2="126" stroke="#5f93cf" strokeWidth="1" strokeDasharray="3 3" />
+      <path className="anm-down-stroke" d={`M${mid},${askPeakY} L182,70 L222,90 L262,104 L294,118`} fill="none" strokeWidth="1.9" />
+      <line className="anm-plot" x1={mid} y1="14" x2={mid} y2="126" strokeWidth="1" strokeDasharray="3 3" />
     </svg>
   );
 }

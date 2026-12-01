@@ -8,18 +8,21 @@
  */
 
 .ana {
-  /* Night palette — the same house, its study lit low. */
-  --void: #0b0f16;
-  --panel: #151c26;
-  --ink: #e8eef4;
-  --dim: #99a6b4;
-  --faint: #67707d;
-  --line: rgba(255, 255, 255, 0.06);
-  --line-2: rgba(255, 255, 255, 0.11);
-  /* The Meridian steel accent, not the voice sanctum's cyan. */
-  --live: #5f93cf;
-  --ana-up: #46c98a;
-  --ana-down: #e2726f;
+  /* The Study follows the app's selected theme — its palette is the app's own
+     theme tokens (light / dark / glass), not a fixed Night palette. --ink is
+     inherited from the global token so it tracks the theme too. */
+  --void: var(--ground);
+  --panel: var(--paper);
+  --dim: var(--ink-soft);
+  --faint: var(--ink-faint, var(--ink-soft));
+  --line: var(--rule);
+  --line-2: var(--accent-line, var(--rule));
+  --live: var(--brass);
+  --ana-up: var(--data-up);
+  --ana-down: var(--data-down);
+  /* Text on the solid accent. Light theme's brass is dark → white reads; the
+     dark/glass themes' brass is light steel → dark text reads (set below). */
+  --on-accent: #ffffff;
   /* Figures use the brand face (Archivo) with tabular-nums for alignment — the
      rest of Bramwell is all-Archivo, so the Study carries no separate mono. */
   --m: var(--font-display);
@@ -35,7 +38,7 @@
   gap: 1px;
   /* Opaque so the app board never bleeds through; the grid gaps show this as
      subtle hairlines between the panels. */
-  background: #10161f;
+  background: var(--ground);
   color: var(--ink);
   /* Archivo carries the whole room — Bramwell's single typeface. */
   font-family: var(--font-display);
@@ -45,6 +48,12 @@
   overflow-x: hidden;
   overflow-y: auto;
 }
+/* Dark & glass: the accent is a light steel, so text sitting on it reads dark. */
+:root[data-theme="dark"] .ana,
+:root[data-theme="glass"] .ana {
+  --on-accent: #0b1017;
+}
+
 .ana *,
 .ana *::before,
 .ana *::after { box-sizing: border-box; }
@@ -78,12 +87,12 @@
 }
 .ana-help-dot:hover,
 .ana-help-dot:focus-visible {
-  color: #0b1017; background: var(--live); border-color: var(--live); outline: none;
+  color: var(--on-accent); background: var(--live); border-color: var(--live); outline: none;
 }
 .ana-help-card {
   position: fixed; transform: translateX(-50%); z-index: 120;
   display: block; max-width: 250px; width: max-content; padding: 10px 12px;
-  background: #141b24; border: 1px solid color-mix(in srgb, var(--live) 42%, var(--line-2));
+  background: var(--panel); border: 1px solid color-mix(in srgb, var(--live) 42%, var(--line-2));
   border-radius: 10px; box-shadow: 0 10px 34px rgba(0, 0, 0, 0.55);
   pointer-events: none;
 }
@@ -126,7 +135,7 @@
   transition: color 0.15s, background 0.15s;
 }
 .ana-seg button:hover { color: var(--ink); }
-.ana-seg button.on { color: #0b1017; background: var(--live); }
+.ana-seg button.on { color: var(--on-accent); background: var(--live); }
 .ana-seg button:focus-visible { outline: 2px solid var(--live); outline-offset: 2px; }
 .ana-close {
   font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase;
@@ -233,7 +242,7 @@
   transition: color 0.14s, background 0.14s;
 }
 .ana-iv button:hover { color: var(--ink); }
-.ana-iv button.on { color: #0b1017; background: var(--live); }
+.ana-iv button.on { color: var(--on-accent); background: var(--live); }
 .ana-iv button:focus-visible { outline: 2px solid var(--live); outline-offset: 1px; }
 
 /* status */
@@ -296,8 +305,8 @@
 .rr-name:hover { color: var(--ink); }
 .rr-name.on {
   color: var(--ink);
-  background: rgba(95, 147, 207, 0.16);
-  border-color: rgba(95, 147, 207, 0.4);
+  background: color-mix(in srgb, var(--live) 16%, transparent);
+  border-color: color-mix(in srgb, var(--live) 42%, var(--line));
 }
 .rr-name:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--void), 0 0 0 4px var(--live); }
 
@@ -392,3 +401,13 @@
   margin: 22px 0 0;
 }
 .rr-illus.rr-live { color: var(--ana-up); }
+
+/* Reading-hero visuals follow the theme: grid lines take the rule colour, the
+   plot line and dots the accent, and the depth walls the up/down data colours
+   (CSS wins over the SVGs' presentation attributes). Applies on desktop and
+   mobile, since both render the readings inside .ana. */
+.ana .anm-grid { stroke: var(--line); }
+.ana .anm-plot { stroke: var(--live); }
+.ana .anm-plot-fill { fill: var(--live); }
+.ana .anm-up-stroke { stroke: var(--ana-up); }
+.ana .anm-down-stroke { stroke: var(--ana-down); }
