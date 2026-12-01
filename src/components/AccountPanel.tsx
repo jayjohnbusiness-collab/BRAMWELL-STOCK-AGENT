@@ -37,15 +37,26 @@ import "../styles/account.css";
  */
 export function AccountPanel({ ctx, onClose }: { ctx: CardContext; onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  // Keep the latest onClose in a ref so the effects below never need `onClose`
+  // in their deps — if they did, every render (the live feed re-renders the app
+  // every few seconds) would re-run them and steal focus from whatever the user
+  // is typing in, which on iOS dismisses the keyboard mid-entry.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
+  // Focus the close button once, when the panel opens — never again.
   useEffect(() => {
     closeRef.current?.focus();
+  }, []);
+
+  // Escape closes. Installed once; reads the current onClose via the ref.
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") onCloseRef.current();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, []);
 
   return (
     <div className="account-scrim" onClick={onClose}>
