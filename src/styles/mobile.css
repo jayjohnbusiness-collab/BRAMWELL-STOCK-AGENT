@@ -8,6 +8,7 @@
    default (desktop) and revealed in the media query below. */
 .m-hero-wrap,
 .markets-stack,
+.holdings-stack,
 .m-tabbar {
   display: none;
 }
@@ -24,10 +25,15 @@
     display: block;
   }
   .app-shell[data-mview="markets"] .m-hero-wrap,
-  .app-shell[data-mview="markets"] .board-wrap {
+  .app-shell[data-mview="markets"] .board-wrap,
+  .app-shell[data-mview="holdings"] .m-hero-wrap,
+  .app-shell[data-mview="holdings"] .board-wrap {
     display: none;
   }
   .app-shell[data-mview="markets"] .markets-stack {
+    display: block;
+  }
+  .app-shell[data-mview="holdings"] .holdings-stack {
     display: block;
   }
 
@@ -148,6 +154,177 @@
     border: var(--hairline) solid var(--rule);
     border-radius: var(--radius-card);
     padding: var(--space-3) var(--space-4);
+  }
+
+  /* --- Holdings view --- */
+  .m-holdings {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .m-hd-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .m-hd-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.35rem;
+  }
+  .m-hd-add {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--brass-strong);
+    background: var(--accent-tint);
+    border: var(--hairline) solid var(--accent-line);
+    padding: 7px 13px;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+  }
+  .m-hd-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    color: var(--ink-soft);
+  }
+  .m-hd-empty p {
+    margin: 0;
+  }
+  .m-hd-sum {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+    margin-top: calc(-1 * var(--space-2));
+  }
+  .m-hd-sum .v {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.5rem;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+  .m-hd-sum .pill {
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .m-alloc {
+    display: flex;
+    height: 9px;
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+    gap: 2px;
+    margin-bottom: calc(-1 * var(--space-3));
+  }
+  .m-alloc span {
+    display: block;
+    height: 100%;
+    border-radius: 2px;
+    min-width: 2px;
+  }
+  .m-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px 14px;
+  }
+  .m-legend .lg {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.73rem;
+    color: var(--ink-soft);
+  }
+  .m-legend .lg i {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+  }
+  .m-sortrow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: calc(-1 * var(--space-2));
+  }
+  .m-sortrow .cnt {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+  }
+  .m-sortrow .sort {
+    font-size: 0.77rem;
+    color: var(--ink);
+    background: var(--paper);
+    border: var(--hairline) solid var(--rule);
+    padding: 6px 11px;
+    border-radius: var(--radius-pill);
+  }
+  .m-list {
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    border: var(--hairline) solid var(--rule);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+  }
+  .m-hold {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font: inherit;
+    color: var(--ink);
+    padding: 12px 15px;
+  }
+  .m-hold + .m-hold {
+    border-top: var(--hairline) solid var(--rule);
+  }
+  .m-hold:active {
+    background: var(--accent-tint);
+  }
+  .m-hold .l {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+  .m-hold .s {
+    font-weight: 700;
+    font-size: 0.92rem;
+  }
+  .m-hold .nm {
+    font-size: 0.73rem;
+    color: var(--ink-faint, var(--ink-soft));
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .m-hold .meta {
+    font-size: 0.76rem;
+    color: var(--ink-soft);
+  }
+  .m-hold .r {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    flex: none;
+  }
+  .m-hold .val {
+    font-weight: 700;
+    font-size: 0.92rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .m-hold .vchg {
+    font-size: 0.76rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
   }
 
   /* --- Bottom tab bar --- */

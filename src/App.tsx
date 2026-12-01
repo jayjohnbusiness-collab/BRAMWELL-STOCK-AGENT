@@ -43,6 +43,7 @@ import { AnalyticView } from "./components/analytic/AnalyticView";
 import { conciergeEnabled } from "./analytic/gate";
 import { MobileTabBar } from "./components/mobile/MobileTabBar";
 import { PortfolioSummary } from "./components/mobile/PortfolioSummary";
+import { HoldingsView } from "./components/mobile/HoldingsView";
 import { MarketsView } from "./components/mobile/MarketsView";
 import "./styles/global.css";
 import "./styles/app.css";
@@ -148,7 +149,7 @@ export default function App() {
   // Mobile-only: which tab's view fills the main pane (Home = hero + board,
   // Markets = the index/movers view). Holdings, Ask, and Study open overlays
   // and leave this as it was. Ignored entirely on desktop.
-  const [mobileView, setMobileView] = useState<"home" | "markets">("home");
+  const [mobileView, setMobileView] = useState<"home" | "holdings" | "markets">("home");
   const [, forceRender] = useState(0);
 
   // Voice dispatches spoken commands through the same pipeline as typing.
@@ -857,6 +858,9 @@ export default function App() {
               <CardBoard ctx={cardCtx} />
             </div>
           </div>
+          <div className="holdings-stack">
+            <HoldingsView ctx={cardCtx} />
+          </div>
           <div className="markets-stack">
             <MarketsView ctx={cardCtx} onOpen={(s) => setDetailSymbol(s)} />
           </div>
@@ -873,7 +877,13 @@ export default function App() {
           setDetailSymbol(null);
           setMobileView("home");
         }}
-        onHoldings={() => setAccountOpen(true)}
+        onHoldings={() => {
+          setAccountOpen(false);
+          setChatOpen(false);
+          setAnalyticOpen(false);
+          setDetailSymbol(null);
+          setMobileView("holdings");
+        }}
         onAsk={() => setChatOpen(true)}
         onMarkets={() => {
           setAccountOpen(false);
