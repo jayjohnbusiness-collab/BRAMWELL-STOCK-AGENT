@@ -346,3 +346,45 @@
   color: var(--ink-soft);
   margin-top: 2px;
 }
+
+/* --- Flat + Setup-drawer layout (Account redesign) --- */
+
+/* The quiet "Setup" group label at the bottom recedes a touch. */
+.acc-glab.muted {
+  color: color-mix(in srgb, var(--ink-soft) 70%, transparent);
+}
+
+/* News tag (brass) variant of the live chip, for the merged Market data panel. */
+.acc-live-news {
+  color: var(--brass);
+}
+.acc-live-news .acc-live-dot {
+  background: var(--brass);
+}
+
+/* Two status chips side by side in a panel summary (News + Prices). */
+.acc-tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* A merged panel stacks two sub-sections, each under a small label. */
+.acc-merged {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.acc-sub {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.acc-merged > .acc-sub ~ .acc-sub {
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: var(--hairline) solid var(--rule);
+}

@@ -84,7 +84,9 @@ export function AccountPanel({ ctx, onClose }: { ctx: CardContext; onClose: () =
           </button>
         </header>
 
-        <Group label="Your Book">
+        {/* The everyday things — a flat, headerless list so it reads as one
+            clean column. Ordered by how often you touch each. */}
+        <Group>
           <Panel title="Holdings" summary={countLabel(ctx.portfolio.all().length, "position", "None")} defaultOpen>
             <PortfolioCard ctx={ctx} size="lg" />
           </Panel>
@@ -100,51 +102,24 @@ export function AccountPanel({ ctx, onClose }: { ctx: CardContext; onClose: () =
           <Panel title="Alerts & triggers" summary={countLabel(ctx.triggers.all().length, "alert", "None")}>
             <TriggersCard ctx={ctx} size="lg" hideControls />
           </Panel>
-        </Group>
-
-        <Group label="Connections">
-          <Panel
-            title="Market data · Massive"
-            summary={
-              usingMarketProxy() ? (
-                <Live>Managed</Live>
-              ) : usingNewsProxy() ? (
-                <Live>News</Live>
-              ) : hasMassiveToken() ? (
-                <Live>Connected</Live>
-              ) : (
-                "Not connected"
-              )
-            }
-          >
-            <MassiveDataSection />
-          </Panel>
-          <Panel
-            title="Market data · Finnhub"
-            summary={hasToken() ? <Live>Connected</Live> : "Not connected"}
-          >
-            <LiveDataSection />
-          </Panel>
-          <Panel title="Natural voice" summary={hasEleven() ? <Live>On</Live> : "Off"}>
-            <VoiceKeySection />
-          </Panel>
-          <Panel
-            title="AI understanding"
-            summary={usingManagedProxy() ? <Live>Managed</Live> : hasLLMKey() ? <Live>Your key</Live> : "Off"}
-          >
-            <UnderstandingSection />
-          </Panel>
-        </Group>
-
-        <Group label="Preferences">
           <Panel title="Dashboard cards" summary={countLabel(loadCards().length, "card", "None")}>
             <DashboardCardsSection />
           </Panel>
-          <Panel title="Language" summary={langName(getLang())}>
-            <LanguageSection />
-          </Panel>
           <Panel title="Appearance & alerts" summary={themeLabel(currentTheme())}>
             <Preferences ctx={ctx} />
+          </Panel>
+        </Group>
+
+        {/* Set-once integrations — tucked into a quiet drawer at the bottom. */}
+        <Group label="Setup" muted>
+          <Panel title="Market data" summary={marketDataSummary()}>
+            <MarketDataSection />
+          </Panel>
+          <Panel title="Voice & AI" summary={voiceAiSummary()}>
+            <VoiceAiSection />
+          </Panel>
+          <Panel title="Language" summary={langName(getLang())}>
+            <LanguageSection />
           </Panel>
         </Group>
       </aside>
@@ -153,10 +128,10 @@ export function AccountPanel({ ctx, onClose }: { ctx: CardContext; onClose: () =
 }
 
 /* A labelled group of collapsible panels (Your Book · Connections · Preferences). */
-function Group({ label, children }: { label: string; children: React.ReactNode }) {
+function Group({ label, muted, children }: { label?: string; muted?: boolean; children: React.ReactNode }) {
   return (
-    <section className="acc-group" aria-label={label}>
-      <h3 className="acc-glab">{label}</h3>
+    <section className={`acc-group${muted ? " acc-group-muted" : ""}`} aria-label={label}>
+      {label ? <h3 className={`acc-glab${muted ? " muted" : ""}`}>{label}</h3> : null}
       {children}
     </section>
   );
@@ -195,12 +170,57 @@ function Panel({
 }
 
 /* A status summary with a live dot ("Connected", "Managed", "On"). */
-function Live({ children }: { children: React.ReactNode }) {
+function Live({ children, tone = "live" }: { children: React.ReactNode; tone?: "live" | "news" }) {
   return (
-    <span className="acc-live">
+    <span className={`acc-live${tone === "news" ? " acc-live-news" : ""}`}>
       <span className="acc-live-dot" aria-hidden="true" />
       {children}
     </span>
+  );
+}
+
+/* The merged "Market data" panel's status: a News tag (Massive proxy) and/or a
+   Prices tag (any live price source). */
+function marketDataSummary() {
+  const news = usingNewsProxy();
+  const prices = usingMarketProxy() || hasToken() || hasMassiveToken();
+  if (!news && !prices) return "Not connected";
+  return (
+    <span className="acc-tags">
+      {news ? <Live tone="news">News</Live> : null}
+      {prices ? <Live>Prices</Live> : null}
+    </span>
+  );
+}
+
+/* The merged "Voice & AI" panel's status. */
+function voiceAiSummary() {
+  if (hasEleven()) return <Live>Voice on</Live>;
+  if (usingManagedProxy() || hasLLMKey()) return <Live>AI on</Live>;
+  return "Off";
+}
+
+/* "Market data" — Massive (news/prices) and Finnhub (prices) under one panel. */
+function MarketDataSection() {
+  return (
+    <div className="acc-merged">
+      <div className="acc-sub">Massive · news &amp; prices</div>
+      <MassiveDataSection />
+      <div className="acc-sub">Finnhub · prices</div>
+      <LiveDataSection />
+    </div>
+  );
+}
+
+/* "Voice & AI" — the spoken-voice key and the AI-understanding setup together. */
+function VoiceAiSection() {
+  return (
+    <div className="acc-merged">
+      <div className="acc-sub">Natural voice</div>
+      <VoiceKeySection />
+      <div className="acc-sub">AI understanding</div>
+      <UnderstandingSection />
+    </div>
   );
 }
 
