@@ -53,34 +53,38 @@
   gap: var(--space-4);
 }
 
-/* Compact feed-state chip for the mobile header (the verbose .live-detail is
-   desktop-only). Hidden on desktop; revealed in the mobile media query. */
-.live-chip {
-  display: none;
+/* A subtle "data is live" badge, shown on the Portfolio card beside the value:
+   a pulsing green dot + "Live" when quotes flow, "Connecting" while spinning
+   up, red "No data" on a failed fetch. */
+.pf-value-row {
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 0.8rem;
+  gap: var(--space-2);
+}
+.data-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-weight: 600;
   color: var(--ink-soft);
-  white-space: nowrap;
 }
-.live-chip-dot {
-  width: 7px;
-  height: 7px;
+.data-live-dot {
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--ink-soft);
 }
-.live-chip.live {
+.data-live.live {
   color: var(--data-up);
 }
-.live-chip.live .live-chip-dot {
+.data-live.live .data-live-dot {
   background: var(--data-up);
   animation: live-pulse 2s ease-in-out infinite;
 }
-.live-chip.error {
+.data-live.error {
   color: var(--data-down);
 }
-.live-chip.error .live-chip-dot {
+.data-live.error .data-live-dot {
   background: var(--data-down);
 }
 
@@ -943,7 +947,7 @@
 @media (prefers-reduced-motion: reduce) {
   .tick-up,
   .tick-down,
-  .live-chip.live .live-chip-dot {
+  .data-live.live .data-live-dot {
     animation: none;
   }
 }
@@ -1073,12 +1077,9 @@
   }
 
   /* The right cluster drops to its own full-width utility bar beneath the
-     wordmark: market status (+ live chip) on the left, actions on the right. */
+     wordmark: market status on the left, action buttons grouped on the right. */
   .live-detail {
     display: none;
-  }
-  .live-chip {
-    display: inline-flex;
   }
   .header-right {
     width: 100%;

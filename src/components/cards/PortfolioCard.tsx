@@ -68,8 +68,17 @@ export function PortfolioCard({
             <TickNumber className="pf-total-num" value={totals.marketValue}>
               {money(totals.marketValue)}
             </TickNumber>
-            <span className="small" style={{ color: "var(--ink-soft)" }}>
+            <span className="small pf-value-row" style={{ color: "var(--ink-soft)" }}>
               value
+              {ctx.live ? (
+                <span
+                  className={`data-live ${ctx.live.tone}`}
+                  title={ctx.live.tone === "live" ? "Live market data" : ctx.live.label}
+                >
+                  <span className="data-live-dot" aria-hidden="true" />
+                  {ctx.live.label}
+                </span>
+              ) : null}
             </span>
           </div>
           {totals.hasBasis ? (

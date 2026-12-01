@@ -709,6 +709,7 @@ export default function App() {
     market,
     screen,
     alert,
+    live: liveState,
     onAck: ack,
     watchAdd: handleAdd,
     watchRemove: handleRemove,
@@ -768,16 +769,6 @@ export default function App() {
               <span className="mkt-dot" aria-hidden="true" />
               {mkt.label}
             </span>
-            {liveState ? (
-              <span
-                className={`live-chip ${liveState.tone}`}
-                title={liveDetail ?? undefined}
-                aria-label={`Market data: ${liveState.label}`}
-              >
-                <span className="live-chip-dot" aria-hidden="true" />
-                {liveState.label}
-              </span>
-            ) : null}
             {liveDetail ? (
               <span
                 className="small live-detail"

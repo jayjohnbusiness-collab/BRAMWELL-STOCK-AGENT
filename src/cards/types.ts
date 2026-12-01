@@ -77,6 +77,14 @@ export interface CardContext {
   };
   /** Bumps whenever the live loop mutates the market, to pull fresh reads. */
   version: number;
+  /** Live-feed state for a subtle "data is live" badge; null/absent on the demo feed. */
+  live?: LiveState | null;
+}
+
+/** Compact feed state: quotes flowing, spinning up, or a failed fetch. */
+export interface LiveState {
+  tone: "live" | "wait" | "error";
+  label: string;
 }
 
 /** Pick a count for the current size — the seam that makes content conform. */
