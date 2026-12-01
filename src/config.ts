@@ -11,23 +11,24 @@
 export const UNDERSTAND_PROXY = (import.meta.env.VITE_UNDERSTAND_PROXY ?? "").trim();
 
 /*
- * MARKET_PROXY — the URL of your deployed market-data proxy (see /proxy). Set it
- * to serve live Massive (massive.com) prices to every user through your server,
- * which holds ONE Massive key server-side — no one enters a key, and it sidesteps
- * the browser CORS wall that blocks calling Massive directly. Leave it empty to
- * fall back to a user's own pasted key (Finnhub, which permits browser calls).
- * Can also be provided at build time via VITE_MARKET_PROXY without editing this
- * file. No trailing slash.
+ * MARKET_PROXY — the URL of the deployed market-data proxy (see /proxy), which
+ * holds ONE Massive (massive.com) key server-side and sidesteps the browser
+ * CORS wall. Defaulted here to this deployment's Cloudflare Worker; override at
+ * build time with VITE_MARKET_PROXY, or set it to "" to turn the proxy off.
+ * No trailing slash.
  */
-export const MARKET_PROXY = (import.meta.env.VITE_MARKET_PROXY ?? "").trim().replace(/\/$/, "");
+export const MARKET_PROXY = (import.meta.env.VITE_MARKET_PROXY ?? "https://bramwell-market.jayjohnbusiness.workers.dev")
+  .trim()
+  .replace(/\/$/, "");
 
 /*
  * MARKET_PROXY_PRICES — whether the market proxy also serves live PRICES, not
- * just news. Default true. Set VITE_MARKET_PROXY_PRICES=false when your Massive
- * plan includes news but NOT real-time prices (the snapshot / aggregates
- * endpoints): the proxy then powers only news and cause attribution, and prices
- * fall through to a user's Finnhub key (or the simulated feed). Flip it back to
- * true (or drop it) once your plan includes prices.
+ * just news. Defaulted to FALSE for this deployment: the Massive plan includes
+ * news but not real-time prices (the snapshot / aggregates endpoints), so the
+ * proxy powers only news and cause attribution, and prices come from a Finnhub
+ * key (added in Account) or the simulated feed. Set VITE_MARKET_PROXY_PRICES=true
+ * (or change this default) once the Massive plan includes prices, and Massive
+ * takes over everything.
  */
 export const MARKET_PROXY_PRICES =
-  (import.meta.env.VITE_MARKET_PROXY_PRICES ?? "true").trim().toLowerCase() !== "false";
+  (import.meta.env.VITE_MARKET_PROXY_PRICES ?? "false").trim().toLowerCase() !== "false";
