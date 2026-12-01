@@ -1061,11 +1061,15 @@
     grid-column: auto;
   }
 
-  /* On narrow screens, fall back to one natural, page-scrolling column. */
+  /* On narrow screens, fall back to one natural, page-scrolling column.
+     With viewport-fit=cover the app runs edge to edge, so the top and sides
+     clear the notch and rounded corners via the safe-area insets. */
   .app-shell {
     height: auto;
     display: block;
-    padding: var(--space-5) var(--space-4);
+    padding: max(var(--space-5), env(safe-area-inset-top, 0px))
+      max(var(--space-4), env(safe-area-inset-right, 0px)) var(--space-5)
+      max(var(--space-4), env(safe-area-inset-left, 0px));
   }
   .app-grid {
     grid-template-columns: 1fr;
