@@ -162,6 +162,9 @@
   background: var(--panel);
   cursor: pointer;
   font: inherit;
+  /* buttons don't inherit color — set it so the symbol reads as ink, not the
+     UA default black, on the dark panel. */
+  color: var(--ink);
 }
 .anm-chip .s {
   font-family: var(--font-display);
@@ -417,6 +420,7 @@
   border: none;
   cursor: pointer;
   font: inherit;
+  color: var(--ink); /* buttons don't inherit color; keep rows ink, not black */
   padding: 11px 6px 11px 13px;
   text-align: left;
 }
