@@ -37,9 +37,10 @@
     display: block;
   }
 
-  /* Leave room for the fixed tab bar at the bottom of the scroll. */
+  /* Leave room for the fixed tab bar — its own height plus the raised orb that
+     rises above it — so the last card always clears, not hidden behind it. */
   .screen-pane {
-    padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
   }
 
   /* The old floating voice orb is replaced by the Ask tab. */
@@ -352,10 +353,11 @@
     bottom: 0;
     z-index: 55;
     padding: 9px max(14px, env(safe-area-inset-left, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-right, 0px));
-    background: color-mix(in srgb, var(--ground) 86%, transparent);
+    /* Opaque, so content scrolling past it is cleanly hidden rather than
+       bleeding through and reading as clipped. */
+    background: var(--ground);
     border-top: var(--hairline) solid var(--rule);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 -10px 24px -10px rgba(0, 0, 0, 0.55);
   }
   .m-tab {
     display: flex;

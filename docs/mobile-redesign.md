@@ -28,6 +28,15 @@ multi-day history needs the feed's candle endpoint, which the free Finnhub
 tier blocks (the Massive proxy supports it). To add later, wire the range
 tabs to `feed.candles(symbol, range)` with a graceful fall back to the tape.
 
+## Backlog — saved for later
+- **Position chart range tabs (1D/1W/1M).** Deferred in phase 3: multi-day
+  history needs the feed's candle endpoint, blocked on Finnhub's free tier
+  but available via the Massive proxy. Wire the tabs to
+  `feed.candles(symbol, range)` with a graceful fall back to the session tape.
+- **Rotate the ElevenLabs voice key.** A key was pasted into chat earlier and
+  should be regenerated at elevenlabs.io → Settings → API Keys; the app keeps
+  it only in browser localStorage.
+
 ## Phase 4 — card chrome (done)
 On mobile the board cards drop their desktop-only chrome — the drag grip,
 the size cycle, and the remove control — so each card reads as a clean
