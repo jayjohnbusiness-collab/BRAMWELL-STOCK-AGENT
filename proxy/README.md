@@ -124,8 +124,20 @@ comes from your server.
 
 It is deliberately locked down: `GET` only, host fixed to `api.massive.com`, and
 only the exact endpoints the app reads (snapshot, ticker reference, news,
-aggregates, dividends) — anything else is refused, so it can't be turned into an
-open proxy.
+aggregates, dividends, and the options-chain snapshot) — anything else is
+refused, so it can't be turned into an open proxy.
+
+What deploying it unlocks:
+
+- **Live prices everywhere** — quotes, the chart band, the Study's metrics and
+  correlation, movers, the ledger — all switch from the simulated feed to real
+  Massive data. This needs only a standard stocks plan.
+- **The Study's Vol reading** goes live *if your Massive plan includes options*
+  (the IV smile comes from the options-chain snapshot). Without options it
+  stays the labelled illustrative smile.
+- **The Study's Liquidity reading** shows a real spread and top-of-book size
+  from the snapshot's quote; a full multi-level depth *curve* isn't offered by
+  the REST API, so that shape stays representative.
 
 **Contract**
 

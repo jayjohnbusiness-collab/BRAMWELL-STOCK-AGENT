@@ -36,6 +36,10 @@ const ALLOW = [
   "/v2/reference/news",
   "/v2/aggs/ticker/",
   "/v3/reference/dividends",
+  // The options chain snapshot — the implied-volatility smile for the Study's
+  // Vol reading. Only returns data on a Massive plan that includes options;
+  // the app falls back to its illustrative smile when it's empty or refused.
+  "/v3/snapshot/options/",
 ];
 
 function corsHeaders(origin, env) {

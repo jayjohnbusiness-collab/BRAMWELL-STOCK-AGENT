@@ -22,6 +22,9 @@ const ALLOW = [
   "/v2/reference/news",
   "/v2/aggs/ticker/",
   "/v3/reference/dividends",
+  // Options chain snapshot — the IV smile for the Study's Vol reading (only on
+  // a Massive plan with options; the app falls back when empty or refused).
+  "/v3/snapshot/options/",
 ];
 
 function allow(origin) {
