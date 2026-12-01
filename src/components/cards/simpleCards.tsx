@@ -133,6 +133,38 @@ export function MoversCard({
 }) {
   const per = rowLimit(size, { sm: 2, md: 3, lg: 5 });
   const held = market.held();
+
+  // Small: the single biggest mover of the day, as a glanceable tile.
+  if (size === "sm") {
+    const top = held
+      .filter((i) => Math.abs(i.changePct) > 0.05)
+      .sort((a, b) => Math.abs(b.changePct) - Math.abs(a.changePct))[0];
+    if (!top) return <Empty>Your names are flat today.</Empty>;
+    const dir = top.changePct >= 0 ? "up" : "down";
+    return (
+      <div className="card-sm-stat">
+        <div className="card-sm-row">
+          <button
+            type="button"
+            className="tkr-chip"
+            style={{ cursor: onOpen ? "pointer" : "default" }}
+            onClick={() => onOpen?.(top.symbol)}
+            title={`Open ${top.symbol} details`}
+          >
+            {top.symbol}
+          </button>
+          <span className="card-sm-big" style={{ fontSize: "1.3rem", color: `var(--data-${dir})` }}>
+            {top.changePct >= 0 ? "+" : "−"}
+            {Math.abs(top.changePct).toFixed(2)}%
+          </span>
+        </div>
+        <span className="card-sm-sub">
+          {top.basePrice.toFixed(2)} · {cap(top.name)}
+        </span>
+      </div>
+    );
+  }
+
   const up = held.filter((i) => i.changePct > 0.05).sort((a, b) => b.changePct - a.changePct).slice(0, per);
   const down = held.filter((i) => i.changePct < -0.05).sort((a, b) => a.changePct - b.changePct).slice(0, per);
 
@@ -188,23 +220,23 @@ export function BreadthCard({
         <Stat n={down} label="down" tone="down" />
         {flat > 0 ? <Stat n={flat} label="flat" tone="flat" /> : null}
       </div>
+      <div className="breadth-bar" aria-hidden="true">
+        <span className="seg up" style={{ flexGrow: up || 0.001 }} />
+        <span className="seg flat" style={{ flexGrow: flat || 0.001 }} />
+        <span className="seg down" style={{ flexGrow: down || 0.001 }} />
+      </div>
       {size !== "sm" ? (
-        <div className="breadth-bar" aria-hidden="true">
-          <span className="seg up" style={{ flexGrow: up || 0.001 }} />
-          <span className="seg flat" style={{ flexGrow: flat || 0.001 }} />
-          <span className="seg down" style={{ flexGrow: down || 0.001 }} />
-        </div>
+        <p className="small" style={{ color: "var(--ink-soft)", margin: 0 }}>
+          {onOpen ? (
+            <button type="button" className="link-inline" onClick={() => onOpen(top.symbol)}>
+              {cap(top.name)}
+            </button>
+          ) : (
+            cap(top.name)
+          )}{" "}
+          is the mover, {top.changePct >= 0 ? "up" : "down"} {Math.abs(top.changePct).toFixed(2)}%.
+        </p>
       ) : null}
-      <p className="small" style={{ color: "var(--ink-soft)", margin: 0 }}>
-        {onOpen ? (
-          <button type="button" className="link-inline" onClick={() => onOpen(top.symbol)}>
-            {cap(top.name)}
-          </button>
-        ) : (
-          cap(top.name)
-        )}{" "}
-        is the mover, {top.changePct >= 0 ? "up" : "down"} {Math.abs(top.changePct).toFixed(2)}%.
-      </p>
     </div>
   );
 }

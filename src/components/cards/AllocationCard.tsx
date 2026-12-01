@@ -35,6 +35,32 @@ export function AllocationCard({ ctx, size }: { ctx: CardContext; size: CardSize
   const limit = rowLimit(size, { sm: 3, md: 6, lg: 20 });
   const shown = withPct.slice(0, limit);
 
+  // Small: the weighting bar plus the top couple of names inline.
+  if (size === "sm") {
+    const top = withPct
+      .slice(0, 2)
+      .map((v) => `${v.symbol} ${v.pct.toFixed(0)}%`)
+      .join(" · ");
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+        <div className="alloc-bar" aria-hidden="true">
+          {withPct.map((v) => (
+            <span
+              key={v.symbol}
+              className="alloc-seg"
+              style={{ flexGrow: v.marketValue, background: v.tone }}
+              title={`${v.symbol} ${v.pct.toFixed(0)}%`}
+            />
+          ))}
+        </div>
+        <p className="small" style={{ color: "var(--ink-soft)", margin: 0 }}>
+          {top}
+          {withPct.length > 2 ? ` · +${withPct.length - 2}` : ""}
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
       <div className="alloc-bar" aria-hidden="true">

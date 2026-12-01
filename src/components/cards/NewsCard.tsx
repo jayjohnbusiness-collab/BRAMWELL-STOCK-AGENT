@@ -45,10 +45,56 @@ export function NewsCard({ ctx, size }: { ctx: CardContext; size: CardSize }) {
     return <Empty>Nothing on the wire for your names just now.</Empty>;
   }
 
+  const now = Date.now();
+
+  // Small: one headline, glanceable, with a "+N more" tail — no room for a list
+  // in a third-width tile.
+  if (size === "sm") {
+    const top = items[0];
+    const more = items.length - 1;
+    const body = (
+      <>
+        <span
+          style={{
+            fontSize: "0.86rem",
+            fontWeight: 600,
+            lineHeight: 1.35,
+            color: "var(--ink)",
+            display: "-webkit-box",
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: "vertical",
+            overflow: "hidden",
+          }}
+        >
+          {top.headline}
+        </span>
+        <span className="small" style={{ color: "var(--ink-soft)", marginTop: "6px" }}>
+          {top.symbol} · {relativeTime(top.datetime, now)}
+          {more > 0 ? ` · +${more} more` : ""}
+        </span>
+      </>
+    );
+    return (
+      <div className="card-sm-stat">
+        {top.url ? (
+          <a
+            href={top.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ textDecoration: "none", display: "flex", flexDirection: "column" }}
+          >
+            {body}
+          </a>
+        ) : (
+          body
+        )}
+      </div>
+    );
+  }
+
   const limit = rowLimit(size, { sm: 3, md: 6, lg: 20 });
   const shown = items.slice(0, limit);
   const hidden = items.length - shown.length;
-  const now = Date.now();
 
   return (
     <div style={{ display: "flex", flexDirection: "column" }}>
@@ -93,23 +139,7 @@ function NewsRow({
 
   const inner = (
     <>
-      <span
-        className="news-tkr"
-        style={{
-          flex: "none",
-          alignSelf: "flex-start",
-          marginTop: "1px",
-          fontFamily: "var(--font-display)",
-          fontWeight: 700,
-          fontSize: "0.66rem",
-          letterSpacing: "0.04em",
-          color: "var(--brass)",
-          background: "var(--accent-tint)",
-          border: "var(--hairline) solid var(--accent-line)",
-          borderRadius: "6px",
-          padding: "3px 7px",
-        }}
-      >
+      <span className="tkr-chip" style={{ flex: "none", alignSelf: "flex-start", marginTop: "1px" }}>
         {item.symbol}
       </span>
       <span style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: "3px" }}>

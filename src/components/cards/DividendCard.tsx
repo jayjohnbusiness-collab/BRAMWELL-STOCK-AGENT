@@ -51,6 +51,21 @@ export function DividendCard({ ctx, size }: { ctx: CardContext; size: CardSize }
   const hasIncome = annual > 0;
   const estimated = rows.some((r) => r.estimated);
 
+  // Small: the headline income figure and the next payment date.
+  if (size === "sm") {
+    if (!hasIncome) {
+      return <Empty>No dividend income from your names yet.</Empty>;
+    }
+    return (
+      <div className="card-sm-stat">
+        <span className="card-sm-big" style={{ color: "var(--data-up)" }}>{money(annual)}</span>
+        <span className="card-sm-sub">
+          a year{next ? ` · next ${fmtDate(next.payDate)}` : ""}
+        </span>
+      </div>
+    );
+  }
+
   const limit = rowLimit(size, { sm: 3, md: 5, lg: 20 });
   const shown = rows.slice(0, limit);
   const hidden = rows.length - shown.length;

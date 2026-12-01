@@ -597,7 +597,9 @@
 
 .card-board {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* A 6-column grid so each size is a real fraction of the row:
+     Small = span 2 (⅓), Medium = span 3 (½), Large = span 6 (full). */
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: var(--space-5);
   align-content: start;
 }
@@ -607,8 +609,14 @@
   display: flex;
   flex-direction: column;
 }
-.board-card.size-lg {
+.board-card.size-sm {
   grid-column: span 2;
+}
+.board-card.size-md {
+  grid-column: span 3;
+}
+.board-card.size-lg {
+  grid-column: span 6;
 }
 .board-card.size-md .card-body {
   min-height: 120px;
@@ -1161,6 +1169,9 @@
   .card-board {
     grid-template-columns: 1fr;
   }
+  /* On the phone every card is a full-width stacked block, whatever its size. */
+  .board-card.size-sm,
+  .board-card.size-md,
   .board-card.size-lg {
     grid-column: auto;
   }
@@ -1273,4 +1284,51 @@
   border-radius: 5px;
   color: var(--data-up);
   background: color-mix(in srgb, var(--data-up) 14%, transparent);
+}
+
+/* Compact Small-card tiles — one glanceable figure instead of a list. Used by
+   the cards' `size === "sm"` branches so a Small tile reads at a glance. */
+.card-sm-stat {
+  display: flex;
+  flex-direction: column;
+}
+.card-sm-big {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.5rem;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.card-sm-sub {
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-top: 7px;
+  color: var(--ink-soft);
+}
+.card-sm-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+/* Ticker chip — strong contrast so the symbol stays crisp on the pale chip
+   (used by the news and movers cards). */
+.tkr-chip {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.64rem;
+  letter-spacing: 0.04em;
+  padding: 3px 7px;
+  border-radius: 6px;
+  color: var(--brass-strong);
+  background: var(--accent-tint);
+  border: var(--hairline) solid var(--accent-line);
+}
+
+/* Small cards are a third of the row — shrink the title a touch so the common
+   two-word titles stay on one line beside the size/remove controls. */
+.board-card.size-sm .card-title {
+  font-size: 0.95rem;
+  line-height: 1.2;
 }

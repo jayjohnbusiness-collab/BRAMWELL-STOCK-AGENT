@@ -41,6 +41,24 @@ export function PortfolioCard({
   const shown = values.slice(0, limit);
   const hidden = values.length - shown.length;
 
+  // Small: the one number that matters — total value and today's move.
+  if (size === "sm") {
+    if (values.length === 0) {
+      return <Empty>No positions yet. Add holdings in your Account.</Empty>;
+    }
+    return (
+      <div className="card-sm-stat">
+        <TickNumber className="card-sm-big" value={totals.marketValue}>
+          {money(totals.marketValue)}
+        </TickNumber>
+        <span className="card-sm-sub" style={{ color: plColor(totals.dayAbs) }}>
+          {signedMoney(totals.dayAbs)}{" "}
+          <span style={{ color: "var(--ink-soft)", fontWeight: 600 }}>today</span>
+        </span>
+      </div>
+    );
+  }
+
   function submit(e: React.FormEvent) {
     e.preventDefault();
     const sym = symbol || held[0]?.symbol;
