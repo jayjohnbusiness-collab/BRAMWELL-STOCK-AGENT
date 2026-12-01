@@ -916,6 +916,17 @@ export default function App() {
         <TickerDetail
           symbol={detailSymbol}
           market={market}
+          position={(() => {
+            const p = portfolioStore.all().find((x) => x.symbol === detailSymbol);
+            if (!p) return null;
+            const i = market.bySymbol(detailSymbol);
+            return valuePosition(p, {
+              price: i?.basePrice ?? 0,
+              changePct: i?.changePct ?? 0,
+              name: i?.name ?? detailSymbol,
+            });
+          })()}
+          onEdit={() => setAccountOpen(true)}
           loadProfile={(s) =>
             feedRef.current.profile?.(s) ?? Promise.resolve(null)
           }

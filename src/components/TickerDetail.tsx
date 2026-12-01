@@ -4,7 +4,9 @@ import type { MarketEvent, NewsHeadline, SymbolProfile } from "../feed/types";
 import { priceSeries, type Tick } from "../feed/history";
 import { getNote, setNote } from "../notes/storage";
 import { exactPercent, formatPrice } from "../agent/format";
-import { cap } from "./cards/parts";
+import type { Cause } from "../agent/types";
+import type { PositionValue } from "../portfolio/types";
+import { cap, money, signedMoney } from "./cards/parts";
 import "../styles/detail.css";
 
 /*
@@ -22,6 +24,8 @@ export function TickerDetail({
   loadNews,
   loadEvents,
   onSetTargetAlert,
+  position,
+  onEdit,
   onClose,
 }: {
   symbol: string;
@@ -31,6 +35,10 @@ export function TickerDetail({
   loadEvents: (symbols: string[]) => Promise<MarketEvent[]>;
   /** Turn the saved target price into a standing alert. */
   onSetTargetAlert?: (symbol: string, name: string, target: number) => void;
+  /** The user's own position in this name, when they hold it. */
+  position?: PositionValue | null;
+  /** Open the Account panel to edit the position. */
+  onEdit?: () => void;
   onClose: () => void;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -122,6 +130,10 @@ export function TickerDetail({
         </div>
 
         <Sparkline series={series} tone={tone} />
+
+        {position ? <PositionBlock position={position} onEdit={onEdit} /> : null}
+
+        {inst?.cause ? <WhyMoved cause={inst.cause} /> : null}
 
         <section className="detail-block detail-notes">
           <span className="detail-block-title">Your note & target</span>
@@ -399,7 +411,88 @@ function Stats({ profile }: { profile: SymbolProfile | null }) {
   );
 }
 
+/* ---------------------------------------------------------- Your position */
+
+/** The user's own holding in this name: shares, value, and P/L. */
+function PositionBlock({ position, onEdit }: { position: PositionValue; onEdit?: () => void }) {
+  const p = position;
+  return (
+    <section className="detail-block detail-position">
+      <span className="detail-block-title">Your position</span>
+      <dl className="detail-stats">
+        <div className="detail-stat">
+          <dt>Shares</dt>
+          <dd className="tabular">
+            {trimShares(p.shares)}
+            {p.hasBasis ? ` @ ${p.cost.toFixed(2)}` : ""}
+          </dd>
+        </div>
+        <div className="detail-stat">
+          <dt>Market value</dt>
+          <dd className="tabular">{money(p.marketValue)}</dd>
+        </div>
+        {p.hasBasis ? (
+          <div className="detail-stat">
+            <dt>Unrealized P/L</dt>
+            <dd className="tabular" style={{ color: plColor(p.plAbs) }}>
+              {signedMoney(p.plAbs)} ({p.plPct >= 0 ? "+" : "−"}
+              {Math.abs(p.plPct).toFixed(1)}%)
+            </dd>
+          </div>
+        ) : null}
+        <div className="detail-stat">
+          <dt>Today</dt>
+          <dd className="tabular" style={{ color: plColor(p.dayAbs) }}>
+            {signedMoney(p.dayAbs)}
+          </dd>
+        </div>
+      </dl>
+      {onEdit ? (
+        <button type="button" className="chip" onClick={onEdit}>
+          Edit position
+        </button>
+      ) : null}
+    </section>
+  );
+}
+
+/* ----------------------------------------------------------- Why it moved */
+
+/**
+ * Bramwell's attributed cause — relayed from a real headline, never invented.
+ * Thin sourcing is flagged unconfirmed rather than dropped, so the panel is
+ * honest about how firmly the reason is established.
+ */
+function WhyMoved({ cause }: { cause: Cause }) {
+  return (
+    <section className="detail-why">
+      <span className="detail-block-title">Why it moved</span>
+      <p className="detail-why-text">{cause.text}</p>
+      <p className="detail-why-src detail-muted">
+        {cause.url ? (
+          <a href={cause.url} target="_blank" rel="noreferrer">
+            {cause.source ?? "source"}
+          </a>
+        ) : (
+          cause.source ?? "No named source"
+        )}
+        {cause.confidence === "unconfirmed" ? " · unconfirmed" : ""}
+        {" · Bramwell relays the wire; he never guesses a cause."}
+      </p>
+    </section>
+  );
+}
+
 /* --------------------------------------------------------------- helpers */
+
+function plColor(n: number): string {
+  return n > 0 ? "var(--data-up)" : n < 0 ? "var(--data-down)" : "var(--ink)";
+}
+
+/** Shares with thousands separators; trims a fractional share cleanly. */
+function trimShares(n: number): string {
+  return Number.isInteger(n) ? n.toLocaleString() : String(Number(n.toFixed(4)));
+}
 
 /** A positive finite target from the field, or null. */
 function targetNum(text: string): number | null {

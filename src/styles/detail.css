@@ -173,6 +173,36 @@
   margin-bottom: var(--space-3);
 }
 
+/* --- Your position --- */
+.detail-position .chip {
+  margin-top: var(--space-3);
+}
+
+/* --- Why it moved (Bramwell's attributed cause) --- */
+.detail-why {
+  margin-top: var(--space-5);
+  background: var(--accent-tint);
+  border: var(--hairline) solid var(--accent-line);
+  border-radius: var(--radius-card);
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.detail-why-text {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+.detail-why-src {
+  margin: 0;
+  font-size: 0.78rem;
+}
+.detail-why-src a {
+  color: var(--brass);
+}
+
 .detail-line {
   margin: 0;
   color: var(--ink);
