@@ -43,20 +43,17 @@ import { AnalyticView } from "./components/analytic/AnalyticView";
 import { conciergeEnabled } from "./analytic/gate";
 import { MobileTabBar } from "./components/mobile/MobileTabBar";
 import { PortfolioSummary } from "./components/mobile/PortfolioSummary";
-import { getProfile } from "./profile";
+import { getProfile, joinYear } from "./profile";
 import { HoldingsView } from "./components/mobile/HoldingsView";
 import { MarketsView } from "./components/mobile/MarketsView";
 import "./styles/global.css";
 import "./styles/app.css";
 import "./styles/mobile.css";
 
-/** A time-of-day greeting for the mobile Home hero, with the user's first name
- *  when they've set one in Profile (else just the greeting). */
-function greeting(): string {
+/** The time-of-day part of the Home greeting. */
+function timeGreeting(): string {
   const h = new Date().getHours();
-  const part = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
-  const first = getProfile().name.trim().split(/\s+/)[0];
-  return first ? `${part}, ${first}` : part;
+  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 }
 
 // A butler is always in the room: one quiet line of presence on arrival,
@@ -826,7 +823,31 @@ export default function App() {
               swaps in when that tab is active. */}
           <div className="home-stack">
             <div className="m-hero-wrap">
-              <p className="m-welcome">{greeting()}</p>
+              <div className="m-welcome">
+                <span className="m-welcome-peek" aria-hidden="true">
+                  <svg viewBox="0 0 200 230" fill="none">
+                    <defs>
+                      <linearGradient id="archPeek" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stopColor="currentColor" stopOpacity="1" />
+                        <stop offset="1" stopColor="currentColor" stopOpacity="0.05" />
+                      </linearGradient>
+                    </defs>
+                    <path d="M20 230 L20 90 A80 80 0 0 1 180 90 L180 230" stroke="url(#archPeek)" strokeWidth="2.5" />
+                    <path d="M48 230 L48 96 A52 52 0 0 1 152 96 L152 230" stroke="url(#archPeek)" strokeWidth="1.5" opacity="0.6" />
+                  </svg>
+                </span>
+                <h2 className="m-greet">{timeGreeting()},</h2>
+                {(() => {
+                  const name = getProfile().name.trim();
+                  if (!name) return null;
+                  return (
+                    <>
+                      <div className="m-greet-name">{name}</div>
+                      <div className="m-greet-since">Concierge · since &rsquo;{joinYear()}</div>
+                    </>
+                  );
+                })()}
+              </div>
               <PortfolioSummary ctx={cardCtx} />
             </div>
             <div className="board-wrap">

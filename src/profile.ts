@@ -30,3 +30,21 @@ export function setProfile(p: Profile): void {
     /* private mode or full disk — the profile just won't persist */
   }
 }
+
+const JOIN_KEY = "bramwell.joined.v1";
+
+/** The two-digit year the user first opened Bramwell, for the "since '26" line.
+ *  Recorded the first time it's read, so it stays honest (no fake date). */
+export function joinYear(): string {
+  const now = String(new Date().getFullYear());
+  try {
+    let y = localStorage.getItem(JOIN_KEY);
+    if (!y || !/^\d{4}$/.test(y)) {
+      y = now;
+      localStorage.setItem(JOIN_KEY, y);
+    }
+    return y.slice(-2);
+  } catch {
+    return now.slice(-2);
+  }
+}
