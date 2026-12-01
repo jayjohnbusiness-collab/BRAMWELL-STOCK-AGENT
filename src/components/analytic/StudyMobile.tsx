@@ -1,4 +1,4 @@
-import { LuminousChannel, Metrics } from "./AnalyticView";
+import { LuminousChannel, Metrics, HelpDot, DEFS, surfaceDef } from "./AnalyticView";
 import { readingData } from "./readings";
 import { useCorrelation } from "./correlation";
 import { Mark } from "../../brand/Mark";
@@ -66,6 +66,23 @@ const RANGES: { key: ChartRange; label: string; full: string }[] = [
   { key: "1M", label: "1M", full: "1 Month" },
 ];
 
+/** Panel titles that carry a plain-language definition (reused from desktop).
+ *  Built lazily inside the component: DEFS comes from AnalyticView, which sits
+ *  in a circular import with this module, so it must not be read at module
+ *  top-level (it isn't initialized yet when this file first evaluates). */
+function panelHelp(title: string): { term: string; def: string } | null {
+  switch (title) {
+    case "Key levels":
+      return { term: "Key levels", def: DEFS.keyLevels };
+    case "Unusual flow":
+      return { term: "Unusual flow", def: DEFS.unusualFlow };
+    case "Pair watch":
+      return { term: "Correlation", def: DEFS.correlation };
+    default:
+      return null;
+  }
+}
+
 export function StudyMobile(props: StudyMobileProps) {
   const { ctx, onClose, clock, held, rows, selected, setSelected, surface, setSurface, range, setRange, series, selInst } = props;
   // Real correlation from the feed's candle returns (Phase 2); null until the
@@ -92,9 +109,9 @@ export function StudyMobile(props: StudyMobileProps) {
         </span>
       </header>
 
-      <div className="anm-tabs" role="group" aria-label="Surface reading">
+      <div className="anm-tabs" role="radiogroup" aria-label="Surface reading">
         {TABS.map((t) => (
-          <button key={t.key} type="button" className={surface === t.key ? "on" : ""} aria-pressed={surface === t.key} onClick={() => setSurface(t.key)}>
+          <button key={t.key} type="button" role="radio" className={surface === t.key ? "on" : ""} aria-checked={surface === t.key} onClick={() => setSurface(t.key)}>
             {t.label}
           </button>
         ))}
@@ -104,12 +121,20 @@ export function StudyMobile(props: StudyMobileProps) {
         {/* name rail — switch the focused symbol */}
         {held.length ? (
           <div className="anm-rail-wrap">
-            <div className="anm-rail-lab">Focus</div>
-            <div className="anm-rail" role="group" aria-label="Focused name">
+            <div className="anm-rail-lab" id="anm-rail-lab">Focus</div>
+            <div className="anm-rail" role="radiogroup" aria-labelledby="anm-rail-lab">
               {held.map((i) => (
-                <button key={i.symbol} type="button" className={`anm-chip${i.symbol === selected ? " on" : ""}`} aria-pressed={i.symbol === selected} onClick={() => setSelected(i.symbol)}>
+                <button
+                  key={i.symbol}
+                  type="button"
+                  role="radio"
+                  className={`anm-chip${i.symbol === selected ? " on" : ""}`}
+                  aria-checked={i.symbol === selected}
+                  aria-label={`Focus ${i.symbol}, ${i.changePct >= 0 ? "up" : "down"} ${Math.abs(i.changePct).toFixed(1)} percent today`}
+                  onClick={() => setSelected(i.symbol)}
+                >
                   <span className="s">{i.symbol}</span>
-                  <span className={`d ana-num ${i.changePct >= 0 ? "up" : "dn"}`}>
+                  <span className={`d ana-num ${i.changePct >= 0 ? "up" : "dn"}`} aria-hidden="true">
                     {i.changePct >= 0 ? "+" : ""}
                     {i.changePct.toFixed(1)}
                   </span>
@@ -123,7 +148,10 @@ export function StudyMobile(props: StudyMobileProps) {
         <div className="anm-mood">
           <div className="anm-mood-num ana-num">68</div>
           <div className="anm-mood-mid">
-            <div className="anm-mood-lab">Risk appetite</div>
+            <div className="anm-mood-lab anm-with-help">
+              Risk appetite
+              <HelpDot term="Risk appetite" def={DEFS.riskAppetite} />
+            </div>
             <div className="anm-mood-st">Risk-on · expanding</div>
             <div className="anm-mood-meter">
               <i />
@@ -131,41 +159,52 @@ export function StudyMobile(props: StudyMobileProps) {
           </div>
         </div>
 
-        {/* hero — the active reading */}
-        <section className="anm-hero" aria-label={reading.title}>
-          <div className="anm-hero-hd">
-            <span className="anm-hero-t">
-              {reading.title} <small>{reading.sub}</small>
-            </span>
-            <span className="anm-hero-pk ana-num">
-              {reading.peakTag} {reading.peakVal}
-            </span>
-          </div>
-          <div className="anm-hero-viz">{reading.hero}</div>
-          <div className="anm-figs">
-            {reading.figures.map((f) => (
-              <div className="anm-fig" key={f.k}>
-                <div className="k">{f.k}</div>
-                <div className={`v ana-num ${f.tone ?? ""}`}>{f.v}</div>
-              </div>
-            ))}
-          </div>
-          {reading.illustrative ? <p className="anm-illus">Illustrative — live when Massive is connected.</p> : null}
-        </section>
-
-        {/* reading-specific panels */}
-        {reading.panels.map((p) => (
-          <section className="anm-panel" key={p.title}>
-            <div className="anm-panel-t">{p.title}</div>
-            {p.note ? <p className="anm-panel-note">{p.note}</p> : null}
-            {p.rows.map((r, idx) => (
-              <div className="anm-kv" key={`${r.k}-${idx}`}>
-                <span className="k">{r.k}</span>
-                <span className={`v ana-num ${r.tone ?? ""}`}>{r.v}</span>
-              </div>
-            ))}
+        {/* reading — hero + its panels, keyed so the tab swap animates together */}
+        <div className="anm-reading" key={surface}>
+          <section className="anm-hero" aria-label={reading.title}>
+            <div className="anm-hero-hd">
+              <span className="anm-hero-t">
+                <span className="anm-with-help">
+                  {reading.title}
+                  <HelpDot term={surfaceDef(surface).term} def={surfaceDef(surface).def} />
+                </span>{" "}
+                <small>{reading.sub}</small>
+              </span>
+              <span className="anm-hero-pk ana-num">
+                {reading.peakTag} {reading.peakVal}
+              </span>
+            </div>
+            <div className="anm-hero-viz">{reading.hero}</div>
+            <div className="anm-figs">
+              {reading.figures.map((f) => (
+                <div className="anm-fig" key={f.k}>
+                  <div className="k">{f.k}</div>
+                  <div className={`v ana-num ${f.tone ?? ""}`}>{f.v}</div>
+                </div>
+              ))}
+            </div>
+            {reading.illustrative ? <p className="anm-illus">Illustrative — live when Massive is connected.</p> : null}
           </section>
-        ))}
+
+          {reading.panels.map((p) => {
+            const help = panelHelp(p.title);
+            return (
+              <section className="anm-panel" key={p.title}>
+                <div className={`anm-panel-t${help ? " anm-with-help" : ""}`}>
+                  {p.title}
+                  {help ? <HelpDot term={help.term} def={help.def} /> : null}
+                </div>
+                {p.note ? <p className="anm-panel-note">{p.note}</p> : null}
+                {p.rows.map((r, idx) => (
+                  <div className="anm-kv" key={`${r.k}-${idx}`}>
+                    <span className="k">{r.k}</span>
+                    <span className={`v ana-num ${r.tone ?? ""}`}>{r.v}</span>
+                  </div>
+                ))}
+              </section>
+            );
+          })}
+        </div>
 
         {/* full ledger — the whole tape, kept as a section */}
         <section className="anm-ledger" aria-label="Order flow">

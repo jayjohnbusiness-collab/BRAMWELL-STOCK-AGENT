@@ -114,11 +114,25 @@ strip, and its own two panels.
 - The heatmap is diverging: steel for positive ρ, muted brass for negative (an
   inverse mover / diversifier); the cell numbers keep their sign.
 
-### Phase 3 — polish + a11y
-- Tab switch animates the hero swap (respract `prefers-reduced-motion`).
-- Focus order, `aria-pressed` on tabs, the name rail as a proper radiogroup,
-  the help-dot definitions carried over.
-- Empty/thin states: one held name (Corr trivial → encourage state), no feed.
+### Phase 3 — polish + a11y — done
+- The reading (hero + its panels) is keyed by surface and fades/slides in on a
+  tab change; `prefers-reduced-motion` disables it.
+- The surface tabs and the name rail are both `role="radiogroup"` with
+  `role="radio"` + `aria-checked`; chips carry a descriptive `aria-label`
+  ("Focus NVDA, up 7.2 percent today").
+- The desktop help-dot definitions are reused on mobile (HelpDot/DEFS/surfaceDef
+  exported): "?" affordances on Risk appetite, the hero title (the reading's
+  own definition), Key levels, Unusual flow and Pair watch, with the fixed
+  definition card rendering above the Study.
+- focus-visible rings on the back button, ledger rows and detail arrows.
+- Thin states hold: Corr with <2 held names shows the encourage state; an empty
+  watchlist hides the rail and the ledger shows its follow-names prompt.
+
+Note: HelpDot/DEFS/surfaceDef, LuminousChannel and Metrics are imported from
+AnalyticView, which creates a value import cycle with StudyMobile. It resolves
+because every use is at render time; DEFS (a const, not hoisted) must therefore
+never be read at StudyMobile's module top level — panel help is looked up in a
+function, not a top-level map.
 
 ## Backlog (unchanged, still relevant)
 - **Massive proxy → real Vol & Liquidity.** Deploying the market proxy unlocks

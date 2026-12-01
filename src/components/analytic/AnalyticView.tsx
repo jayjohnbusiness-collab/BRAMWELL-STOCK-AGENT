@@ -53,7 +53,7 @@ function surfaceMeta(
  * card. The card is position:fixed (positioned from the dot's screen rect each
  * time it opens), so it never clips against a panel's overflow.
  */
-function HelpDot({ term, def }: { term: string; def: string }) {
+export function HelpDot({ term, def }: { term: string; def: string }) {
   const btnRef = useRef<HTMLButtonElement>(null);
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const show = () => {
@@ -89,7 +89,7 @@ function HelpDot({ term, def }: { term: string; def: string }) {
 }
 
 /** Plain-language definitions for the terminal's finance jargon. */
-const DEFS = {
+export const DEFS = {
   regime: "The market's overall risk posture right now — whether money is leaning toward risk (risk-on) or safety (risk-off), and whether that appetite is expanding or contracting.",
   riskAppetite: "A 0–100 read of how eagerly the market is taking on risk. Higher means investors are favouring riskier assets; lower means they're retreating to safety.",
   keyLevels: "Reference prices that often act as turning points: resistance (a ceiling sellers defend), support (a floor buyers defend), and the pivot (the day's balance point).",
@@ -103,7 +103,7 @@ const DEFS = {
 } as const;
 
 /** The surface reading's definition, keyed to which surface is shown. */
-function surfaceDef(type: SurfaceType): { term: string; def: string } {
+export function surfaceDef(type: SurfaceType): { term: string; def: string } {
   if (type === "liquidity")
     return { term: "Liquidity Depth", def: "How much size rests on the order book at each price — the bid wall (buyers) and ask wall (sellers), with the thin trough between them being where price moves most easily." };
   if (type === "correlation")
