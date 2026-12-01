@@ -358,7 +358,7 @@ export class Bramwell {
       };
     }
     const pct = (w: number) => Math.round(w * 100);
-    const parts = known.slice(0, 3).map((r) => `${pct(r.weight)} percent in ${r.sector}`);
+    const parts = known.map((r) => `${pct(r.weight)} percent in ${r.sector}`);
     const joined =
       parts.length === 1
         ? parts[0]

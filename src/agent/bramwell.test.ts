@@ -250,14 +250,17 @@ describe("sector exposure and single positions", () => {
     m.setPositionsProvider(() => [
       { symbol: "SUN", shares: 55, cost: 60 }, // semiconductors
       { symbol: "AUTO", shares: 50, cost: 30 }, // autos
+      { symbol: "BIO", shares: 40, cost: 20 }, // biotech
+      { symbol: "DAL", shares: 30, cost: 50 }, // airlines
     ]);
     return new Bramwell(m);
   }
 
-  it("breaks the book down by sector", () => {
+  it("names every sector, not just the top few", () => {
     const r = held().respond("what's my sector exposure?");
-    expect(r.spoken).toMatch(/semiconductors/i);
-    expect(r.spoken).toMatch(/autos/i);
+    for (const s of ["semiconductors", "autos", "biotech", "airlines"]) {
+      expect(r.spoken).toMatch(new RegExp(s, "i"));
+    }
     expect(r.spoken).toMatch(/percent/);
   });
 
