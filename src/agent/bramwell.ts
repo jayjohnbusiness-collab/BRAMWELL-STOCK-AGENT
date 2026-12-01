@@ -73,6 +73,10 @@ export class Bramwell {
         return this.whyReply(intent.text);
       case "diversify":
         return this.diversificationReply();
+      case "sector":
+        return this.sectorReply();
+      case "position":
+        return this.positionReply(intent.text);
       case "query":
         return this.handleQuery(intent);
       case "unknown":
@@ -329,6 +333,76 @@ export class Bramwell {
         title: "Your holdings — by weight",
         rows: rows.map((r) => r.instrument),
       },
+    };
+  }
+
+  /** The book split by sector — "what's my sector exposure?". */
+  private sectorReply(): Reply {
+    const rows = this.market.sectorExposure();
+    if (rows.length === 0) {
+      return {
+        spoken: "I'd need your positions to break that down — add your holdings in Account.",
+        screen: { kind: "none" },
+      };
+    }
+    const known = rows.filter((r) => r.sector !== "unclassified");
+    if (known.length === 0) {
+      return {
+        spoken:
+          "I don't have sectors for your holdings yet, so I can't split them that way — I can give you their weights instead.",
+        screen: {
+          kind: "table",
+          title: "Your holdings — by weight",
+          rows: this.market.holdingsByValue().map((r) => r.instrument),
+        },
+      };
+    }
+    const pct = (w: number) => Math.round(w * 100);
+    const parts = known.slice(0, 3).map((r) => `${pct(r.weight)} percent in ${r.sector}`);
+    const joined =
+      parts.length === 1
+        ? parts[0]
+        : parts.length === 2
+          ? `${parts[0]} and ${parts[1]}`
+          : `${parts.slice(0, -1).join(", ")}, and ${parts[parts.length - 1]}`;
+    let spoken = `${cap(joined)}.`;
+    if (known.length > 1 && known[0].weight >= 0.6) spoken += ` ${cap(known[0].sector)} carries most of it.`;
+    this.session.subject = { universe: "watchlist", metric: "status", day: "today" };
+    return {
+      spoken,
+      screen: {
+        kind: "table",
+        title: "Your holdings — by sector",
+        rows: this.market.holdingsByValue().map((r) => r.instrument),
+      },
+    };
+  }
+
+  /** A single named position — "how much am I up on NVDA?", "what's my Apple worth?". */
+  private positionReply(text: string): Reply {
+    const res = this.market.resolve(text);
+    if (res.status === "ambiguous") return this.ask(res.options);
+    if (res.status !== "ok") return this.tryInstrument(text);
+    const pos = this.market.positionFor(res.instrument.symbol);
+    if (!pos) {
+      // Resolved a real name, but the user holds none of it.
+      const q = this.quoteReply(res.instrument.symbol, "today");
+      return { spoken: `You're not holding ${shortName(res.instrument)}. ${q.spoken}`, screen: q.screen };
+    }
+    const gword = pos.gainPct >= 0 ? "up" : "down";
+    let spoken = `You hold ${pos.shares.toLocaleString("en-US")} ${
+      pos.shares === 1 ? "share" : "shares"
+    } of ${shortName(pos.instrument)}, worth ${moneyShort(pos.value)}`;
+    if (pos.cost > 0) {
+      spoken += ` — ${gword} ${Math.abs(pos.gainPct).toFixed(0)} percent on cost, ${
+        pos.gain >= 0 ? "a gain" : "a loss"
+      } of ${moneyShort(Math.abs(pos.gain))}`;
+    }
+    spoken += ".";
+    this.session.subject = { universe: "watchlist", metric: "status", day: "today" };
+    return {
+      spoken,
+      screen: { kind: "table", title: shortName(pos.instrument), rows: [pos.instrument] },
     };
   }
 

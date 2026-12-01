@@ -256,3 +256,23 @@ describe("parse — diversification is its own intent, not a ticker", () => {
     });
   }
 });
+
+describe("parse — sector exposure and single-position questions", () => {
+  const sector = ["what's my sector exposure?", "sector breakdown", "how much is in tech?", "which sectors am I in?"];
+  for (const q of sector) {
+    it(`"${q}" → sector`, () => expect(parse(q).kind).toBe("sector"));
+  }
+  const position = [
+    "how much am I up on NVDA?",
+    "what's my Apple worth?",
+    "how many shares of Tesla do I have?",
+    "my Lilly position",
+    "my gain on Microsoft",
+  ];
+  for (const q of position) {
+    it(`"${q}" → position`, () => expect(parse(q).kind).toBe("position"));
+  }
+  it("still declines genuine advice", () => {
+    expect(parse("should I buy more Nvidia?").kind).toBe("advice");
+  });
+});

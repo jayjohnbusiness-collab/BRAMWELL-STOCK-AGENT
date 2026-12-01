@@ -243,3 +243,34 @@ describe("diversification read (concentration, not a ticker)", () => {
     expect(r.spoken).toMatch(/positions|add your holdings/i);
   });
 });
+
+describe("sector exposure and single positions", () => {
+  function held() {
+    const m = new Market(FIXTURE);
+    m.setPositionsProvider(() => [
+      { symbol: "SUN", shares: 55, cost: 60 }, // semiconductors
+      { symbol: "AUTO", shares: 50, cost: 30 }, // autos
+    ]);
+    return new Bramwell(m);
+  }
+
+  it("breaks the book down by sector", () => {
+    const r = held().respond("what's my sector exposure?");
+    expect(r.spoken).toMatch(/semiconductors/i);
+    expect(r.spoken).toMatch(/autos/i);
+    expect(r.spoken).toMatch(/percent/);
+  });
+
+  it("reports a single position's value and gain against cost", () => {
+    const r = held().respond("how much am I up on SUN?");
+    expect(r.spoken).toContain("Sunrise Micro");
+    expect(r.spoken).toMatch(/55 shares/);
+    expect(r.spoken).toMatch(/up 67 percent/);
+    expect(r.spoken).not.toMatch(/not mine to say/); // not treated as advice
+  });
+
+  it("says plainly when the user holds none of a real name", () => {
+    const r = held().respond("how much am I up on MOON?");
+    expect(r.spoken).toMatch(/not holding Moon Systems/i);
+  });
+});

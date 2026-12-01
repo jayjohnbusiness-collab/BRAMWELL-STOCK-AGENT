@@ -27,6 +27,12 @@ type Agreement = "aligned" | "neutral" | "conflict";
 // Look back far enough to catch the story behind a same-day move, not stale news.
 const LOOKBACK_MS = 48 * 60 * 60 * 1000;
 const MAX_HEADLINE = 96;
+
+// Abbreviations whose trailing period must not be read as a sentence boundary,
+// so a headline like "Cerebras vs. AMD in the chip race" isn't cut to "Cerebras
+// vs.". Matched case-insensitively, only when the period is followed by space.
+const ABBR =
+  /\b(?:vs|inc|corp|co|ltd|plc|llc|lp|mr|mrs|ms|dr|prof|rev|sen|rep|gov|gen|col|sgt|st|ave|jr|sr|no|al|etc|approx|est|dept|fig|vol|u\.s|u\.k|e\.g|i\.e|q[1-4])\.(?=\s|$)/gi;
 // Below this, whatever survived cleaning is too thin to be a real cause.
 const MIN_HEADLINE = 10;
 
@@ -135,7 +141,10 @@ function cleanHeadline(headline: string): string | null {
   if (!h) return null;
 
   // Keep only the first sentence — clickbait titles pile a question on the fact.
-  h = h.split(/(?<=[.!?])\s+(?=["'“(]?[A-Z0-9])/)[0] ?? h;
+  // Protect abbreviation periods first ("vs.", "Inc.", "U.S.") so the split
+  // doesn't break there and leave a fragment like "Cerebras vs.".
+  const masked = h.replace(ABBR, (m) => m.replace(/\.(?=\s|$)/, "\u0001"));
+  h = (masked.split(/(?<=[.!?])\s+(?=["'“(]?[A-Z0-9])/)[0] ?? masked).replace(/\u0001/g, ".");
 
   // Drop a trailing clickbait clause (only when there's real text before it).
   const at = h.search(CLICKBAIT);

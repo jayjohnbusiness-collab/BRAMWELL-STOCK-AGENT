@@ -19,8 +19,8 @@ export class Market {
   private instruments: Instrument[];
   /** The watchlist: the symbols the user follows. The source of truth. */
   private watched: Set<string>;
-  /** Live read of the user's positions (shares per symbol), set by the app. */
-  private positionsProvider: () => { symbol: string; shares: number }[] = () => [];
+  /** Live read of the user's positions (shares and cost per symbol), set by the app. */
+  private positionsProvider: () => { symbol: string; shares: number; cost?: number }[] = () => [];
 
   constructor(registry: Instrument[] = SEED) {
     // Clone so the registry stays pristine and updates don't mutate module state.
@@ -57,8 +57,43 @@ export class Market {
   }
 
   /** Point the model at the user's live positions so it can weigh them. */
-  setPositionsProvider(fn: () => { symbol: string; shares: number }[]): void {
+  setPositionsProvider(fn: () => { symbol: string; shares: number; cost?: number }[]): void {
     this.positionsProvider = fn;
+  }
+
+  /** One position's shares, current value, and gain/loss against cost, or null. */
+  positionFor(symbol: string): {
+    instrument: Instrument;
+    shares: number;
+    value: number;
+    cost: number;
+    gain: number;
+    gainPct: number;
+  } | null {
+    const sym = symbol.toUpperCase();
+    const p = this.positionsProvider().find((q) => q.symbol.toUpperCase() === sym);
+    const instrument = this.bySymbol(sym);
+    if (!p || !instrument) return null;
+    const price = instrument.basePrice;
+    const value = p.shares * price;
+    const cost = p.cost ?? 0;
+    const gain = cost > 0 ? p.shares * (price - cost) : 0;
+    const gainPct = cost > 0 ? ((price - cost) / cost) * 100 : 0;
+    return { instrument, shares: p.shares, value, cost, gain, gainPct };
+  }
+
+  /** The book's value split by sector, each with its weight — "sector exposure". */
+  sectorExposure(): { sector: string; value: number; weight: number }[] {
+    const rows = this.holdingsByValue();
+    const total = rows.reduce((s, r) => s + r.value, 0) || 1;
+    const bySector = new Map<string, number>();
+    for (const r of rows) {
+      const sec = r.instrument.sector ?? "unclassified";
+      bySector.set(sec, (bySector.get(sec) ?? 0) + r.value);
+    }
+    return [...bySector.entries()]
+      .map(([sector, value]) => ({ sector, value, weight: value / total }))
+      .sort((a, b) => b.value - a.value);
   }
 
   /**

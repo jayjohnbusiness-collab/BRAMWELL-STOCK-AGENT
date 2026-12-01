@@ -113,6 +113,16 @@ describe("attributeFromNews — grounded, or nothing (§7)", () => {
     expect(c!.text).toMatch(/…$/);
   });
 
+  it("does not split on an abbreviation period, keeping 'vs.' intact", () => {
+    const c = attributeFromNews(
+      input,
+      [item({ headline: "Cerebras vs. AMD heats up in the AI chip race", source: "Reuters" })],
+      NOW,
+    );
+    expect(c!.text).toContain("Cerebras vs. AMD");
+    expect(c!.text).not.toMatch(/vs\.$/); // never left as a dangling fragment
+  });
+
   it("keeps only the first sentence, dropping a clickbait question", () => {
     const c = attributeFromNews(
       input,

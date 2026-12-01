@@ -24,6 +24,8 @@ export interface Intent {
     | "compare"
     | "why"
     | "diversify"
+    | "sector"
+    | "position"
     | "unknown";
   metric?: Metric;
   universe?: Universe;
@@ -51,6 +53,16 @@ const HELP =
 // I?", "am I too concentrated?", "is my book balanced?".
 const DIVERSIFY =
   /\bdiversif\w*\b|\bconcentrat\w*\b|\bbalanced\b|\blop[\s-]?sided\b|\bunbalanced\b|\bspread\s+out\b|\bsingle[\s-]?(?:stock|name)\s+risk\b/i;
+
+// The book split by sector — "what's my sector exposure?", "sector breakdown",
+// "how much is in tech?", "which sectors am I in?".
+const SECTOR =
+  /\bsectors?\b[\w\s'-]*\b(exposure|breakdown|mix|allocation|weighting|weight|split|concentration)\b|\b(exposure|breakdown|mix|allocation|weighting|split)\b[\w\s'-]*\bsectors?\b|\bby\s+sector\b|\bwhich\s+sectors?\b|\bhow\s+much[\w\s'-]*\bin\s+(tech\w*|pharma\w*|healthcare|health\s?care|energy|financ\w+|bank\w*|consumer|industrial\w*|utilit\w+|materials?|semi\w*|chips?|real\s?estate|retail)\b/i;
+
+// A single named position — "how much am I up on NVDA?", "what's my Apple
+// worth?", "how many shares of Tesla do I have?", "my Lilly position".
+const POSITION =
+  /\b(up|down)\s+on\s+[a-z]|\bhow\s+(much|many)\b[\w\s'.-]*\bdo\s+i\s+(have|own|hold)\b|\bmy\s+[\w\s.'-]+?\s+(position|stake)\b|\bhow\s+much\s+(?:is\s+)?my\s+[\w\s.'-]+?\s+worth\b|\bwhat('s| is)\s+my\s+[\w\s.'-]+?\s+worth\b|\bmy\s+(gain|loss|profit)\s+on\b/i;
 
 const GAINERS =
   /\b(gainers?|top performers?|best performers?|highest[\s-]?performing|best[\s-]?performing|top[\s-]?performing|highest performers?|strongest|winners?|leading|leaders|carrying|who'?s up|up the most|biggest gains?|advancers?)\b/i;
@@ -307,6 +319,13 @@ export function parse(input: string): Intent {
 
   if (BRIEF.test(body)) return { kind: "brief", explicit: false, text: body };
   if (COMPARE.test(body)) return { kind: "compare", explicit: false, text: body };
+  // Portfolio-analysis intents go before ADVICE so a "do I have / own / hold"
+  // position question isn't caught by the advice detector's bare "do i".
+  if (SECTOR.test(body)) return { kind: "sector", explicit: false, text: body };
+  // "my biggest/largest position" is the largest-holding query, not a single
+  // named position — let those fall through to the metric path.
+  if (POSITION.test(body) && !LARGEST.test(body))
+    return { kind: "position", explicit: false, text: body };
   if (ADVICE.test(body)) return { kind: "advice", explicit: false, text: body };
   if (HELP.test(body)) return { kind: "help", explicit: false, text: body };
   if (DIVERSIFY.test(body)) return { kind: "diversify", explicit: false, text: body };
