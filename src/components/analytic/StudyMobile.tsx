@@ -1,4 +1,5 @@
 import { LuminousChannel, Metrics, HelpDot, DEFS, surfaceDef } from "./AnalyticView";
+import { AnimatedNumber } from "./AnimatedNumber";
 import { readingData } from "./readings";
 import { useCorrelation } from "./correlation";
 import { Mark } from "../../brand/Mark";
@@ -171,7 +172,7 @@ export function StudyMobile(props: StudyMobileProps) {
                 <small>{reading.sub}</small>
               </span>
               <span className="anm-hero-pk ana-num">
-                {reading.peakTag} {reading.peakVal}
+                {reading.peakTag} <AnimatedNumber text={reading.peakVal} />
               </span>
             </div>
             <div className="anm-hero-viz">{reading.hero}</div>
@@ -179,7 +180,9 @@ export function StudyMobile(props: StudyMobileProps) {
               {reading.figures.map((f) => (
                 <div className="anm-fig" key={f.k}>
                   <div className="k">{f.k}</div>
-                  <div className={`v ana-num ${f.tone ?? ""}`}>{f.v}</div>
+                  <div className={`v ana-num ${f.tone ?? ""}`}>
+                    <AnimatedNumber text={f.v} />
+                  </div>
                 </div>
               ))}
             </div>
@@ -198,7 +201,9 @@ export function StudyMobile(props: StudyMobileProps) {
                 {p.rows.map((r, idx) => (
                   <div className="anm-kv" key={`${r.k}-${idx}`}>
                     <span className="k">{r.k}</span>
-                    <span className={`v ana-num ${r.tone ?? ""}`}>{r.v}</span>
+                    <span className={`v ana-num ${r.tone ?? ""}`}>
+                      <AnimatedNumber text={r.v} />
+                    </span>
                   </div>
                 ))}
               </section>

@@ -8,6 +8,7 @@ import { readingData, type Reading } from "./readings";
 import { useCorrelation } from "./correlation";
 import { useIsNarrow } from "./useIsNarrow";
 import { StudyMobile } from "./StudyMobile";
+import { AnimatedNumber } from "./AnimatedNumber";
 import "../../styles/analytic.css";
 
 /*
@@ -376,7 +377,9 @@ export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () =
         <div className="rr-viz" key={`${surface}-${selected}`}>
           {surface !== "correlation" ? (
             <div className="rr-peak">
-              <span className="rr-peak-n ana-num">{reading.peakVal}</span>
+              <span className="rr-peak-n ana-num">
+                <AnimatedNumber text={reading.peakVal} />
+              </span>
               <span className="rr-peak-l"><LabelText text={reading.peakTag} /></span>
             </div>
           ) : null}
@@ -385,10 +388,12 @@ export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () =
 
         <p className="rr-say">{readingSay(surface, reading, selected, held.length)}</p>
 
-        <div className="rr-stats">
+        <div className="rr-stats" key={surface}>
           {reading.figures.map((f) => (
             <div key={f.k} className="rr-stat">
-              <span className={`rr-stat-n ana-num ${f.tone ?? ""}`}>{f.v}</span>
+              <span className={`rr-stat-n ana-num ${f.tone ?? ""}`}>
+                <AnimatedNumber text={f.v} />
+              </span>
               <span className="rr-stat-l">
                 <LabelText text={f.k} />
                 {FIGURE_HELP[f.k] ? <HelpDot term={FIGURE_HELP[f.k].term} def={FIGURE_HELP[f.k].def} /> : null}
