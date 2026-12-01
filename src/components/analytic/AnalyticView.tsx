@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { CardContext } from "../../cards/types";
 import type { Candle, ChartRange } from "../../feed/types";
 import { hasLiveKey } from "../../feed";
@@ -9,6 +9,7 @@ import { useCorrelation } from "./correlation";
 import { useIsNarrow } from "./useIsNarrow";
 import { StudyMobile } from "./StudyMobile";
 import { AnimatedNumber } from "./AnimatedNumber";
+import { useSlidingPill } from "./useSlidingPill";
 import "../../styles/analytic.css";
 
 /*
@@ -258,47 +259,8 @@ export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () =
   }
 
   // The reading tabs carry a single pill that glides to the active tab and
-  // resizes to it (the labels differ in width). We measure the active button
-  // and drive the pill's transform/size; CSS tweens the move. The first
-  // placement and any resize jump without a slide; tab changes glide.
-  const segRef = useRef<HTMLDivElement>(null);
-  const pillRef = useRef<HTMLSpanElement>(null);
-  const pillPlacedRef = useRef(false);
-  const activeIdxRef = useRef(0);
-  activeIdxRef.current = READING_KEYS.indexOf(surface);
-  const placePill = (animate: boolean) => {
-    const seg = segRef.current;
-    const pill = pillRef.current;
-    if (!seg || !pill) return;
-    const btn = seg.querySelectorAll<HTMLButtonElement>("button")[activeIdxRef.current];
-    if (!btn) return;
-    if (!animate) pill.style.transition = "none";
-    pill.style.transform = `translate(${btn.offsetLeft}px, ${btn.offsetTop}px)`;
-    pill.style.width = `${btn.offsetWidth}px`;
-    pill.style.height = `${btn.offsetHeight}px`;
-    if (!animate) {
-      void pill.offsetWidth; // commit the jump before restoring the transition
-      pill.style.transition = "";
-    }
-  };
-  // Glide to the active tab when the surface changes; snap into place the first
-  // time so the pill simply appears under the opening reading.
-  useLayoutEffect(() => {
-    placePill(pillPlacedRef.current);
-    pillPlacedRef.current = true;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [surface]);
-  // Keep the pill aligned if the control reflows (font load, zoom) — without a
-  // slide. Set up once on mount: a per-change observer would snap mid-glide,
-  // because observe() fires its callback immediately.
-  useLayoutEffect(() => {
-    const seg = segRef.current;
-    if (!seg || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => placePill(false));
-    ro.observe(seg);
-    return () => ro.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // resizes to it (the labels differ in width).
+  const { segRef, pillRef } = useSlidingPill(READING_KEYS.indexOf(surface));
   const [range, setRange] = useState<ChartRange>("1D");
   const clock = useClock();
   const isNarrow = useIsNarrow(860);

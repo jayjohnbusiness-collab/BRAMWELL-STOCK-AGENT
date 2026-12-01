@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { LuminousChannel, Metrics, HelpDot, DEFS, surfaceDef } from "./AnalyticView";
 import { AnimatedNumber } from "./AnimatedNumber";
+import { useSlidingPill } from "./useSlidingPill";
 import { readingData } from "./readings";
 import { useCorrelation } from "./correlation";
 import { Mark } from "../../brand/Mark";
@@ -101,6 +102,8 @@ export function StudyMobile(props: StudyMobileProps) {
     setSlideDir(order.indexOf(surface) >= order.indexOf(prevSurface) ? "fwd" : "back");
     setPrevSurface(surface);
   }
+  // Sliding pill on the surface tabs — the same mechanism as the desktop tabs.
+  const { segRef, pillRef } = useSlidingPill(TABS.findIndex((t) => t.key === surface));
   const rangeMeta = RANGES.find((r) => r.key === range) ?? RANGES[0];
   const sparkColor = (up: boolean) => (up ? "#46c98a" : "#e2726f");
 
@@ -121,12 +124,15 @@ export function StudyMobile(props: StudyMobileProps) {
         </span>
       </header>
 
-      <div className="anm-tabs" role="radiogroup" aria-label="Surface reading">
-        {TABS.map((t) => (
-          <button key={t.key} type="button" role="radio" className={surface === t.key ? "on" : ""} aria-checked={surface === t.key} onClick={() => setSurface(t.key)}>
-            {t.label}
-          </button>
-        ))}
+      <div className="anm-tabs">
+        <div className="anm-seg" role="radiogroup" aria-label="Surface reading" ref={segRef}>
+          <span className="anm-seg-pill" ref={pillRef} aria-hidden="true" />
+          {TABS.map((t) => (
+            <button key={t.key} type="button" role="radio" className={surface === t.key ? "on" : ""} aria-checked={surface === t.key} onClick={() => setSurface(t.key)}>
+              {t.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="anm-scroll">

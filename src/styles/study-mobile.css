@@ -90,27 +90,53 @@
   border-bottom: 1px solid var(--line);
   box-shadow: 0 6px 12px -8px rgba(0, 0, 0, 0.6);
 }
-.anm-tabs button {
+/* Segmented control with one pill that glides to the active tab — the mobile
+   counterpart of the desktop .ana-seg. */
+.anm-seg {
+  position: relative;
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+}
+.anm-seg button {
+  position: relative;
+  z-index: 1;
   flex: none;
   font: inherit;
   font-size: 13px;
   font-weight: 600;
   padding: 6px 16px;
   border-radius: 999px;
-  border: 1px solid var(--line-2);
-  background: var(--panel);
+  border: none;
+  background: none;
   color: var(--dim);
   cursor: pointer;
-  transition: color 0.14s, background 0.14s, border-color 0.14s;
+  transition: color 0.2s ease;
 }
-.anm-tabs button.on {
-  background: var(--live);
-  color: #0b1017;
-  border-color: var(--live);
+.anm-seg button.on {
+  color: var(--on-accent);
 }
-.anm-tabs button:focus-visible {
+.anm-seg button:focus-visible {
   outline: 2px solid var(--live);
   outline-offset: 2px;
+}
+.anm-seg-pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  border-radius: 999px;
+  background: var(--live);
+  pointer-events: none;
+  will-change: transform, width;
+  transition: transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1),
+    width 0.3s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .anm-seg-pill { transition: none; }
 }
 
 /* ---- the scroll ---- */
