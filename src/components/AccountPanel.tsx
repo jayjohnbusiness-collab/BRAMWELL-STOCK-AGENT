@@ -346,7 +346,13 @@ function countLabel(n: number, noun: string, empty: string): string {
 }
 
 function themeLabel(t: Theme): string {
-  return t === "light" ? "Light" : t === "glass" ? "Glass" : "Dark";
+  return t === "light"
+    ? "Light"
+    : t === "glass"
+      ? "Glass dark"
+      : t === "glass-light"
+        ? "Glass light"
+        : "Dark";
 }
 
 /* ------------------------------------------------------ Live data (Massive) */
@@ -846,11 +852,19 @@ function Preferences({ ctx }: { ctx: CardContext }) {
           </button>
           <button
             type="button"
+            className={`seg-btn${theme === "glass-light" ? " on" : ""}`}
+            aria-pressed={theme === "glass-light"}
+            onClick={() => chooseTheme("glass-light")}
+          >
+            Glass light
+          </button>
+          <button
+            type="button"
             className={`seg-btn${theme === "glass" ? " on" : ""}`}
             aria-pressed={theme === "glass"}
             onClick={() => chooseTheme("glass")}
           >
-            Glass
+            Glass dark
           </button>
         </div>
       </Pref>

@@ -4,12 +4,12 @@
  * module is the React-side counterpart for reading and switching it.
  */
 
-export type Theme = "light" | "dark" | "glass";
+export type Theme = "light" | "dark" | "glass" | "glass-light";
 
 const KEY = "bramwell.theme";
 
 function isTheme(v: unknown): v is Theme {
-  return v === "dark" || v === "light" || v === "glass";
+  return v === "dark" || v === "light" || v === "glass" || v === "glass-light";
 }
 
 export function storedTheme(): Theme | null {

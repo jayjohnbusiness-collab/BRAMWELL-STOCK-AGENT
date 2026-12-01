@@ -263,6 +263,7 @@
 /* A small two-option segmented control (theme). */
 .seg {
   display: inline-flex;
+  flex-wrap: wrap;
   gap: 2px;
   padding: 2px;
   background: var(--flat-tint);

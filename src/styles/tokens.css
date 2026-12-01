@@ -124,3 +124,21 @@
   /* A touch more ambient light so the transparency has something to refract. */
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 34px rgba(0, 0, 0, 0.42);
 }
+
+/*
+ * Glass Light — the day palette (it inherits the light :root tokens, never the
+ * dark ones) with the same clear-glass cards: the bright workspace shows through
+ * markedly more transparent, more blurred panes, so the luminous wash reads
+ * through the frost. The daytime counterpart of Glass.
+ */
+:root[data-theme="glass-light"] {
+  /* A thin white veil — transparent enough that the light wash behind reads
+     through the pane, opaque enough to seat dark ink cleanly on top of it. */
+  --glass-bg: rgba(255, 255, 255, 0.34);
+  --glass-border: rgba(20, 28, 40, 0.12);
+  --glass-sheen: rgba(255, 255, 255, 0.75);
+  --glass-blur: 20px;
+  /* A whisper of saturation so the refracted light stays lively, not washed. */
+  --glass-sat: 128%;
+  --shadow-card: 0 1px 2px rgba(20, 28, 40, 0.05), 0 12px 34px rgba(20, 28, 40, 0.09);
+}
