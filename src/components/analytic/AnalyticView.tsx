@@ -40,6 +40,24 @@ function figVal(r: Reading, k: string): string {
   return r.figures.find((f) => f.k === k)?.v ?? "";
 }
 
+/** Render a label that the CSS uppercases, but keep lowercase Greek (ρ, σ)
+ *  un-transformed — uppercasing turns ρ into a P-lookalike. */
+function LabelText({ text }: { text: string }): ReactNode {
+  return (
+    <>
+      {text.split(/([ρσ])/).map((part, i) =>
+        /[ρσ]/.test(part) ? (
+          <span key={i} className="rr-greek">
+            {part}
+          </span>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
+}
+
 /** One sentence that reads the active figure in plain language — never advice. */
 function readingSay(key: SurfaceType, r: Reading, sym: string, heldCount: number): string {
   if (key === "liquidity") {
@@ -319,7 +337,7 @@ export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () =
         ) : null}
 
         <div className="rr-kicker">
-          {reading.title} · {reading.sub}
+          <LabelText text={`${reading.title} · ${reading.sub}`} />
         </div>
         <h2 className="rr-q">{readingQuestion(surface, selected)}</h2>
 
@@ -327,7 +345,7 @@ export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () =
           {surface !== "correlation" ? (
             <div className="rr-peak">
               <span className="rr-peak-n ana-num">{reading.peakVal}</span>
-              <span className="rr-peak-l">{reading.peakTag}</span>
+              <span className="rr-peak-l"><LabelText text={reading.peakTag} /></span>
             </div>
           ) : null}
           {reading.hero}
@@ -339,7 +357,7 @@ export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () =
           {reading.figures.map((f) => (
             <div key={f.k} className="rr-stat">
               <span className={`rr-stat-n ana-num ${f.tone ?? ""}`}>{f.v}</span>
-              <span className="rr-stat-l">{f.k}</span>
+              <span className="rr-stat-l"><LabelText text={f.k} /></span>
             </div>
           ))}
         </div>
