@@ -131,9 +131,11 @@
   text-transform: uppercase;
   color: var(--ink-faint, var(--ink-soft));
 }
-/* The Arch graphic, faded, peeking off the greeting's right edge. Mobile
-   repositions it (mobile.css) to bleed off the phone's edge. */
+/* The small Arch peek is the MOBILE treatment (shown via mobile.css). On
+   desktop it's replaced by the full-height .home-arch watermark below, so hide
+   it here. Mobile repositions it to bleed off the phone's edge. */
 .home-greet-peek {
+  display: none;
   position: absolute;
   top: -12px;
   right: -24px;
@@ -148,6 +150,40 @@
   width: 100%;
   height: 100%;
   display: block;
+}
+
+/* Desktop: the Arch mark as a full-height watermark behind the board column,
+   its apex just under the header and legs running to the bottom. Anchored to
+   the right so the greeting keeps clear space on the left. Lives in .app-grid,
+   which doesn't scroll, so it stays pinned as the board scrolls. Hidden on
+   mobile (mobile.css), where the small corner peek is used instead. */
+.home-arch {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: min(44%, 500px);
+  z-index: 0;
+  pointer-events: none;
+  color: var(--brass);
+  opacity: 0.12;
+  display: flex;
+}
+.home-arch svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+:root[data-theme="dark"] .home-arch,
+:root[data-theme="glass"] .home-arch {
+  opacity: 0.16;
+}
+/* Paint the board and chat above the watermark; both are transparent, so the
+   Arch shows through their empty space and is hidden behind the opaque cards. */
+.screen-pane,
+.conv-pane {
+  position: relative;
+  z-index: 1;
 }
 
 @keyframes live-pulse {
@@ -181,6 +217,7 @@
 .app-grid {
   flex: 1;
   min-height: 0;
+  position: relative; /* containing block for the full-height Arch watermark */
   display: grid;
   /* The chat needs only a comfortable reading width; the rest goes to the
      market cards so two card columns sit fully inside the viewport. */

@@ -70,6 +70,12 @@
     display: none;
   }
 
+  /* The desktop full-height Arch watermark is replaced on the phone by the
+     small corner peek below. */
+  .home-arch {
+    display: none;
+  }
+
   /* The Arch mark peeks off the greeting's right edge on the phone (the pane is
      narrow, so it sits beside the text). Base styles for the greeting itself
      live in app.css so it also shows on desktop. */

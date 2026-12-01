@@ -796,6 +796,24 @@ export default function App() {
       <hr className="rule" />
 
       <div className="app-grid">
+        {/* Desktop-only: the Arch mark as a full-height watermark behind the
+            board column, favouring the right so the greeting keeps the left.
+            Pinned in .app-grid (which doesn't scroll) so its apex stays under
+            the header and never scrolls away. Mobile keeps the small corner
+            peek in .home-greet instead (this is hidden ≤860px). */}
+        <div className="home-arch" aria-hidden="true">
+          <svg viewBox="0 0 440 600" fill="none" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="archFull" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="currentColor" stopOpacity="1" />
+                <stop offset="0.55" stopColor="currentColor" stopOpacity="0.62" />
+                <stop offset="1" stopColor="currentColor" stopOpacity="0.07" />
+              </linearGradient>
+            </defs>
+            <path d="M44 600 L44 232 A176 176 0 0 1 396 232 L396 600" stroke="url(#archFull)" strokeWidth="3" vectorEffect="non-scaling-stroke" />
+            <path d="M104 600 L104 250 A116 116 0 0 1 336 250 L336 600" stroke="url(#archFull)" strokeWidth="2" opacity="0.6" vectorEffect="non-scaling-stroke" />
+          </svg>
+        </div>
         <section className={`conv-pane${chatOpen ? " open" : ""}`} aria-label="Conversation">
           <div className="conv-drawer-head">
             <span className="small state-note">Ask Bramwell</span>
