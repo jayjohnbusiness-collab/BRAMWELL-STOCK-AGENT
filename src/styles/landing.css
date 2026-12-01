@@ -530,9 +530,9 @@ html.lp-smooth-scroll {
   display: flex;
   justify-content: center;
 }
-.lp-voice-orb canvas {
-  /* Enlarged so the orb keeps its size while the canvas carries margin for the
-     orrery — the extra room lives in the transparent canvas, not a smaller orb. */
+.lp-voice-orb .voice-orb-canvas {
+  /* The sizing box carries room around the sphere for its glow; the orb itself
+     sits centred within at ~62%. */
   width: min(390px, 84vw);
   height: min(390px, 84vw);
 }

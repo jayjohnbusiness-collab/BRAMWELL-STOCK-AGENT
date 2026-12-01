@@ -91,6 +91,87 @@
   }
 }
 
+/* "Drift" ombre orb. The sizing element above (.voice-orb-canvas) keeps its
+   per-context dimensions; the sphere sits centred inside it at ~62% so the glow
+   has room, and is placed absolutely so it centres regardless of that element's
+   display. --e (0..1) is the live energy set per frame; data-phase sets the
+   band speed. Colours are the Meridian palette. */
+.voice-orb-canvas.voice-orb {
+  position: relative;
+}
+.vo-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 62%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) scale(calc(1 + var(--e, 0.3) * 0.08));
+  transition: transform 0.09s linear;
+}
+.vo-bloom {
+  position: absolute;
+  inset: -45%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(95, 147, 207, calc(0.2 + var(--e, 0.3) * 0.42)) 0%,
+    rgba(95, 147, 207, 0) 66%
+  );
+}
+.vo-sphere {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #0f1c2e;
+}
+.vo-bands {
+  position: absolute;
+  inset: -28%;
+  border-radius: 50%;
+  filter: blur(15px);
+  background: conic-gradient(
+    from 0deg,
+    #17273f,
+    #2b4a74,
+    #5f93cf,
+    #a9cdf0,
+    #5f93cf,
+    #2b4a74,
+    #17273f
+  );
+  animation: vo-spin 28s linear infinite;
+}
+.vo-shade {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset -11px -15px 34px rgba(6, 12, 22, 0.55), inset 7px 9px 18px rgba(255, 255, 255, 0.14);
+  background: radial-gradient(circle at 62% 74%, rgba(6, 12, 22, 0.45), transparent 48%);
+}
+.vo-gloss {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  background: radial-gradient(circle at 36% 26%, rgba(220, 235, 255, 0.4), transparent 32%);
+}
+@keyframes vo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.voice-orb[data-phase="idle"] .vo-bands { animation-duration: 46s; }
+.voice-orb[data-phase="listening"] .vo-bands { animation-duration: 28s; }
+.voice-orb[data-phase="working"] .vo-bands { animation-duration: 8s; }
+.voice-orb[data-phase="speaking"] .vo-bands { animation-duration: 15s; }
+@media (prefers-reduced-motion: reduce) {
+  .vo-core { transition: none; }
+  .vo-bands { animation: none; }
+}
+
 .voice-label {
   font-family: var(--font-body);
   font-weight: 500;
