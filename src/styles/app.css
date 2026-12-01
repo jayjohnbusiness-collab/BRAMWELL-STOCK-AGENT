@@ -88,6 +88,51 @@
   background: var(--data-down);
 }
 
+/* Home greeting — the Amex-style welcome above the board, on desktop AND mobile
+   (the phone adds the Arch peek via mobile.css; here the base text styles). */
+.home-greet {
+  position: relative;
+  /* flex:none so it can't shrink to 0 as a flex item in .screen-pane (the
+     mobile overflow:hidden below would otherwise collapse it). */
+  flex: none;
+  margin: 0 0 var(--space-5);
+}
+.home-greet > *:not(.home-greet-peek) {
+  position: relative;
+  z-index: 1;
+}
+.home-greet-hi {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 2.25rem;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.home-greet-name {
+  margin-top: 14px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.15rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.home-greet-since {
+  margin-top: 18px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-faint, var(--ink-soft));
+}
+/* The Arch peek is a phone-only flourish (mobile.css positions it); on the
+   wider desktop pane it would float far from the text, so it's hidden here. */
+.home-greet-peek {
+  display: none;
+}
+
 @keyframes live-pulse {
   0%,
   100% {

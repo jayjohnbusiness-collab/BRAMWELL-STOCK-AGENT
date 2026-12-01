@@ -26,8 +26,10 @@
   }
   .app-shell[data-mview="markets"] .m-hero-wrap,
   .app-shell[data-mview="markets"] .board-wrap,
+  .app-shell[data-mview="markets"] .home-greet,
   .app-shell[data-mview="holdings"] .m-hero-wrap,
-  .app-shell[data-mview="holdings"] .board-wrap {
+  .app-shell[data-mview="holdings"] .board-wrap,
+  .app-shell[data-mview="holdings"] .home-greet {
     display: none;
   }
   .app-shell[data-mview="markets"] .markets-stack {
@@ -68,44 +70,15 @@
     display: none;
   }
 
-  /* --- Home greeting (Amex register: big greeting, uppercase tracked name,
-         a quiet "since" line, and the Arch mark peeking off the right) --- */
-  .m-welcome {
-    position: relative;
+  /* The Arch mark peeks off the greeting's right edge on the phone (the pane is
+     narrow, so it sits beside the text). Base styles for the greeting itself
+     live in app.css so it also shows on desktop. */
+  .home-greet {
     margin: 10px 0 var(--space-5);
-    overflow: hidden;
+    overflow: hidden; /* clips the Arch peek bleeding off the right edge */
   }
-  .m-welcome > *:not(.m-welcome-peek) {
-    position: relative;
-    z-index: 1;
-  }
-  .m-greet {
-    margin: 0;
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: 2.25rem;
-    line-height: 1.02;
-    letter-spacing: -0.02em;
-    color: var(--ink);
-  }
-  .m-greet-name {
-    margin-top: 14px;
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: 1.15rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--ink-soft);
-  }
-  .m-greet-since {
-    margin-top: 18px;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--ink-faint, var(--ink-soft));
-  }
-  .m-welcome-peek {
+  .home-greet-peek {
+    display: block;
     position: absolute;
     top: -8px;
     right: -26px;
@@ -116,7 +89,7 @@
     opacity: 0.16;
     pointer-events: none;
   }
-  .m-welcome-peek svg {
+  .home-greet-peek svg {
     width: 100%;
     height: 100%;
     display: block;

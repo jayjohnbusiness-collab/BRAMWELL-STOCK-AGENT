@@ -819,35 +819,36 @@ export default function App() {
         <div className="screen-pane">
           {/* home-stack is transparent to layout (display:contents), so on
               desktop the board stays a direct child of .screen-pane exactly as
-              before. On mobile the hero sits above it, and the Markets view
-              swaps in when that tab is active. */}
+              before. The greeting sits above the board on BOTH desktop and
+              mobile; the portfolio-value hero is mobile-only (the board's
+              Portfolio card leads on desktop). */}
           <div className="home-stack">
+            <div className="home-greet">
+              <span className="home-greet-peek" aria-hidden="true">
+                <svg viewBox="0 0 200 230" fill="none">
+                  <defs>
+                    <linearGradient id="archPeek" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stopColor="currentColor" stopOpacity="1" />
+                      <stop offset="1" stopColor="currentColor" stopOpacity="0.05" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M20 230 L20 90 A80 80 0 0 1 180 90 L180 230" stroke="url(#archPeek)" strokeWidth="2.5" />
+                  <path d="M48 230 L48 96 A52 52 0 0 1 152 96 L152 230" stroke="url(#archPeek)" strokeWidth="1.5" opacity="0.6" />
+                </svg>
+              </span>
+              <h2 className="home-greet-hi">{timeGreeting()},</h2>
+              {(() => {
+                const name = getProfile().name.trim();
+                if (!name) return null;
+                return (
+                  <>
+                    <div className="home-greet-name">{name}</div>
+                    <div className="home-greet-since">Concierge · since &rsquo;{joinYear()}</div>
+                  </>
+                );
+              })()}
+            </div>
             <div className="m-hero-wrap">
-              <div className="m-welcome">
-                <span className="m-welcome-peek" aria-hidden="true">
-                  <svg viewBox="0 0 200 230" fill="none">
-                    <defs>
-                      <linearGradient id="archPeek" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0" stopColor="currentColor" stopOpacity="1" />
-                        <stop offset="1" stopColor="currentColor" stopOpacity="0.05" />
-                      </linearGradient>
-                    </defs>
-                    <path d="M20 230 L20 90 A80 80 0 0 1 180 90 L180 230" stroke="url(#archPeek)" strokeWidth="2.5" />
-                    <path d="M48 230 L48 96 A52 52 0 0 1 152 96 L152 230" stroke="url(#archPeek)" strokeWidth="1.5" opacity="0.6" />
-                  </svg>
-                </span>
-                <h2 className="m-greet">{timeGreeting()},</h2>
-                {(() => {
-                  const name = getProfile().name.trim();
-                  if (!name) return null;
-                  return (
-                    <>
-                      <div className="m-greet-name">{name}</div>
-                      <div className="m-greet-since">Concierge · since &rsquo;{joinYear()}</div>
-                    </>
-                  );
-                })()}
-              </div>
               <PortfolioSummary ctx={cardCtx} />
             </div>
             <div className="board-wrap">
