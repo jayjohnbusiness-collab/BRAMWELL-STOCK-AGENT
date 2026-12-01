@@ -20,3 +20,14 @@ export const UNDERSTAND_PROXY = (import.meta.env.VITE_UNDERSTAND_PROXY ?? "").tr
  * file. No trailing slash.
  */
 export const MARKET_PROXY = (import.meta.env.VITE_MARKET_PROXY ?? "").trim().replace(/\/$/, "");
+
+/*
+ * MARKET_PROXY_PRICES — whether the market proxy also serves live PRICES, not
+ * just news. Default true. Set VITE_MARKET_PROXY_PRICES=false when your Massive
+ * plan includes news but NOT real-time prices (the snapshot / aggregates
+ * endpoints): the proxy then powers only news and cause attribution, and prices
+ * fall through to a user's Finnhub key (or the simulated feed). Flip it back to
+ * true (or drop it) once your plan includes prices.
+ */
+export const MARKET_PROXY_PRICES =
+  (import.meta.env.VITE_MARKET_PROXY_PRICES ?? "true").trim().toLowerCase() !== "false";

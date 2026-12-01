@@ -7,7 +7,7 @@ import {
   setMassiveToken,
   clearMassiveToken,
 } from "../feed/massiveToken";
-import { usingMarketProxy } from "../feed";
+import { usingMarketProxy, usingNewsProxy } from "../feed";
 import {
   hasEleven,
   elevenKey,
@@ -101,6 +101,8 @@ export function AccountPanel({ ctx, onClose }: { ctx: CardContext; onClose: () =
             summary={
               usingMarketProxy() ? (
                 <Live>Managed</Live>
+              ) : usingNewsProxy() ? (
+                <Live>News</Live>
               ) : hasMassiveToken() ? (
                 <Live>Connected</Live>
               ) : (
@@ -206,6 +208,7 @@ function themeLabel(t: Theme): string {
 
 function MassiveDataSection() {
   const managed = usingMarketProxy();
+  const newsOnly = !managed && usingNewsProxy();
   const connected = hasMassiveToken();
   const [key, setKey] = useState("");
 
@@ -235,6 +238,22 @@ function MassiveDataSection() {
         <p className="account-muted" style={{ margin: 0, fontSize: "0.8rem" }}>
           Live US prices come through Bramwell's market-data proxy, which holds the Massive key
           server-side — nothing to set up, and used ahead of Finnhub.
+        </p>
+      </div>
+    );
+  }
+
+  // News-only proxy: Massive powers causes, prices come from Finnhub below.
+  if (newsOnly) {
+    return (
+      <div className="account-live">
+        <p className="account-line">
+          <span className="live-dot" aria-hidden="true" /> News &amp; causes on
+          <span className="account-muted"> · served by Bramwell</span>
+        </p>
+        <p className="account-muted" style={{ margin: 0, fontSize: "0.8rem" }}>
+          Move causes come from Massive's live company news through Bramwell's proxy. This plan
+          doesn't carry live prices, so those come from Finnhub below.
         </p>
       </div>
     );

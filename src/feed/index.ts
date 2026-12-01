@@ -4,7 +4,7 @@ import { FinnhubFeed } from "./finnhub";
 import { MassiveFeed } from "./massive";
 import { getToken } from "./token";
 import { getMassiveToken } from "./massiveToken";
-import { MARKET_PROXY } from "../config";
+import { MARKET_PROXY, MARKET_PROXY_PRICES } from "../config";
 
 /*
  * Pick a feed, best path first:
@@ -18,7 +18,10 @@ import { MARKET_PROXY } from "../config";
  * or be baked in at build time (VITE_MASSIVE_TOKEN / VITE_FINNHUB_TOKEN).
  */
 export function createFeed(): Feed {
-  if (MARKET_PROXY) return new MassiveFeed({ baseUrl: MARKET_PROXY });
+  // The proxy serves PRICES only when the plan includes them. News is handled
+  // separately (see createAttributor), so a news-only Massive plan can power
+  // causes through the proxy while prices fall through to Finnhub below.
+  if (MARKET_PROXY && MARKET_PROXY_PRICES) return new MassiveFeed({ baseUrl: MARKET_PROXY });
   const massive = getMassiveToken();
   if (massive) return new MassiveFeed({ apiKey: massive });
   const token = getToken();
@@ -26,12 +29,18 @@ export function createFeed(): Feed {
   return new SimulatedFeed();
 }
 
-/** True when a managed market-data proxy is configured (live for everyone). */
+/** True when the proxy is serving live PRICES (managed, for everyone). */
 export function usingMarketProxy(): boolean {
+  return MARKET_PROXY.length > 0 && MARKET_PROXY_PRICES;
+}
+
+/** True when the proxy is serving news/causes — independent of where prices
+ *  come from (it may be set to news-only on a plan without live prices). */
+export function usingNewsProxy(): boolean {
   return MARKET_PROXY.length > 0;
 }
 
-/** Whether any live-data provider is configured (proxy, Massive, or Finnhub). */
+/** Whether live PRICES are configured (price proxy, Massive, or Finnhub key). */
 export function hasLiveKey(): boolean {
   return usingMarketProxy() || getMassiveToken().length > 0 || getToken().length > 0;
 }

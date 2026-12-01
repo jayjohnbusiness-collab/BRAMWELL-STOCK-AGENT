@@ -183,6 +183,22 @@ Once redeployed, **Account → Market data · Massive** reads "Live prices on ·
 served by Bramwell" with no key field, and every visitor gets live Massive
 prices. Massive is used ahead of Finnhub whenever the proxy is set.
 
+### News-only: Massive for causes, Finnhub for prices
+
+Some Massive plans include **news but not real-time prices** (the snapshot and
+aggregates endpoints return `NOT_AUTHORIZED`). You can still use the proxy for
+move causes while prices come from a free Finnhub key:
+
+1. Set `VITE_MARKET_PROXY` as above.
+2. Add a second repository variable `VITE_MARKET_PROXY_PRICES` = `false`.
+3. Add your Finnhub key in **Account → Market data · Finnhub** (free tier gives
+   real-time US quotes).
+
+Now the proxy powers news/causes only, prices come from Finnhub, and **Account →
+Market data · Massive** reads "News & causes on". Drop the
+`VITE_MARKET_PROXY_PRICES` variable (or set it `true`) the day your Massive plan
+includes prices, and Massive takes over everything.
+
 - **Cost:** one snapshot call per 15s poll (all symbols in a single request),
   plus occasional detail/news/chart calls. Set a plan cap on the Massive key.
 - Without `VITE_MARKET_PROXY`, the app falls back to a user's own **Finnhub**

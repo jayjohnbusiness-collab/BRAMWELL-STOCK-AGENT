@@ -7,6 +7,8 @@ interface ImportMetaEnv {
   readonly VITE_MASSIVE_TOKEN?: string;
   /** Market-data proxy URL (see /proxy). Serves live Massive prices to everyone. */
   readonly VITE_MARKET_PROXY?: string;
+  /** "false" makes the market proxy news-only (prices fall through to Finnhub). */
+  readonly VITE_MARKET_PROXY_PRICES?: string;
 }
 
 interface ImportMeta {

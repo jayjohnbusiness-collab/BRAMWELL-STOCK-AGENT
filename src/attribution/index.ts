@@ -7,10 +7,12 @@ import { getMassiveToken } from "../feed/massiveToken";
 import { MARKET_PROXY } from "../config";
 
 /*
- * Pick an attributor, matching the feed's precedence: the market-data proxy
- * first (Massive news, key server-side), then a direct Massive key, then
- * Finnhub — all drawing causes from live company news; without any of them,
- * from the seeded newsroom. Same rule, same guarantees.
+ * Pick an attributor for causes. This is DECOUPLED from the price feed: the
+ * market-data proxy is used for news whenever it's set (`MARKET_PROXY`), even
+ * when the proxy is configured news-only and prices come from Finnhub. So a
+ * Massive plan that includes news but not real-time prices still powers causes
+ * from live company news. Order: proxy → direct Massive key → Finnhub → the
+ * seeded newsroom.
  */
 export function createAttributor(): Attributor {
   if (MARKET_PROXY) return new MassiveNewsAttributor({ baseUrl: MARKET_PROXY });
