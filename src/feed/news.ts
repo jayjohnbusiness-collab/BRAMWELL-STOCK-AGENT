@@ -22,6 +22,9 @@ import { MARKET_PROXY } from "../config";
 
 interface NewsSource {
   news?(symbol: string): Promise<NewsHeadline[]>;
+  /** One-request variant: recent news filtered to the given names. Preferred,
+   *  because a request per name bursts past the plan's per-minute rate limit. */
+  latestNewsAcross?(symbols: string[], limit?: number): Promise<NewsCardItem[]>;
 }
 
 function createNewsSource(): NewsSource {
@@ -46,7 +49,12 @@ function source(): NewsSource {
  */
 export async function fetchLatestNews(symbols: string[]): Promise<NewsCardItem[]> {
   const src = source();
-  if (!src.news || symbols.length === 0) return [];
+  if (symbols.length === 0) return [];
+
+  // One request when the source supports it (the Massive proxy) — a request per
+  // name trips the plan's per-minute rate limit, which empties the card.
+  if (src.latestNewsAcross) return src.latestNewsAcross(symbols);
+  if (!src.news) return [];
 
   const lists = await Promise.all(
     symbols.map(async (symbol): Promise<NewsCardItem[]> => {

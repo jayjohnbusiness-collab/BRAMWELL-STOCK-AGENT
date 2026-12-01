@@ -6,6 +6,7 @@ import type {
   FeedDiagnostics,
   LookupResult,
   MarketEvent,
+  NewsCardItem,
   NewsHeadline,
   Quote,
   SymbolProfile,
@@ -234,6 +235,56 @@ export class MassiveFeed implements Feed {
         .filter((r) => Number.isFinite(r.datetime))
         .sort((a, b) => b.datetime - a.datetime)
         .slice(0, 8);
+    } catch {
+      return [];
+    }
+  }
+
+  /**
+   * Latest news across several names in ONE request. Rather than a request per
+   * name (which bursts past the plan's per-minute rate limit), this pulls the
+   * recent news feed once and keeps the articles tagged — by Massive's own
+   * `tickers` list — to one of the given names. Each kept article is attributed
+   * to the first of the user's names it mentions. Newest first; [] on error.
+   */
+  async latestNewsAcross(symbols: string[], limit = 60): Promise<NewsCardItem[]> {
+    const want = new Set(symbols.map((s) => s.trim().toUpperCase()).filter(Boolean));
+    if (want.size === 0) return [];
+    try {
+      const res = await fetch(
+        this.url("/v2/reference/news", {
+          order: "desc",
+          sort: "published_utc",
+          limit: String(limit),
+        }),
+      );
+      if (!res.ok) return [];
+      const d = (await res.json()) as {
+        results?: Array<{
+          title?: string;
+          article_url?: string;
+          published_utc?: string;
+          publisher?: { name?: string };
+          tickers?: string[];
+        }>;
+      };
+      const raw = Array.isArray(d.results) ? d.results : [];
+      const out: NewsCardItem[] = [];
+      for (const r of raw) {
+        if (!r.title || !r.published_utc) continue;
+        const datetime = Date.parse(r.published_utc);
+        if (!Number.isFinite(datetime)) continue;
+        const match = (r.tickers ?? []).map((t) => t.toUpperCase()).find((t) => want.has(t));
+        if (!match) continue;
+        out.push({
+          symbol: match,
+          headline: r.title.trim(),
+          source: r.publisher?.name?.trim() || "unknown",
+          url: r.article_url,
+          datetime,
+        });
+      }
+      return out.sort((a, b) => b.datetime - a.datetime);
     } catch {
       return [];
     }
