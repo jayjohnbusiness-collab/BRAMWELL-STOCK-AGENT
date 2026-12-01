@@ -60,6 +60,12 @@ export interface NewsHeadline {
   datetime: number;
 }
 
+/** A headline tagged with the name it was fetched under — for the news card,
+ *  which merges headlines across several of the user's names. */
+export interface NewsCardItem extends NewsHeadline {
+  symbol: string;
+}
+
 /**
  * A fuller snapshot of one instrument, for the detail drawer: the day's range,
  * the 52-week range, and a few key figures. Everything past price/name is

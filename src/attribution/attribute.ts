@@ -103,6 +103,12 @@ function isMajor(source: string): boolean {
   return MAJOR.some((m) => s.includes(m));
 }
 
+/** Is this a major wire / paper of record? Shared with the news card, which
+ *  flags such sources as "Reported" (the reported-vs-unconfirmed distinction). */
+export function isMajorSource(source: string): boolean {
+  return isMajor(source);
+}
+
 function cleanSource(source: string): string {
   return source.trim().replace(/\s+/g, " ");
 }

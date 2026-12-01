@@ -86,6 +86,12 @@ export const CARD_META: Record<CardType, CardMeta> = {
     blurb: "Upcoming payouts and the income they're worth to you.",
     defaultSize: "md",
   },
+  news: {
+    type: "news",
+    title: "Latest news",
+    blurb: "Recent headlines for the names you follow.",
+    defaultSize: "md",
+  },
 };
 
 export const ALL_CARD_TYPES: CardType[] = [
@@ -101,4 +107,5 @@ export const ALL_CARD_TYPES: CardType[] = [
   "allocation",
   "chart",
   "dividends",
+  "news",
 ];

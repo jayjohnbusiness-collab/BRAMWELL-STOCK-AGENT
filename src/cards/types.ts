@@ -1,6 +1,6 @@
 import type { Market } from "../agent/market";
 import type { Alert, ScreenPayload } from "../agent/types";
-import type { Candle, ChartRange, DividendInfo, MarketEvent } from "../feed/types";
+import type { Candle, ChartRange, DividendInfo, MarketEvent, NewsCardItem } from "../feed/types";
 import type { Trigger, TriggerKind } from "../triggers/types";
 import type { Position } from "../portfolio/types";
 import type { NotifyState } from "../notify";
@@ -26,7 +26,8 @@ export type CardType =
   | "portfolio"
   | "allocation"
   | "chart"
-  | "dividends";
+  | "dividends"
+  | "news";
 
 export type CardSize = "sm" | "md" | "lg";
 
@@ -54,6 +55,8 @@ export interface CardContext {
   candles: (symbol: string, range: ChartRange) => Promise<Candle[] | null>;
   /** Dividend info for the given symbols (only payers are returned). */
   dividends: (symbols: string[]) => Promise<DividendInfo[]>;
+  /** Latest company news across the given names, newest first; [] when none. */
+  news: (symbols: string[]) => Promise<NewsCardItem[]>;
   /** Price triggers: set, list, remove, re-arm, and manage notifications. */
   triggers: {
     all: () => Trigger[];

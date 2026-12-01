@@ -9,11 +9,13 @@ import { ALL_CARD_TYPES, CARD_META } from "./registry";
 const KEY = "bramwell.cards.v1";
 const VALID_SIZES: CardSize[] = ["sm", "md", "lg"];
 
-// A sensible first board: the alert, the watchlist, and today's movers.
+// A sensible first board: the alert, the watchlist, today's movers, and the
+// latest news for the names you follow.
 export const DEFAULT_CARDS: CardConfig[] = [
   { id: "alerts", type: "alerts", size: "md" },
   { id: "watchlist", type: "watchlist", size: "lg" },
   { id: "movers", type: "movers", size: "md" },
+  { id: "news", type: "news", size: "md" },
 ];
 
 export function loadCards(): CardConfig[] {

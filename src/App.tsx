@@ -16,7 +16,7 @@ import type { Instrument, ScreenPayload } from "./agent/types";
 import { learnedAnswer, teach } from "./agent/learned";
 import { understandingEnabled, understand, translate } from "./agent/understand";
 import { getLang, isEnglish } from "./agent/lang";
-import { createFeed, hasLiveKey } from "./feed";
+import { createFeed, fetchLatestNews, hasLiveKey } from "./feed";
 import { createAttributor } from "./attribution";
 import { useMarketFeed } from "./hooks/useMarketFeed";
 import { useVoice } from "./hooks/useVoice";
@@ -718,6 +718,7 @@ export default function App() {
     candles: (symbol, range) =>
       feedRef.current.candles?.(symbol, range) ?? Promise.resolve(null),
     dividends: (symbols) => feedRef.current.dividends?.(symbols) ?? Promise.resolve([]),
+    news: (symbols) => fetchLatestNews(symbols),
     triggers: {
       all: () => triggerStore.all(),
       add: (input) => {

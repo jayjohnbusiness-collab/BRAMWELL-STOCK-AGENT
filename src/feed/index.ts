@@ -46,6 +46,7 @@ export function hasLiveKey(): boolean {
 }
 
 export type { Feed, Quote } from "./types";
+export { fetchLatestNews } from "./news";
 export { SimulatedFeed } from "./simulated";
 export { FinnhubFeed } from "./finnhub";
 export { MassiveFeed } from "./massive";
