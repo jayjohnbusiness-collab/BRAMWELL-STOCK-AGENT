@@ -40,6 +40,18 @@ describe("eleven config", () => {
     expect(hasEleven()).toBe(true);
   });
 
+  it("strips stray non-ASCII characters a paste can smuggle in", () => {
+    // zero-width space, non-breaking space, and a curly quote around the key
+    setElevenKey("​sk_abc 123’");
+    expect(elevenKey()).toBe("sk_abc123");
+    expect(hasEleven()).toBe(true);
+  });
+
+  it("sanitizes an already-stored key on read", () => {
+    localStorage.setItem("bramwell.elevenlabs.key", "sk_live​_42");
+    expect(elevenKey()).toBe("sk_live_42");
+  });
+
   it("clears the key when set empty", () => {
     setElevenKey("sk_abc123");
     setElevenKey("   ");

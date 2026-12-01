@@ -21,9 +21,23 @@ export const DEFAULT_VOICE = "pNInz6obpgDQGcFmaJgB";
 /** The British butler voice (Voice Library) — usable on a paid ElevenLabs plan. */
 export const BRITISH_VOICE = "JBFqnCBsd6RMkjVDRZzb"; // "George"
 
+/**
+ * API keys and voice IDs are plain ASCII. A paste from a styled source (an
+ * email, a PDF, a chat) can smuggle in invisible or "smart" characters — a
+ * zero-width space, a curly quote, a non-breaking space — which survive a
+ * .trim() and then crash fetch's header validation ("String contains non
+ * ISO-8859-1 code point"). Strip anything that isn't a printable ASCII
+ * character (which also removes surrounding whitespace), so a stray character
+ * is dropped instead of throwing — and a key that was otherwise good starts
+ * working the moment it's read back.
+ */
+function cleanToken(v: string | null | undefined): string {
+  return (v ?? "").replace(/[^\x21-\x7E]/g, "");
+}
+
 export function elevenKey(): string {
   try {
-    return localStorage.getItem(KEY)?.trim() ?? "";
+    return cleanToken(localStorage.getItem(KEY));
   } catch {
     return "";
   }
@@ -31,7 +45,7 @@ export function elevenKey(): string {
 
 export function elevenVoice(): string {
   try {
-    return localStorage.getItem(VOICE)?.trim() || DEFAULT_VOICE;
+    return cleanToken(localStorage.getItem(VOICE)) || DEFAULT_VOICE;
   } catch {
     return DEFAULT_VOICE;
   }
@@ -43,7 +57,7 @@ export function hasEleven(): boolean {
 
 export function setElevenKey(k: string): void {
   try {
-    const v = k.trim();
+    const v = cleanToken(k);
     if (v) localStorage.setItem(KEY, v);
     else localStorage.removeItem(KEY);
   } catch {
@@ -53,7 +67,7 @@ export function setElevenKey(k: string): void {
 
 export function setElevenVoice(v: string): void {
   try {
-    const s = v.trim();
+    const s = cleanToken(v);
     if (s) localStorage.setItem(VOICE, s);
     else localStorage.removeItem(VOICE);
   } catch {
