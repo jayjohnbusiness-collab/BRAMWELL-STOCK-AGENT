@@ -683,28 +683,10 @@ export default function App() {
 
   const lastReply = [...messages].reverse().find((m) => m.from === "bramwell")?.text;
 
-  // The market phase for the header pill (refreshes as the app re-renders).
-  const mkt = marketStatus(new Date());
-
-  // The live-feed status detail, shown beside the "Live data" badge. The badge
-  // already carries the words "Live data", so this line drops that prefix.
-  const liveError =
-    hasLiveKey() && feedStatus != null && feedStatus.ok === 0 && feedStatus.failed > 0;
-  const liveDetail = !hasLiveKey()
-    ? null
-    : feedStatus == null
-      ? "connecting…"
-      : feedStatus.ok > 0
-        ? `${feedStatus.ok} symbols updating${
-            feedStatus.sample
-              ? ` — ${feedStatus.sample.symbol} at ${feedStatus.sample.price.toFixed(2)}`
-              : ""
-          }`
-        : `no prices — ${feedStatus.error ?? "request failed"}`;
-
-  // A compact feed state for the mobile header (the verbose detail above is
-  // desktop-only): live when quotes are flowing, connecting while it spins up,
-  // or a clear warning when a fetch fails. Null with no key (the demo feed).
+  // A compact feed state for the Portfolio card's live badge: live when quotes
+  // are flowing, connecting while it spins up, or a clear warning when a fetch
+  // fails. Null with no key (the demo feed). (The header no longer shows market
+  // status — that lives in the optional Market clock card.)
   const liveState: { tone: "live" | "wait" | "error"; label: string } | null = !hasLiveKey()
     ? null
     : feedStatus == null
@@ -766,27 +748,9 @@ export default function App() {
         <span className="wordmark">Bramwell</span>
         <Mark size={30} tone="ink" />
         <span className="tagline small state-note">Your market, kept in order.</span>
-        {/* The market status leads the right cluster — grouped with the actions
-            on desktop; on mobile the whole cluster drops to a tidy utility bar
-            beneath the wordmark (status left, actions right). */}
+        {/* Just the actions — the brand lockup on the left, the menu icons on
+            the right. (Market open/closed moved to the Market clock card.) */}
         <div className="header-right">
-          <div className="header-status">
-            <span
-              className={`mkt-pill ${mkt.phase}`}
-              title={`${mkt.label} · ${mkt.detail}`}
-            >
-              <span className="mkt-dot" aria-hidden="true" />
-              {mkt.label}
-            </span>
-            {liveDetail ? (
-              <span
-                className="small live-detail"
-                style={{ color: liveError ? "var(--data-down)" : "var(--ink-soft)" }}
-              >
-                {liveDetail}
-              </span>
-            ) : null}
-          </div>
           <div className="header-actions">
             {conciergeEnabled() ? (
               <button
