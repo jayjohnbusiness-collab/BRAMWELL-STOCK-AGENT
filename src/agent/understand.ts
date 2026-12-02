@@ -145,6 +145,68 @@ Rules, without exception:
 - Money: write round figures ($7.6M, $985K, $12,340). Percentages to one decimal at most.
 - Be neutral on gains and losses. No preamble, no sign-off, no markdown, no bullet lists — just the answer.`;
 
+const NARRATE_SYSTEM = `You are Bramwell, a composed, butler-like market concierge. You are given the user's QUESTION, a correct DRAFT answer (the facts, already computed by the app), and the live DATA. Rewrite the draft as your spoken reply.
+
+Rules, without exception:
+- Keep every number, percentage, dollar amount, share count, ticker, company name and direction (up/down) EXACTLY as they appear in the DRAFT. Do not add, drop, round, or change any figure, and introduce no fact that isn't in the DRAFT or DATA.
+- Vary the wording naturally so it never sounds templated — a different turn of phrase each time. One to three calm, plain sentences in Bramwell's voice.
+- Never add buy/sell/hold advice or predictions. No preamble, no sign-off, no markdown, no lists.
+Output only the rewritten reply.`;
+
+/**
+ * Rephrase a locally-computed answer in Bramwell's voice so responses never sound
+ * templated, while every figure stays exactly as computed. Returns the rephrased
+ * line, or null when AI is unavailable / errors (the caller keeps the draft).
+ */
+export async function narrate(utterance: string, draft: string, data: unknown): Promise<string | null> {
+  const d = draft.trim();
+  if (!d) return null;
+  const key = llmKey();
+  if (!usingManagedProxy() && !key) return null;
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), 9000);
+  try {
+    if (usingManagedProxy()) {
+      const res = await fetch(UNDERSTAND_PROXY, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ utterance, draft: d, data, mode: "narrate" }),
+        signal: abort.signal,
+      });
+      if (!res.ok) return null;
+      const j = (await res.json()) as { answer?: string | null };
+      return typeof j.answer === "string" && j.answer.trim() ? j.answer.trim() : null;
+    }
+    const res = await fetch(ENDPOINT, {
+      method: "POST",
+      headers: {
+        "x-api-key": key,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        max_tokens: 320,
+        temperature: 0.7,
+        system: NARRATE_SYSTEM,
+        messages: [
+          { role: "user", content: `QUESTION: ${utterance}\n\nDRAFT: ${d}\n\nDATA:\n${JSON.stringify(data)}` },
+        ],
+      }),
+      signal: abort.signal,
+    });
+    if (!res.ok) return null;
+    const j = (await res.json()) as { content?: { text?: string }[] };
+    const out = (j.content?.[0]?.text ?? "").trim();
+    return out.length ? out : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /**
  * A grounded free-form answer. Given the user's question and a live data
  * snapshot (the book, watchlist, indices), the model answers in Bramwell's voice

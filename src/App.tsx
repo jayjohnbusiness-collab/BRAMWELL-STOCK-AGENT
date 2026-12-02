@@ -14,7 +14,7 @@ import {
 } from "./agent/nlu";
 import type { Instrument, ScreenPayload } from "./agent/types";
 import { learnedAnswer, teach } from "./agent/learned";
-import { understandingEnabled, understand, translate, answer } from "./agent/understand";
+import { understandingEnabled, understand, translate, answer, narrate } from "./agent/understand";
 import { getLang, isEnglish } from "./agent/lang";
 import { createFeed, fetchLatestNews, hasLiveKey } from "./feed";
 import { createAttributor } from "./attribution";
@@ -229,12 +229,12 @@ export default function App() {
     // A standing alert ("tell me if NVDA drops below 200").
     const trig = parseTrigger(text);
     if (trig) { void setTriggerFromChat(trig); return; }
-    if (isPortfolioValueQuery(text)) { answerPortfolio(); return; }
+    if (isPortfolioValueQuery(text)) { answerPortfolio(text); return; }
     const pos = parsePosition(text);
     if (pos) { void setPositionFromChat(pos); return; }
     const newsAsk = parseNews(text);
     if (newsAsk) { void newsFromChat(newsAsk.namePhrase); return; }
-    if (isDividendQuery(text)) { void answerDividends(); return; }
+    if (isDividendQuery(text)) { void answerDividends(text); return; }
     const intent = parse(text);
     if (intent.kind === "brief") { void briefFromChat(); return; }
     if (intent.kind === "watch") {
@@ -266,9 +266,48 @@ export default function App() {
           .catch(() => { setWorking(false); finishReply(reply, opts.original); });
         return;
       }
-      setWorking(false);
-      finishReply(reply, opts.original);
+      // Placed it locally → when AI is on, rephrase the exact answer in
+      // Bramwell's voice (every figure pinned) so it never sounds templated.
+      void deliverReply(reply, opts.original);
     }, 650);
+  }
+
+  // Deliver a locally-placed reply. When AI understanding is on, the engine's
+  // exact draft (numbers, names already computed) is rephrased by the model so
+  // the wording is fresh each time while the facts stay correct; the AI never
+  // sees the card or changes the screen payload. Falls back to the local draft
+  // when AI is off, the reply can't be narrated, or the call fails.
+  async function deliverReply(
+    reply: ReturnType<Bramwell["respond"]>,
+    original: string,
+  ) {
+    let out = reply;
+    if (
+      understandingEnabled() &&
+      !reply.learnable &&
+      !reply.awaitingChoice &&
+      reply.spoken.trim().length > 0
+    ) {
+      const phrased = await narrate(original, reply.spoken, market.snapshot());
+      if (phrased) out = { ...reply, spoken: phrased };
+    }
+    setWorking(false);
+    finishReply(out, original);
+  }
+
+  // An analytical answer composed outside the agent (portfolio value, dividend
+  // income). Same contract as deliverReply: pin the computed draft's figures,
+  // let the model rephrase the wording when AI is on, else emit the draft.
+  async function sayAnswer(draft: string, original?: string) {
+    if (!draft.trim()) return;
+    if (!understandingEnabled()) {
+      emit(draft);
+      return;
+    }
+    setWorking(true);
+    const phrased = await narrate(original ?? "", draft, market.snapshot());
+    setWorking(false);
+    emit(phrased || draft);
   }
 
   // Render one agent reply: speak it, show its screen payload, and — when
@@ -414,7 +453,7 @@ export default function App() {
   }
 
   // Answer "what's my portfolio worth / how am I doing".
-  function answerPortfolio() {
+  function answerPortfolio(original?: string) {
     const values = portfolioStore.all().map((p) => {
       const i = market.bySymbol(p.symbol);
       return valuePosition(p, {
@@ -437,11 +476,11 @@ export default function App() {
     } else {
       line += ` — ${day}.`;
     }
-    say(line);
+    void sayAnswer(line, original);
   }
 
   // "How much do I make in dividends?" — total the income across held payers.
-  async function answerDividends() {
+  async function answerDividends(original?: string) {
     setWorking(true);
     const positions = portfolioStore.all();
     const symbols = Array.from(
@@ -472,7 +511,7 @@ export default function App() {
       if (top && top.shares > 0) {
         line += ` ${cap(market.bySymbol(top.symbol)?.name ?? top.symbol)}'s your biggest payer.`;
       }
-      say(line);
+      void sayAnswer(line, original);
     } else {
       const names = rows.map((r) => cap(market.bySymbol(r.symbol)?.name ?? r.symbol));
       say(

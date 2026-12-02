@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { hasLLMKey, llmKey, setLLMKey, translate, verifyLLMKey, answer } from "./understand";
+import { hasLLMKey, llmKey, setLLMKey, translate, verifyLLMKey, answer, narrate } from "./understand";
 
 class MemStore {
   private m = new Map<string, string>();
@@ -118,5 +118,51 @@ describe("answer — grounded free-form reply (hybrid fallback)", () => {
     setLLMKey("sk-ant-x");
     vi.stubGlobal("fetch", vi.fn(async () => new Response("err", { status: 500 })));
     expect(await answer("what's my alpha?", {})).toBeNull();
+  });
+});
+
+describe("narrate — rephrase an exact draft (figures pinned)", () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("returns null with no key and never calls the network", async () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
+    expect(await narrate("how am I doing?", "Your book is $100K.", {})).toBeNull();
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("returns null for an empty draft without calling the network", async () => {
+    setLLMKey("sk-ant-x");
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
+    expect(await narrate("hi", "   ", {})).toBeNull();
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("sends the draft to pin figures and returns the model's rephrasing", async () => {
+    setLLMKey("sk-ant-x");
+    const fetchSpy = vi.fn(async (_url: string, opts: { body: string }) => {
+      const body = JSON.parse(opts.body);
+      expect(body.system).toMatch(/EXACTLY/);
+      expect(body.temperature).toBeGreaterThan(0);
+      expect(body.messages[0].content).toContain("DRAFT: Your book is $100K.");
+      expect(body.messages[0].content).toContain("QUESTION: how am I doing?");
+      return new Response(
+        JSON.stringify({ content: [{ text: "You're sitting on $100K at the moment." }] }),
+        { status: 200 },
+      );
+    });
+    vi.stubGlobal("fetch", fetchSpy);
+    expect(await narrate("how am I doing?", "Your book is $100K.", { totalValue: 100000 })).toBe(
+      "You're sitting on $100K at the moment.",
+    );
+    expect(fetchSpy).toHaveBeenCalledOnce();
+  });
+
+  it("returns null on an upstream error so the local draft stands", async () => {
+    setLLMKey("sk-ant-x");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("err", { status: 500 })));
+    expect(await narrate("q", "a solid draft", {})).toBeNull();
   });
 });
