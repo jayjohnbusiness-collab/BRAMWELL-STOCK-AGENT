@@ -273,11 +273,19 @@ export function parsePosition(input: string): PositionSpec | null {
 const PF_SUBJECT = /\b(portfolio|holdings?|positions?|book)\b/i;
 const PF_ASK =
   /\b(worth|value|valued|balance|how much|p\s*&?\s*l|pnl|profit|gain|gains|loss|losses|net|total)\b/i;
+// "How's my portfolio DOING" — a wellbeing phrasing that should lead with the
+// book's value, not a watchlist status read. Kept off "performing" so the
+// best/worst-performer intent ("my best performing holding") still wins.
+const PF_HEALTH = /\b(doing|going|faring|looking|shaping up)\b/i;
 
-/** "what's my portfolio worth", "how much am I up", "my holdings p&l". */
+/**
+ * "What's my portfolio worth", "how much am I up", "my holdings p&l", and the
+ * wellbeing form "how's my portfolio/book/holdings doing". A bare "how's my
+ * portfolio" (no value or wellbeing word) stays a status read.
+ */
 export function isPortfolioValueQuery(input: string): boolean {
   const t = input.trim();
-  return PF_SUBJECT.test(t) && PF_ASK.test(t);
+  return PF_SUBJECT.test(t) && (PF_ASK.test(t) || PF_HEALTH.test(t));
 }
 
 /*

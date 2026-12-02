@@ -235,10 +235,24 @@ describe("parseNews — asking for company news", () => {
 });
 
 describe("isPortfolioValueQuery", () => {
-  it("matches value/P&L questions, not the status read", () => {
+  it("matches value/P&L questions, not the bare status read", () => {
     expect(isPortfolioValueQuery("what's my portfolio worth?")).toBe(true);
     expect(isPortfolioValueQuery("how much is my book up?")).toBe(true);
     expect(isPortfolioValueQuery("how are my holdings?")).toBe(false);
+  });
+
+  it("treats the wellbeing form ('doing') as a value question", () => {
+    expect(isPortfolioValueQuery("how's my portfolio doing?")).toBe(true);
+    expect(isPortfolioValueQuery("how are my holdings doing today?")).toBe(true);
+    expect(isPortfolioValueQuery("how's my book looking?")).toBe(true);
+    expect(isPortfolioValueQuery("how are my positions faring?")).toBe(true);
+  });
+
+  it("does not hijack the best/worst-performer or holding-direction intents", () => {
+    // "performing" stays with the performer intent, not portfolio value.
+    expect(isPortfolioValueQuery("what's my best performing holding?")).toBe(false);
+    // "holding up" is the largest holding's direction, not the book's value.
+    expect(isPortfolioValueQuery("is my biggest holding up today?")).toBe(false);
   });
 });
 
