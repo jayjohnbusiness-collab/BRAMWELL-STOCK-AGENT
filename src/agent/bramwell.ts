@@ -667,10 +667,13 @@ export class Bramwell {
       heard = cap(res.heard);
     }
     if (heard) {
-      // Repeat what was heard; don't ask them to repeat themselves (§10).
+      // Repeat what was heard; don't ask them to repeat themselves (§10). Marked
+      // learnable so a question the parser mistook for an unknown ticker still
+      // reaches the AI fallback rather than dead-ending here.
       return {
         spoken: `I heard "${heard}" — I don't have anything by that name, I'm afraid.`,
         screen: { kind: "none" },
+        learnable: true,
       };
     }
     return this.outOfScope(text);

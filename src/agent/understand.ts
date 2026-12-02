@@ -136,6 +136,84 @@ function cleanCommand(raw: string): string | null {
   return line.length > 0 && line.length <= 80 ? line : null;
 }
 
+const ANSWER_SYSTEM = `You are Bramwell, a composed, butler-like market concierge answering the user about their own portfolio and the market. Answer in one to three calm, plain sentences.
+
+Rules, without exception:
+- Use ONLY the figures in the DATA JSON below. Never invent or estimate a price, percentage, share count or dollar amount. If the DATA doesn't contain what's needed, say so plainly in one sentence.
+- You may compute from the data: sums, differences, counts, weights, ratios, and which holding is largest/smallest/best/worst.
+- Never give buy/sell/hold advice or price predictions. If asked, decline in character and hand back a relevant fact from the data instead.
+- Money: write round figures ($7.6M, $985K, $12,340). Percentages to one decimal at most.
+- Be neutral on gains and losses. No preamble, no sign-off, no markdown, no bullet lists — just the answer.`;
+
+/**
+ * A grounded free-form answer. Given the user's question and a live data
+ * snapshot (the book, watchlist, indices), the model answers in Bramwell's voice
+ * strictly from that data — the hybrid fallback when the local parser can't place
+ * a request. Returns the answer, or null when it declines / errors.
+ */
+export async function answer(utterance: string, data: unknown): Promise<string | null> {
+  const text = utterance.trim();
+  if (!text) return null;
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), 12000);
+  try {
+    if (usingManagedProxy()) {
+      const res = await fetch(UNDERSTAND_PROXY, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ utterance: text, data, mode: "answer" }),
+        signal: abort.signal,
+      });
+      if (!res.ok) {
+        lastError = `Understanding proxy error ${res.status}.`;
+        return null;
+      }
+      const d = (await res.json()) as { answer?: string | null };
+      lastError = "";
+      return typeof d.answer === "string" && d.answer.trim() ? d.answer.trim() : null;
+    }
+    const key = llmKey();
+    if (!key) {
+      lastError = "No key set.";
+      return null;
+    }
+    const res = await fetch(ENDPOINT, {
+      method: "POST",
+      headers: {
+        "x-api-key": key,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        max_tokens: 320,
+        system: ANSWER_SYSTEM,
+        messages: [{ role: "user", content: `QUESTION: ${text}\n\nDATA:\n${JSON.stringify(data)}` }],
+      }),
+      signal: abort.signal,
+    });
+    if (!res.ok) {
+      const body = await res.text().catch(() => "");
+      lastError =
+        res.status === 401
+          ? "Key rejected (401). Check the API key."
+          : `Understanding error ${res.status}. ${body.slice(0, 120)}`;
+      return null;
+    }
+    const data2 = (await res.json()) as { content?: { text?: string }[] };
+    lastError = "";
+    const out = (data2.content?.[0]?.text ?? "").trim();
+    return out.length ? out : null;
+  } catch (e) {
+    if ((e as { name?: string })?.name === "AbortError") return null;
+    lastError = String((e as { message?: string })?.message || e);
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /**
  * Returns a canonical command string the local parser can route, or null when
  * the model declines / errors (the caller then falls back to teach-back).

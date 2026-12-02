@@ -14,7 +14,7 @@ import {
 } from "./agent/nlu";
 import type { Instrument, ScreenPayload } from "./agent/types";
 import { learnedAnswer, teach } from "./agent/learned";
-import { understandingEnabled, understand, translate } from "./agent/understand";
+import { understandingEnabled, understand, translate, answer } from "./agent/understand";
 import { getLang, isEnglish } from "./agent/lang";
 import { createFeed, fetchLatestNews, hasLiveKey } from "./feed";
 import { createAttributor } from "./attribution";
@@ -250,13 +250,18 @@ export default function App() {
       // translate the ORIGINAL wording into a command and route that, once.
       if (reply.learnable && !opts.llmTried && understandingEnabled()) {
         understand(opts.original)
-          .then((canonical) => {
-            setWorking(false);
+          .then(async (canonical) => {
+            // A known command fits the wording → route it locally (fast, exact).
             if (canonical && canonical.toLowerCase() !== text.toLowerCase()) {
+              setWorking(false);
               runDispatch(canonical, { llmTried: true, original: opts.original });
-            } else {
-              finishReply(reply, opts.original);
+              return;
             }
+            // Nothing local fits → answer it dynamically, grounded in live data.
+            const dynamic = await answer(opts.original, market.snapshot());
+            setWorking(false);
+            if (dynamic) finishReply({ spoken: dynamic, screen: { kind: "none" } }, opts.original);
+            else finishReply(reply, opts.original);
           })
           .catch(() => { setWorking(false); finishReply(reply, opts.original); });
         return;

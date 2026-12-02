@@ -82,6 +82,59 @@ export class Market {
     return { instrument, shares: p.shares, value, cost, gain, gainPct };
   }
 
+  /**
+   * A compact, grounded snapshot of everything the AI fallback is allowed to
+   * reason over — the book, the watchlist, the indices — with real figures only.
+   * Passed to the model so it answers free-form questions from live data instead
+   * of inventing numbers. Carries no keys or anything beyond market/position data.
+   */
+  snapshot(): {
+    asOf: string;
+    totalValue: number;
+    holdings: {
+      symbol: string;
+      name: string;
+      sector: string | null;
+      shares: number;
+      price: number;
+      dayChangePct: number;
+      value: number;
+      weightPct: number;
+      gainPctVsCost: number | null;
+    }[];
+    watchlist: { symbol: string; name: string; sector: string | null; price: number; dayChangePct: number }[];
+    indices: { name: string; dayChangePct: number }[];
+  } {
+    const r2 = (n: number) => Math.round(n * 100) / 100;
+    const held = this.holdingsByValue();
+    const total = held.reduce((s, r) => s + r.value, 0);
+    const holdings = held.map((r) => {
+      const pos = this.positionFor(r.instrument.symbol);
+      return {
+        symbol: r.instrument.symbol,
+        name: r.instrument.name,
+        sector: r.instrument.sector ?? null,
+        shares: r.shares,
+        price: r2(r.instrument.basePrice),
+        dayChangePct: r2(r.instrument.changePct),
+        value: Math.round(r.value),
+        weightPct: Math.round(r.weight * 100),
+        gainPctVsCost: pos && pos.cost > 0 ? Math.round(pos.gainPct) : null,
+      };
+    });
+    const watchlist = this.held().map((i) => ({
+      symbol: i.symbol,
+      name: i.name,
+      sector: i.sector ?? null,
+      price: r2(i.basePrice),
+      dayChangePct: r2(i.changePct),
+    }));
+    const indices = this.instruments
+      .filter((i) => i.kind === "index")
+      .map((i) => ({ name: i.name, dayChangePct: r2(i.changePct) }));
+    return { asOf: new Date().toISOString(), totalValue: Math.round(total), holdings, watchlist, indices };
+  }
+
   /** The user's positions ranked by today's move — "my best/worst performer". */
   holdingsByChange(): { instrument: Instrument; shares: number; value: number; changePct: number }[] {
     return this.holdingsByValue()

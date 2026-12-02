@@ -299,3 +299,16 @@ describe("best/worst performer names one owned position", () => {
     expect(r.spoken).toContain("Autohaus");
   });
 });
+
+describe("market snapshot (grounding for the AI fallback)", () => {
+  it("summarizes holdings, watchlist and indices with real figures only", () => {
+    const m = new Market(FIXTURE);
+    m.setPositionsProvider(() => [{ symbol: "SUN", shares: 50, cost: 60 }]);
+    const s = m.snapshot();
+    expect(s.totalValue).toBeGreaterThan(0);
+    expect(s.holdings[0]).toMatchObject({ symbol: "SUN", name: "Sunrise Micro" });
+    expect(typeof s.holdings[0].value).toBe("number");
+    expect(Array.isArray(s.watchlist)).toBe(true);
+    expect(Array.isArray(s.indices)).toBe(true);
+  });
+});

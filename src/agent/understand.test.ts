@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { hasLLMKey, llmKey, setLLMKey, translate, verifyLLMKey } from "./understand";
+import { hasLLMKey, llmKey, setLLMKey, translate, verifyLLMKey, answer } from "./understand";
 
 class MemStore {
   private m = new Map<string, string>();
@@ -86,5 +86,37 @@ describe("translate — reply localization (BYO key path)", () => {
     setLLMKey("sk-ant-x");
     vi.stubGlobal("fetch", vi.fn(async () => new Response("nope", { status: 500 })));
     expect(await translate("Your book is up.", "fr")).toBeNull();
+  });
+});
+
+describe("answer — grounded free-form reply (hybrid fallback)", () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("returns null with no key and never calls the network", async () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
+    expect(await answer("how concentrated am I?", { totalValue: 100 })).toBeNull();
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("sends the question and data, and returns the model's grounded text", async () => {
+    setLLMKey("sk-ant-x");
+    const fetchSpy = vi.fn(async (_url: string, opts: { body: string }) => {
+      const body = JSON.parse(opts.body);
+      expect(body.system).toMatch(/ONLY the figures/i);
+      expect(body.messages[0].content).toContain("QUESTION: how am I doing?");
+      expect(body.messages[0].content).toContain("DATA:");
+      return new Response(JSON.stringify({ content: [{ text: "Your book is $100K, up 2% today." }] }), { status: 200 });
+    });
+    vi.stubGlobal("fetch", fetchSpy);
+    expect(await answer("how am I doing?", { totalValue: 100000 })).toBe("Your book is $100K, up 2% today.");
+    expect(fetchSpy).toHaveBeenCalledOnce();
+  });
+
+  it("returns null on an upstream error so the local reply stands", async () => {
+    setLLMKey("sk-ant-x");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("err", { status: 500 })));
+    expect(await answer("what's my alpha?", {})).toBeNull();
   });
 });
