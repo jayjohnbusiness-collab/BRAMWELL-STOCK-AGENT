@@ -276,3 +276,13 @@ describe("parse — sector exposure and single-position questions", () => {
     expect(parse("should I buy more Nvidia?").kind).toBe("advice");
   });
 });
+
+describe("parse — best/worst performing holding is a single-name performer", () => {
+  it("routes singular 'performing holding' to performer, plural list stays gainers", () => {
+    expect(parse("what is my best performing holding?").kind).toBe("performer");
+    expect(parse("my worst performing position").kind).toBe("performer");
+    expect(parse("which of my holdings is doing best?").kind).toBe("performer");
+    // a plural performers list is still the watchlist gainers
+    expect(parse("what are my best performers today?")).toMatchObject({ metric: "gainers" });
+  });
+});

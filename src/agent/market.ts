@@ -82,6 +82,18 @@ export class Market {
     return { instrument, shares: p.shares, value, cost, gain, gainPct };
   }
 
+  /** The user's positions ranked by today's move — "my best/worst performer". */
+  holdingsByChange(): { instrument: Instrument; shares: number; value: number; changePct: number }[] {
+    return this.holdingsByValue()
+      .map((r) => ({
+        instrument: r.instrument,
+        shares: r.shares,
+        value: r.value,
+        changePct: r.instrument.changePct,
+      }))
+      .sort((a, b) => b.changePct - a.changePct);
+  }
+
   /** The book's value split by sector, each with its weight — "sector exposure". */
   sectorExposure(): { sector: string; value: number; weight: number }[] {
     const rows = this.holdingsByValue();

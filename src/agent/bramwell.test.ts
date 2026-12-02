@@ -277,3 +277,25 @@ describe("sector exposure and single positions", () => {
     expect(r.spoken).toMatch(/not holding Moon Systems/i);
   });
 });
+
+describe("best/worst performer names one owned position", () => {
+  function held() {
+    const m = new Market(FIXTURE);
+    m.setPositionsProvider(() => [
+      { symbol: "SUN", shares: 50 }, // +8% today
+      { symbol: "AUTO", shares: 50 }, // -4% today
+    ]);
+    return new Bramwell(m);
+  }
+  it("names the single best performer from holdings, with its cause", () => {
+    const r = held().respond("what is my best performing holding?");
+    expect(r.spoken).toMatch(/best performer/i);
+    expect(r.spoken).toContain("Sunrise Micro");
+    expect(r.spoken).not.toContain("Autohaus"); // one name, not a list
+  });
+  it("names the weakest for a worst query", () => {
+    const r = held().respond("my worst performing position");
+    expect(r.spoken).toMatch(/weakest performer/i);
+    expect(r.spoken).toContain("Autohaus");
+  });
+});

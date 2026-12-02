@@ -26,6 +26,7 @@ export interface Intent {
     | "diversify"
     | "sector"
     | "position"
+    | "performer"
     | "unknown";
   metric?: Metric;
   universe?: Universe;
@@ -58,6 +59,13 @@ const DIVERSIFY =
 // "how much is in tech?", "which sectors am I in?".
 const SECTOR =
   /\bsectors?\b[\w\s'-]*\b(exposure|breakdown|mix|allocation|weighting|weight|split|concentration)\b|\b(exposure|breakdown|mix|allocation|weighting|split)\b[\w\s'-]*\bsectors?\b|\bby\s+sector\b|\bwhich\s+sectors?\b|\bhow\s+much[\w\s'-]*\bin\s+(tech\w*|pharma\w*|healthcare|health\s?care|energy|financ\w+|bank\w*|consumer|industrial\w*|utilit\w+|materials?|semi\w*|chips?|real\s?estate|retail)\b/i;
+
+// The single best/worst-performing position the user OWNS — "what's my best
+// performing holding?", "my worst position today", "which of my holdings is
+// doing best?". Distinct from the gainers list (the watchlist names that are
+// up): this names one name out of the user's own positions.
+const PERFORMER =
+  /\b(best|worst|top|strongest|weakest)[\s-]?performing\b[\w\s'-]*\b(holding|position|stock|share|name|stake)\b(?!s)|\bwhich\b[\w\s'-]*\b(holding|position|stock|name)s?\b[\w\s'-]*\b(doing|performing)\b[\w\s'-]*\b(best|worst)\b|\bmy\s+(best|worst)\s+(?:performing\s+)?(holding|position|stock|performer)\b(?!s)/i;
 
 // A single named position — "how much am I up on NVDA?", "what's my Apple
 // worth?", "how many shares of Tesla do I have?", "my Lilly position".
@@ -322,6 +330,9 @@ export function parse(input: string): Intent {
   // Portfolio-analysis intents go before ADVICE so a "do I have / own / hold"
   // position question isn't caught by the advice detector's bare "do i".
   if (SECTOR.test(body)) return { kind: "sector", explicit: false, text: body };
+  // "best/worst performing holding" names one of the user's own positions —
+  // checked before POSITION and the gainers list so it isn't caught by either.
+  if (PERFORMER.test(body)) return { kind: "performer", explicit: false, text: body };
   // "my biggest/largest position" is the largest-holding query, not a single
   // named position — let those fall through to the metric path.
   if (POSITION.test(body) && !LARGEST.test(body))

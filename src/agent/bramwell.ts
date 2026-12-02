@@ -77,6 +77,8 @@ export class Bramwell {
         return this.sectorReply();
       case "position":
         return this.positionReply(intent.text);
+      case "performer":
+        return this.performerReply(intent.text);
       case "query":
         return this.handleQuery(intent);
       case "unknown":
@@ -374,6 +376,37 @@ export class Bramwell {
         kind: "table",
         title: "Your holdings — by sector",
         rows: this.market.holdingsByValue().map((r) => r.instrument),
+      },
+    };
+  }
+
+  /** The single best/worst-performing position the user owns — not the watchlist. */
+  private performerReply(text: string): Reply {
+    const worst = /\b(worst|weakest|poorest|laggard)\b/i.test(text);
+    const rows = this.market.holdingsByChange();
+    if (rows.length === 0) {
+      return {
+        spoken:
+          "I'd need your positions to tell you — add your holdings in Account and I'll rank them.",
+        screen: { kind: "none" },
+      };
+    }
+    const pick = worst ? rows[rows.length - 1] : rows[0];
+    let spoken = `Your ${worst ? "weakest" : "best"} performer today is ${shortName(
+      pick.instrument,
+    )}, ${spokenChange(pick.instrument.changePct)}`;
+    spoken += pick.instrument.cause ? `. ${cap(pick.instrument.cause.text)}.` : ".";
+    this.session.subject = {
+      universe: "watchlist",
+      metric: worst ? "losers" : "gainers",
+      day: "today",
+    };
+    return {
+      spoken,
+      screen: {
+        kind: "table",
+        title: `Your holdings — ${worst ? "weakest" : "best"} today`,
+        rows: rows.map((r) => r.instrument),
       },
     };
   }
