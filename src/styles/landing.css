@@ -576,12 +576,29 @@ html.lp-smooth-scroll {
 
 /* ---- Private Office: the Centurion-black flagship ---- */
 .lp-tier-office {
+  isolation: isolate;
   background: linear-gradient(135deg, #2b2f35 0%, #0d0f12 26%, #31363d 48%, #141619 70%, #23272d 100%);
   border-color: rgba(176, 196, 224, 0.28);
   box-shadow: var(--shadow-card), 0 0 0 1px rgba(176, 196, 224, 0.35);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   color: #e8eef4;
+}
+/* Engine-turned texture — concentric guilloché crossed with a fine weave, so
+   the Centurion panel reads as worked metal rather than flat black. Clipped to
+   the card's radius (not overflow:hidden, which would crop the overhang flag). */
+.lp-tier-office::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.6;
+  background:
+    repeating-radial-gradient(circle at 24% 12%, transparent 0 8px, rgba(190, 206, 224, 0.06) 8px 9px),
+    repeating-linear-gradient(115deg, transparent 0 12px, rgba(190, 206, 224, 0.05) 12px 13px),
+    repeating-linear-gradient(28deg, transparent 0 6px, rgba(0, 0, 0, 0.13) 6px 7px);
 }
 .lp-tier-office .lp-tier-name { color: #c7d3e2; }
 .lp-tier-office .lp-price { color: #f3f7fb; }

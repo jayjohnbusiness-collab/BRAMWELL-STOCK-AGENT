@@ -74,6 +74,16 @@
   --wc-tierword: #9fb4cf;
   --wc-guilloche: rgba(255, 255, 255, 0.04);
 }
+/* The Centurion panel gets a worked, engine-turned texture — concentric
+   guilloché crossed with a fine weave — richer than the other finishes. */
+.welcome-card[data-tier="office"] .wc-card::before {
+  opacity: 0.7;
+  background:
+    repeating-radial-gradient(circle at 22% 14%, transparent 0 8px, rgba(190, 206, 224, 0.06) 8px 9px),
+    repeating-linear-gradient(115deg, transparent 0 12px, rgba(190, 206, 224, 0.05) 12px 13px),
+    repeating-linear-gradient(28deg, transparent 0 6px, rgba(0, 0, 0, 0.13) 6px 7px);
+  mix-blend-mode: normal;
+}
 
 /* ---- the metal card ---- */
 .wc-card {
