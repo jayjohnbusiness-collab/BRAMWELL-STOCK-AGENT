@@ -45,6 +45,7 @@ import { MobileTabBar } from "./components/mobile/MobileTabBar";
 import { PortfolioSummary } from "./components/mobile/PortfolioSummary";
 import { getProfile, joinYear } from "./profile";
 import { getTier, TIER_META } from "./tier";
+import { CommandBar } from "./components/CommandBar";
 import { HoldingsView } from "./components/mobile/HoldingsView";
 import { MarketsView } from "./components/mobile/MarketsView";
 import "./styles/global.css";
@@ -156,6 +157,9 @@ export default function App() {
   const [accountOpen, setAccountOpen] = useState(false);
   // The Concierge-tier Analytic cockpit (full-screen), gated behind the tier.
   const [analyticOpen, setAnalyticOpen] = useState(false);
+
+  // The ⌘K command bar (ask Bramwell, or jump to a name or view).
+  const [cmdkOpen, setCmdkOpen] = useState(false);
   // The one-time welcome, shown on a visitor's first arrival.
   const [showWelcome, setShowWelcome] = useState(() => !hasWelcomed());
   // Mobile-only: which tab's view fills the main pane (Home = hero + board,
@@ -163,6 +167,18 @@ export default function App() {
   // and leave this as it was. Ignored entirely on desktop.
   const [mobileView, setMobileView] = useState<"home" | "holdings" | "markets">("home");
   const [, forceRender] = useState(0);
+
+  // ⌘K / Ctrl-K toggles the command bar from anywhere.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCmdkOpen((o) => !o);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   // Voice dispatches spoken commands through the same pipeline as typing.
   // A ref breaks the definition cycle (the hook needs the handler, the handler
@@ -809,6 +825,20 @@ export default function App() {
             the right. (Market open/closed moved to the Market clock card.) */}
         <div className="header-right">
           <div className="header-actions">
+            <button
+              type="button"
+              className="chip account-btn cmdk-trigger"
+              onClick={() => setCmdkOpen(true)}
+              title="Search — ask Bramwell or jump (⌘K)"
+              aria-label="Search"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
+                <path d="m20 20-3.2-3.2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+              <span className="btn-label">Search</span>
+              <span className="cmdk-kbd">⌘K</span>
+            </button>
             {conciergeEnabled() ? (
               <button
                 type="button"
@@ -1052,6 +1082,33 @@ export default function App() {
           }}
         />
       ) : null}
+
+      <CommandBar
+        open={cmdkOpen}
+        onClose={() => setCmdkOpen(false)}
+        ctx={cardCtx}
+        onJumpSymbol={(symbol) => {
+          setCmdkOpen(false);
+          setDetailSymbol(symbol);
+        }}
+        onOpenStudy={
+          conciergeEnabled()
+            ? () => {
+                setCmdkOpen(false);
+                setAnalyticOpen(true);
+              }
+            : undefined
+        }
+        onOpenAccount={() => {
+          setCmdkOpen(false);
+          setAccountOpen(true);
+        }}
+        onAsk={(text) => {
+          setCmdkOpen(false);
+          setChatOpen(true);
+          dispatchRef.current(text);
+        }}
+      />
 
       {voice.enabled ? (
         <VoiceOverlay
