@@ -250,9 +250,27 @@ export function Landing({ onEnter }: { onEnter: () => void }) {
               Request early access
             </button>
           </div>
+          <div className="lp-tier lp-tier-office reveal">
+            <div className="lp-tier-flag lp-flag-office">By invitation</div>
+            <div className="lp-tier-name">Private Office</div>
+            <div className="lp-price lp-price-invite">By invitation</div>
+            <p className="lp-price-alt">The tier above Concierge — a handful of seats.</p>
+            <ul className="lp-tier-list">
+              {OFFICE.map((f) => (
+                <li key={f}>{f}</li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              className="lp-btn lp-btn-block lp-btn-office"
+              onClick={() => setShowEarlyAccess(true)}
+            >
+              Request an invitation
+            </button>
+          </div>
         </div>
         <p className="lp-fineprint lp-center">
-          Concierge is in active development — the Free demo is fully live today.
+          Concierge and Private Office are in active development — the Free demo is fully live today.
         </p>
       </section>
 
@@ -369,6 +387,14 @@ const CONCIERGE = [
   "Your portfolio, linked & risk-watched",
   "Licensed real-time market data",
   "Proactive briefings, voice & unlimited alerts",
+];
+const OFFICE = [
+  "Everything in Concierge",
+  "A direct line — Bramwell answers first",
+  "Priority on every squawk and alert",
+  "A dedicated analyst on call",
+  "Bespoke coverage of your mandates",
+  "White-glove onboarding, named contact",
 ];
 
 const FAQ = [

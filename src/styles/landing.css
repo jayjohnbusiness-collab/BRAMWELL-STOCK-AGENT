@@ -540,7 +540,7 @@ html.lp-smooth-scroll {
 /* Pricing */
 .lp-tiers {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 360px));
+  grid-template-columns: repeat(3, minmax(0, 340px));
   gap: var(--space-5);
   justify-content: center;
 }
@@ -572,6 +572,41 @@ html.lp-smooth-scroll {
   letter-spacing: 0.04em;
   padding: 3px 10px;
   border-radius: var(--radius-pill);
+}
+
+/* ---- Private Office: the Centurion-black flagship ---- */
+.lp-tier-office {
+  background: linear-gradient(135deg, #2b2f35 0%, #0d0f12 26%, #31363d 48%, #141619 70%, #23272d 100%);
+  border-color: rgba(176, 196, 224, 0.28);
+  box-shadow: var(--shadow-card), 0 0 0 1px rgba(176, 196, 224, 0.35);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: #e8eef4;
+}
+.lp-tier-office .lp-tier-name { color: #c7d3e2; }
+.lp-tier-office .lp-price { color: #f3f7fb; }
+.lp-tier-office .lp-price-sub,
+.lp-tier-office .lp-price-alt,
+.lp-tier-office .lp-tier-list li { color: #aab8c9; }
+.lp-tier-office .lp-tier-list li::before { color: #9fb4cf; }
+.lp-price-invite {
+  font-size: 1.55rem;
+  letter-spacing: -0.01em;
+}
+.lp-flag-office {
+  background: linear-gradient(135deg, #8f9aa8, #e9eef4 45%, #69748a);
+  color: #10161e;
+}
+.lp-btn-office {
+  background: linear-gradient(135deg, #8f9aa8, #e9eef4 45%, #69748a);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #10161e;
+}
+.lp-btn-office:hover {
+  background: linear-gradient(135deg, #a3adb9, #f6f9fc 45%, #7b8699);
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #10161e;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
 }
 .lp-tier-name {
   font-family: var(--font-display);
@@ -709,6 +744,10 @@ html.lp-smooth-scroll {
   .lp-tier-pro:hover {
     box-shadow: var(--shadow-card), 0 0 0 1px var(--brass),
       0 22px 46px rgba(20, 28, 40, 0.2);
+  }
+  .lp-tier-office:hover {
+    box-shadow: var(--shadow-card), 0 0 0 1px rgba(176, 196, 224, 0.5),
+      0 22px 46px rgba(0, 0, 0, 0.5);
   }
 
   /* How-it-works: the number pops with a brass glow, the title warms. */
