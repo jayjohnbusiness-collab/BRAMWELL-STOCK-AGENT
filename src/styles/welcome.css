@@ -1,6 +1,8 @@
 /*
- * The first-run welcome card — a calm, centred greeting on a dim scrim, in the
- * same ink/brass/paper as the rest of the app. Light and dark from the tokens.
+ * The first-run welcome — a membership card on a dim scrim. The top is a metal
+ * panel finished to the member's tier (Graphite / Platinum / Centurion); the
+ * briefing below sits on paper in the app's own ink, so it follows light/dark
+ * from the tokens while the metal stays metal.
  */
 
 .welcome-scrim {
@@ -17,64 +19,191 @@
 }
 
 @keyframes welcome-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .welcome-card {
+  /* default finish = Graphite (Free), so it never renders unstyled */
+  --wc-metal: linear-gradient(135deg, #39434f 0%, #1c232c 26%, #44505d 48%, #202832 70%, #333d49 100%);
+  --wc-edge: rgba(255, 255, 255, 0.14);
+  --wc-shadow: rgba(0, 0, 0, 0.5);
+  --wc-engrave: #e4ebf2;
+  --wc-engrave-hi: rgba(0, 0, 0, 0.4);
+  --wc-mark: #aec4e0;
+  --wc-sweep: rgba(255, 255, 255, 0.3);
+  --wc-tierword: #8aa0bd;
+  --wc-guilloche: rgba(255, 255, 255, 0.05);
+
   width: min(460px, 100%);
   max-height: 92vh;
-  overflow-y: auto;
+  overflow: hidden auto;
   background: var(--paper);
   border: var(--hairline) solid var(--rule);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card), 0 24px 60px rgba(15, 20, 27, 0.28);
-  padding: var(--space-6) var(--space-6) var(--space-5);
+  isolation: isolate;
   animation: welcome-rise 260ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 @keyframes welcome-rise {
-  from {
-    transform: translateY(12px) scale(0.98);
-    opacity: 0.5;
-  }
-  to {
-    transform: translateY(0) scale(1);
-    opacity: 1;
-  }
+  from { transform: translateY(12px) scale(0.98); opacity: 0.5; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* ---- tier finishes ---- */
+.welcome-card[data-tier="concierge"] {
+  --wc-metal: linear-gradient(135deg, #f6f8fb 0%, #c6ccd5 24%, #eef1f5 44%, #b2bac6 64%, #e3e7ee 82%, #aab3c0 100%);
+  --wc-edge: rgba(255, 255, 255, 0.75);
+  --wc-shadow: rgba(10, 16, 24, 0.3);
+  --wc-engrave: #243f5e;
+  --wc-engrave-hi: rgba(255, 255, 255, 0.6);
+  --wc-mark: #2b4a74;
+  --wc-sweep: rgba(255, 255, 255, 0.85);
+  --wc-tierword: #2b4a74;
+  --wc-guilloche: rgba(43, 74, 116, 0.1);
+}
+.welcome-card[data-tier="office"] {
+  --wc-metal: linear-gradient(135deg, #2b2f35 0%, #0d0f12 26%, #31363d 48%, #141619 70%, #23272d 100%);
+  --wc-edge: rgba(176, 196, 224, 0.22);
+  --wc-shadow: rgba(0, 0, 0, 0.55);
+  --wc-engrave: #eef2f7;
+  --wc-engrave-hi: rgba(0, 0, 0, 0.5);
+  --wc-mark: #c7d3e2;
+  --wc-sweep: rgba(255, 255, 255, 0.2);
+  --wc-tierword: #9fb4cf;
+  --wc-guilloche: rgba(255, 255, 255, 0.04);
+}
+
+/* ---- the metal card ---- */
+.wc-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 1.586;
+  padding: 20px 22px;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  row-gap: 16px;
+  color: var(--wc-engrave);
+  background: var(--wc-metal);
+  border-bottom: var(--hairline) solid var(--wc-edge);
+  box-shadow: inset 0 1px 0 var(--wc-edge);
+}
+/* engine-turned guilloché, over the gradient and under the text */
+.wc-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.5;
+  background:
+    repeating-radial-gradient(circle at 18% 120%, transparent 0 7px, var(--wc-guilloche) 7px 8px),
+    repeating-linear-gradient(115deg, transparent 0 11px, var(--wc-guilloche) 11px 12px);
+  mix-blend-mode: overlay;
+}
+/* a single light sweep on open */
+.wc-card::after {
+  content: "";
+  position: absolute;
+  top: -60%;
+  left: -40%;
+  width: 55%;
+  height: 220%;
+  background: linear-gradient(90deg, transparent, var(--wc-sweep), transparent);
+  transform: rotate(18deg);
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  animation: wc-sweep 1.15s ease 0.3s both;
+}
+@keyframes wc-sweep {
+  0% { left: -40%; opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { left: 120%; opacity: 0; }
+}
+
+.wc-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.wc-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.wc-mark {
+  display: inline-flex;
+  color: var(--wc-mark);
+}
+.wc-brand b {
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+}
+.wc-tier {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--wc-tierword);
+  text-align: right;
+}
+
+.wc-salut {
+  align-self: end;
+  margin: 0;
+  font-size: clamp(1.1rem, 3.4vw, 1.35rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.26;
+  color: var(--wc-engrave);
+  text-shadow: 0 1px 0 var(--wc-engrave-hi);
+}
+
+.wc-card-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.wc-foot-col {
+  display: flex;
+  flex-direction: column;
+}
+.wc-foot-right {
+  text-align: right;
+}
+.wc-k {
+  margin-bottom: 5px;
+  opacity: 0.7;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.56rem;
+}
+.wc-v {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .welcome-scrim,
-  .welcome-card {
-    animation: none;
-  }
+  .welcome-card { animation: none; }
+  .wc-card::after { animation: none; opacity: 0; }
 }
 
-.welcome-mark {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.welcome-word {
-  font-family: var(--font-display, var(--font-body));
-  font-size: 1.4rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
+/* ---- the briefing on paper ---- */
+.wc-paper {
+  background: var(--paper);
   color: var(--ink);
-}
-
-.welcome-title {
-  margin: var(--space-4) 0 var(--space-2);
-  font-size: 1.5rem;
-  line-height: 1.2;
-  font-weight: 600;
-  color: var(--ink);
+  padding: var(--space-5) var(--space-6) var(--space-5);
 }
 
 .welcome-intro {
