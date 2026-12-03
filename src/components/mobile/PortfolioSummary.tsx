@@ -1,6 +1,7 @@
 import type { CardContext } from "../../cards/types";
 import { valuePosition, portfolioTotals } from "../../portfolio/types";
 import { money, signedMoney, TickNumber } from "../cards/parts";
+import { marketStatus } from "../../market/hours";
 
 /*
  * The mobile Home hero: the one figure you open the app for. The live book
@@ -21,6 +22,8 @@ export function PortfolioSummary({ ctx }: { ctx: CardContext }) {
   if (values.length === 0) return null;
   const totals = portfolioTotals(values);
   const live = ctx.live;
+  const phase = marketStatus(new Date());
+  const asOf = phase.phase === "open" ? "" : phase.phase === "closed" ? "market closed · as of 4:00 PM ET" : phase.label;
 
   return (
     <section className="m-hero" aria-label="Portfolio">
@@ -32,6 +35,7 @@ export function PortfolioSummary({ ctx }: { ctx: CardContext }) {
             {live.label}
           </span>
         ) : null}
+        {asOf ? <span className="m-hero-asof">· {asOf}</span> : null}
       </div>
       <TickNumber className="m-hero-value" value={totals.marketValue}>
         {money(totals.marketValue)}

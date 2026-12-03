@@ -442,3 +442,10 @@
     box-shadow: 0 6px 14px -4px rgba(0, 0, 0, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.12);
   }
 }
+
+/* Market phase note in the mobile hero (shown when the session isn't open). */
+.m-hero-asof {
+  color: var(--ink-faint, var(--ink-soft));
+  font-size: 0.72rem;
+  font-weight: 600;
+}
