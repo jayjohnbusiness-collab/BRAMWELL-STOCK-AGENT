@@ -110,12 +110,13 @@ function DepthChart({ imbalance }: { imbalance: number }) {
   );
 }
 
-/** ρ∈[-1,1] → a diverging cell colour: faint slate near zero, steel for strong
- *  positive, muted brass for strong negative (an inverse mover, a diversifier). */
+/** ρ∈[-1,1] → a diverging cell colour: faint slate near zero, brand navy for
+ *  strong positive, muted brass for strong negative (an inverse mover, a
+ *  diversifier). Stays on the house palette in both themes. */
 function rhoColor(r: number): string {
   const t = Math.max(0, Math.min(1, (Math.abs(r) - 0.1) / 0.85));
   const mix = (a: number, b: number) => Math.round(a + (b - a) * t);
-  if (r >= 0) return `rgb(${mix(40, 47)},${mix(58, 114)},${mix(78, 201)})`;
+  if (r >= 0) return `rgb(${mix(40, 43)},${mix(58, 74)},${mix(78, 116)})`;
   return `rgb(${mix(40, 150)},${mix(58, 120)},${mix(78, 66)})`;
 }
 

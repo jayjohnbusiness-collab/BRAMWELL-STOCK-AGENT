@@ -69,9 +69,21 @@ function readingSay(key: SurfaceType, r: Reading, sym: string, heldCount: number
   }
   if (key === "correlation") {
     if (heldCount < 2) return "Follow at least two names and I'll show how closely your book moves together.";
-    const rho = figVal(r, "Book ρ");
+    const rhoStr = figVal(r, "Book ρ");
     const conc = figVal(r, "Concen.");
-    return `Your names move largely as one — the book's average correlation is ${rho}. With ${conc} in a single sector, a shock there would carry most of the book with it.`;
+    const rho = parseFloat(rhoStr);
+    const n = Number.isFinite(rho) ? rho : 0;
+    // Read the co-movement honestly from ρ — "as one" only when it truly is.
+    const move =
+      n >= 0.6 ? "move largely as one"
+      : n >= 0.25 ? "lean the same way more often than not"
+      : n > -0.2 ? "move largely on their own"
+      : "tend to move opposite one another";
+    const tail =
+      n >= 0.25 ? `With ${conc} in a single sector, a shock there would carry much of the book with it.`
+      : n > -0.2 ? `With ${conc} in a single sector, they still share sector risk even when their day-to-day moves diverge.`
+      : `That inverse tendency softens the book — a bad day for one is often a better day for another.`;
+    return `Your names ${move} — the book's average correlation is ${rhoStr}. ${tail}`;
   }
   const skew = r.figures.find((f) => f.k === "25Δ skew");
   const up = skew?.tone === "up";
@@ -126,7 +138,7 @@ export const DEFS = {
   riskAppetite: "A 0–100 read of how eagerly the market is taking on risk. Higher means investors are favouring riskier assets; lower means they're retreating to safety.",
   keyLevels: "Reference prices that often act as turning points: resistance (a ceiling sellers defend), support (a floor buyers defend), and the pivot (the day's balance point).",
   unusualFlow: "Options trades running far above their normal size, measured in standard deviations (σ). Heavy call buying leans bullish, heavy put buying bearish — a positioning tell, not a guarantee.",
-  correlation: "How tightly your holdings move together over the last 20 days (ρ, 0 to 1). High correlation means your book rises and falls as one — less diversified than it may look.",
+  correlation: "How tightly your holdings move together over the last 20 days (ρ, −1 to 1). Near +1 they rise and fall as one — less diversified than it may look; near 0 they move independently; below 0 some names tend to offset each other.",
   orderFlow: "Your watchlist as a live tape — last price, the day's change, and a mini trend for each name. Click a row to load it into the surface and charts.",
   volatility: "The recent range width — how far price has swung between high and low over a rolling window. Wider means choppier, more uncertain trade.",
   momentum: "The Relative Strength Index (14) — a 0–100 gauge of recent up-moves vs. down-moves. Above 70 is often called overbought, below 30 oversold; the middle is neutral drift.",
