@@ -243,18 +243,46 @@
 .ana-metrics { background: var(--line); display: grid; grid-template-rows: 1fr 1fr 1fr; gap: 1px; min-width: 0; min-height: 0; }
 /* Desktop reading view: the reading and the metrics sit side by side, so the
    price reads no longer crowd the volatility figures. */
-.ana-rr-mid { flex: 1; min-height: 0; display: flex; }
-/* The metrics are an OPEN LEDGER column, not boxed cards — they share the
-   Study's own ground and the reading's card-less language. Each read is set
-   off only by a single hairline, like ledger rules; no panel fill, no
-   borders around the cell, no deboss. A hairline divides it from the
-   reading. */
-.ana-rr-metrics { flex: none; width: 340px; min-height: 0; display: flex;
-  background: var(--ground); border-left: 1px solid var(--rule); }
-.ana-rr-metrics .ana-metrics { width: 100%; height: 100%; background: transparent; gap: 0; }
-.ana-rr-metrics .ana-metric { background: transparent; box-shadow: none; }
-.ana-rr-metrics .ana-metric + .ana-metric { border-top: 1px solid var(--rule); }
-.ana-rr-metrics .ana-metric-readout { border-left: 1px solid var(--rule); }
+/* ---- Modular board ---------------------------------------------------------
+   The desktop Study is laid out as the homepage's own modular cards: rounded
+   panels on the plain ground. The reading is one big card; the watchlist and
+   the price reads stack in a rail beside it. */
+.ana-board { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; padding: 16px; }
+.ana-rail { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+.ana-card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow-card), inset 0 1px 0 var(--glass-sheen); display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.ana-card-head { flex: none; display: flex; align-items: baseline; gap: 10px; padding: 14px 18px 10px; }
+.ana-card-title { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 15px; letter-spacing: 0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ana-card-title .sub { color: var(--faint); font-weight: 500; font-size: 12px; margin-left: 6px; text-transform: none; letter-spacing: 0; }
+.ana-card-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.ana-read-card { min-width: 0; }
+.ana-read-card .rr-body { padding: 4px 24px 20px; }
+.ana-wl-card { flex: 1; }
+.ana-reads-card { flex: 1.3; }
+
+/* watchlist card — the user's names as a live tape */
+.ana-wl { flex: 1; min-height: 0; }
+.ana-wl-row { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 8px 16px; border-top: 1px solid var(--line); cursor: pointer; position: relative; text-align: left; background: none; font: inherit; color: inherit; width: 100%; transition: background 0.18s; }
+.ana-wl-row:first-child { border-top: 0; }
+.ana-wl-row:hover { background: color-mix(in srgb, var(--live) 4%, transparent); }
+.ana-wl-row.on { background: color-mix(in srgb, var(--live) 8%, transparent); }
+.ana-wl-row.on::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--live); }
+.ana-wl-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.ana-wl-sym { font-weight: 700; font-size: 13.5px; letter-spacing: 0.02em; }
+.ana-wl-px { display: inline-flex; align-items: center; gap: 8px; }
+.ana-wl-last { font-family: var(--m); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 12.5px; }
+.ana-wl-chg { font-family: var(--m); font-variant-numeric: tabular-nums; font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px; }
+.ana-wl-chg.up { color: var(--ana-up); background: color-mix(in srgb, var(--ana-up) 13%, transparent); }
+.ana-wl-chg.dn { color: var(--ana-down); background: color-mix(in srgb, var(--ana-down) 13%, transparent); }
+.ana-wl-spark { height: 26px; }
+.ana-wl-spark svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+/* price reads inside the card — transparent cells, hairline-separated */
+.ana-reads-card .ana-metrics { flex: 1; height: 100%; background: transparent; gap: 0; }
+.ana-reads-card .ana-metric { background: transparent; }
+.ana-reads-card .ana-metric + .ana-metric { border-top: 1px solid var(--line); }
+.ana-reads-card .ana-metric-readout { border-left: 1px solid var(--line); }
+
+@media (max-width: 1040px) { .ana-board { grid-template-columns: 1fr; overflow-y: auto; } .ana-rail { min-height: 420px; } }
 .ana-metric { background: var(--panel); display: grid; grid-template-columns: minmax(0, 1fr) 104px; min-width: 0; min-height: 0; overflow: hidden; }
 .ana-metric-viz { position: relative; overflow: hidden; min-width: 0; }
 .ana-metric-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -410,7 +438,7 @@
   to { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) { .rr-viz { animation: none; } }
-.rr-viz .anm-svg { width: 100%; height: 180px; display: block; }
+.rr-viz .anm-svg { width: 100%; height: 210px; display: block; }
 .rr-peak {
   text-align: center;
   margin-bottom: 14px;

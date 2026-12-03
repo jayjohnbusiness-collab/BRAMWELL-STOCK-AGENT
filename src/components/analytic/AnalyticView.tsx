@@ -368,7 +368,11 @@ export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () =
         </div>
       </header>
 
-      <div className="ana-rr-mid">
+      <div className="ana-board">
+      <section className="ana-card ana-read-card">
+      <div className="ana-card-head">
+        <h2 className="ana-card-title">{READING_LABEL[surface]}<span className="sub">{surface === "correlation" ? "your book" : selected}</span></h2>
+      </div>
       <main className="rr-body">
         <div
           className={`rr-slide ${slideDir === "fwd" ? "from-right" : "from-left"}`}
@@ -433,12 +437,50 @@ export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () =
         )}
         </div>
       </main>
+      </section>
 
-      {/* The selected name's price reads, as a debossed column on the right —
-          the same three Aurora metrics the phone shows, stacked. */}
-        <aside className="ana-rr-metrics" aria-label="Price reads">
-          <Metrics candles={series.candles} mono={false} symbol={series.sym} />
-        </aside>
+      <div className="ana-rail">
+        {/* The user's names as a live tape — click to focus. */}
+        <section className="ana-card ana-wl-card" aria-label="Watchlist">
+          <div className="ana-card-head">
+            <h2 className="ana-card-title">Watchlist<span className="sub">{held.length} {held.length === 1 ? "name" : "names"}</span></h2>
+          </div>
+          <div className="ana-card-body ana-wl">
+            {rows.map((r) => (
+              <button
+                key={r.sym}
+                type="button"
+                className={`ana-wl-row${r.sym === selected ? " on" : ""}`}
+                aria-pressed={r.sym === selected}
+                onClick={() => setSelected(r.sym)}
+              >
+                <span className="ana-wl-top">
+                  <span className="ana-wl-sym">{r.sym}</span>
+                  <span className="ana-wl-px">
+                    <span className={`ana-wl-chg ${r.up ? "up" : "dn"}`}>{`${r.chg >= 0 ? "+" : ""}${r.chg.toFixed(1)}%`}</span>
+                    <span className="ana-wl-last">{r.last.toFixed(2)}</span>
+                  </span>
+                </span>
+                <span className="ana-wl-spark">
+                  <svg viewBox="0 0 60 16" preserveAspectRatio="none" aria-hidden="true">
+                    <polyline points={r.spark} fill="none" stroke={r.up ? "var(--ana-up)" : "var(--ana-down)"} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* The selected name's price reads — the three Aurora metrics. */}
+        <section className="ana-card ana-reads-card" aria-label="Price reads">
+          <div className="ana-card-head">
+            <h2 className="ana-card-title">Price reads<span className="sub">{selected}</span></h2>
+          </div>
+          <div className="ana-card-body">
+            <Metrics candles={series.candles} mono={false} symbol={series.sym} />
+          </div>
+        </section>
+      </div>
       </div>
 
       <footer className="ana-status">
