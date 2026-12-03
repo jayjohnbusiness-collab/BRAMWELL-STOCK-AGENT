@@ -277,15 +277,29 @@ const PF_ASK =
 // book's value, not a watchlist status read. Kept off "performing" so the
 // best/worst-performer intent ("my best performing holding") still wins.
 const PF_HEALTH = /\b(doing|going|faring|looking|shaping up)\b/i;
+// A bare "how's my portfolio" — a general question about the book with no
+// value or wellbeing word — also leads with value.
+const PF_BARE_HOW = /^\s*(?:so[,\s]+)?how(?:'s|s|\b)/i;
+// …unless it carries a more specific angle, which has its own intent and must
+// win: diversification, sector/exposure, the best/worst performer, the
+// largest/smallest name, a direction, dividends, risk/allocation. Kept here so
+// "how concentrated is my portfolio" and "how are my holdings performing" are
+// not swallowed as a plain value question.
+const PF_SPECIFIC =
+  /\b(diversif\w*|concentrat\w*|spread|sector|exposure|perform\w*|best|worst|biggest|largest|smallest|top|bottom|up|down|gain\w*|los\w*|dividend\w*|yield|beta|risk\w*|allocat\w*|weight\w*)\b/i;
 
 /**
- * "What's my portfolio worth", "how much am I up", "my holdings p&l", and the
- * wellbeing form "how's my portfolio/book/holdings doing". A bare "how's my
- * portfolio" (no value or wellbeing word) stays a status read.
+ * "What's my portfolio worth", "how much am I up", "my holdings p&l", the
+ * wellbeing form "how's my portfolio/book/holdings doing", and a bare "how's my
+ * portfolio" — all lead with the book's value. A "how" question that carries a
+ * more specific angle (diversification, sector, performer, a direction, …) is
+ * left to its own intent.
  */
 export function isPortfolioValueQuery(input: string): boolean {
   const t = input.trim();
-  return PF_SUBJECT.test(t) && (PF_ASK.test(t) || PF_HEALTH.test(t));
+  if (!PF_SUBJECT.test(t)) return false;
+  if (PF_ASK.test(t) || PF_HEALTH.test(t)) return true;
+  return PF_BARE_HOW.test(t) && !PF_SPECIFIC.test(t);
 }
 
 /*

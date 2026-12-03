@@ -235,10 +235,9 @@ describe("parseNews — asking for company news", () => {
 });
 
 describe("isPortfolioValueQuery", () => {
-  it("matches value/P&L questions, not the bare status read", () => {
+  it("matches value/P&L questions", () => {
     expect(isPortfolioValueQuery("what's my portfolio worth?")).toBe(true);
     expect(isPortfolioValueQuery("how much is my book up?")).toBe(true);
-    expect(isPortfolioValueQuery("how are my holdings?")).toBe(false);
   });
 
   it("treats the wellbeing form ('doing') as a value question", () => {
@@ -248,11 +247,23 @@ describe("isPortfolioValueQuery", () => {
     expect(isPortfolioValueQuery("how are my positions faring?")).toBe(true);
   });
 
-  it("does not hijack the best/worst-performer or holding-direction intents", () => {
-    // "performing" stays with the performer intent, not portfolio value.
+  it("treats a bare 'how's my portfolio' as a value question", () => {
+    expect(isPortfolioValueQuery("how's my portfolio?")).toBe(true);
+    expect(isPortfolioValueQuery("how are my holdings?")).toBe(true);
+    expect(isPortfolioValueQuery("how's the book?")).toBe(true);
+    expect(isPortfolioValueQuery("so how's my portfolio today?")).toBe(true);
+  });
+
+  it("does not hijack intents that carry a specific angle", () => {
+    // Diversification keeps its own intent even when it mentions the book.
+    expect(isPortfolioValueQuery("how concentrated is my portfolio?")).toBe(false);
+    // Performer stays with the performer intent.
     expect(isPortfolioValueQuery("what's my best performing holding?")).toBe(false);
+    expect(isPortfolioValueQuery("how are my holdings performing?")).toBe(false);
     // "holding up" is the largest holding's direction, not the book's value.
     expect(isPortfolioValueQuery("is my biggest holding up today?")).toBe(false);
+    // A non-"how" subject question without a value word is still not value.
+    expect(isPortfolioValueQuery("what's in my portfolio?")).toBe(false);
   });
 });
 
