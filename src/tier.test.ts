@@ -44,6 +44,23 @@ describe("tier", () => {
     expect(getTier()).toBe("concierge");
   });
 
+  it("gives the dev account the Private Office tier", () => {
+    localStorage.setItem("bramwell.dev.v1", "1");
+    expect(getTier()).toBe("office");
+  });
+
+  it("lets a ?tier= preview override the dev account", () => {
+    localStorage.setItem("bramwell.dev.v1", "1");
+    (globalThis as unknown as { location: { search: string } }).location = { search: "?tier=free" };
+    expect(getTier()).toBe("free");
+  });
+
+  it("ranks the dev account above a stored tier", () => {
+    localStorage.setItem("bramwell.dev.v1", "1");
+    setTier("concierge");
+    expect(getTier()).toBe("office");
+  });
+
   it("has a stamped label for every tier", () => {
     expect(TIER_META.free.label).toBe("Member");
     expect(TIER_META.concierge.label).toBe("Concierge");

@@ -9,6 +9,8 @@
  * override goes away.
  */
 
+import { isDev } from "./auth";
+
 export type Tier = "free" | "concierge" | "office";
 
 const KEY = "bramwell.tier.v1";
@@ -29,7 +31,11 @@ export const TIER_META: Record<Tier, TierMeta> = {
   office: { label: "Private Office" },
 };
 
-/** The current tier: a `?tier=` override, then stored value, else Free. */
+/**
+ * The current tier: a `?tier=` preview override wins (so any tier can be
+ * checked), then the dev account carries Private Office, then a stored tier,
+ * else Free.
+ */
 export function getTier(): Tier {
   try {
     if (typeof location !== "undefined" && location.search) {
@@ -39,6 +45,7 @@ export function getTier(): Tier {
   } catch {
     /* no location / malformed query — fall through */
   }
+  if (isDev()) return "office";
   try {
     const v = localStorage.getItem(KEY);
     if (isTier(v)) return v;

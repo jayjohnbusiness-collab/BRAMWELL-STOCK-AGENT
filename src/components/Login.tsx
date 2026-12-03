@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Mark } from "../brand/Mark";
-import { checkLogin } from "../auth";
+import { checkLogin, markDev } from "../auth";
 import "../styles/login.css";
 
 /*
@@ -38,6 +38,7 @@ export function Login({
     setError(false);
     const ok = await checkLogin(user, pass);
     if (ok) {
+      markDev(); // the dev account carries the Private Office tier
       onSuccess();
     } else {
       setError(true);

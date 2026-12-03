@@ -34,3 +34,34 @@ export async function checkLogin(user: string, pass: string): Promise<boolean> {
     return false; // crypto.subtle needs a secure context (https/localhost)
   }
 }
+
+/*
+ * The dev session flag. Set when a valid dev login succeeds, it marks this
+ * browser as the dev account — which, among other things, carries the Private
+ * Office tier (see tier.ts). It's a convenience marker, not security.
+ */
+const DEV_KEY = "bramwell.dev.v1";
+
+export function isDev(): boolean {
+  try {
+    return localStorage.getItem(DEV_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function markDev(): void {
+  try {
+    localStorage.setItem(DEV_KEY, "1");
+  } catch {
+    /* storage blocked */
+  }
+}
+
+export function clearDev(): void {
+  try {
+    localStorage.removeItem(DEV_KEY);
+  } catch {
+    /* storage blocked */
+  }
+}
