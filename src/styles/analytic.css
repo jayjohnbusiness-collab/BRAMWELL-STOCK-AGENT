@@ -260,7 +260,7 @@
 .ana-flow-card { flex: 1; }
 
 /* focus pills — the names in their own row above the board */
-.ana-focus { flex: none; display: flex; justify-content: center; gap: 8px; padding: 12px 16px 0; flex-wrap: wrap; }
+.ana-focus { flex: none; display: flex; justify-content: center; gap: 8px; padding: 12px 16px 16px; flex-wrap: wrap; }
 .ana-focus-pill { display: inline-flex; align-items: baseline; gap: 8px; font-family: var(--font-display); font-size: 13px; font-weight: 600; border: 1px solid var(--line-2); background: var(--panel); color: var(--dim); border-radius: 999px; padding: 6px 15px; cursor: pointer; transition: background 0.18s, color 0.18s, border-color 0.18s; }
 .ana-focus-pill:hover { color: var(--ink); }
 .ana-focus-pill.on { color: var(--ink); background: color-mix(in srgb, var(--live) 12%, var(--panel)); border-color: color-mix(in srgb, var(--live) 40%, var(--line)); }
@@ -288,7 +288,7 @@
 
 /* order flow — one-line tape rows */
 .ana-flow { flex: 1; min-height: 0; justify-content: center; }
-.ana-of-row { flex: 1 1 auto; max-height: 72px; display: grid; grid-template-columns: 54px minmax(0, 1fr) auto 64px; align-items: center; gap: 14px; padding: 10px 18px; border-top: 1px solid var(--line); cursor: pointer; position: relative; text-align: left; background: none; font: inherit; color: inherit; width: 100%; transition: background 0.18s; }
+.ana-of-row { flex: 1 1 auto; max-height: 72px; display: grid; grid-template-columns: 54px minmax(0, 1fr) auto 64px; align-items: center; gap: 14px; padding: 10px 18px; border: 0; border-top: 1px solid var(--line); cursor: pointer; position: relative; text-align: left; background: none; font: inherit; color: inherit; width: 100%; transition: background 0.18s; }
 .ana-of-row:first-child { border-top: 0; }
 .ana-of-row:hover { background: color-mix(in srgb, var(--live) 4%, transparent); }
 .ana-of-row.on { background: color-mix(in srgb, var(--live) 8%, transparent); }
