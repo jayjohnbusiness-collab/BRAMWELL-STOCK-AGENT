@@ -34,6 +34,10 @@
   --wc-sweep: rgba(255, 255, 255, 0.3);
   --wc-tierword: #8aa0bd;
   --wc-guilloche: rgba(255, 255, 255, 0.05);
+  /* Graphite → brushed satin: fine vertical steel striations. */
+  --wc-tex:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.14) 0 1px, transparent 1px 7px);
 
   width: min(460px, 100%);
   max-height: 92vh;
@@ -62,6 +66,10 @@
   --wc-sweep: rgba(255, 255, 255, 0.85);
   --wc-tierword: #2b4a74;
   --wc-guilloche: rgba(43, 74, 116, 0.1);
+  /* Platinum → sunray guilloché: fine rays fanning from a corner, watch-dial. */
+  --wc-tex:
+    repeating-conic-gradient(from 210deg at 86% -6%, rgba(23, 37, 58, 0.05) 0deg 0.5deg, transparent 0.5deg 1.6deg),
+    repeating-radial-gradient(circle at 86% -6%, transparent 0 11px, rgba(23, 37, 58, 0.035) 11px 12px);
 }
 .welcome-card[data-tier="office"] {
   --wc-metal: linear-gradient(135deg, #2b2f35 0%, #0d0f12 26%, #31363d 48%, #141619 70%, #23272d 100%);
@@ -73,16 +81,11 @@
   --wc-sweep: rgba(255, 255, 255, 0.2);
   --wc-tierword: #9fb4cf;
   --wc-guilloche: rgba(255, 255, 255, 0.04);
-}
-/* The Centurion panel gets a worked, engine-turned texture — concentric
-   guilloché crossed with a fine weave — richer than the other finishes. */
-.welcome-card[data-tier="office"] .wc-card::before {
-  opacity: 0.7;
-  background:
-    repeating-radial-gradient(circle at 22% 14%, transparent 0 8px, rgba(190, 206, 224, 0.06) 8px 9px),
-    repeating-linear-gradient(115deg, transparent 0 12px, rgba(190, 206, 224, 0.05) 12px 13px),
-    repeating-linear-gradient(28deg, transparent 0 6px, rgba(0, 0, 0, 0.13) 6px 7px);
-  mix-blend-mode: normal;
+  /* Centurion → engine-turned weave: concentric rings crossed with a fine grid. */
+  --wc-tex:
+    repeating-radial-gradient(circle at 22% 14%, transparent 0 8px, rgba(190, 206, 224, 0.08) 8px 9px),
+    repeating-linear-gradient(115deg, transparent 0 12px, rgba(190, 206, 224, 0.065) 12px 13px),
+    repeating-linear-gradient(28deg, transparent 0 6px, rgba(0, 0, 0, 0.16) 6px 7px);
 }
 
 /* ---- the metal card ---- */
@@ -100,17 +103,13 @@
   border-bottom: var(--hairline) solid var(--wc-edge);
   box-shadow: inset 0 1px 0 var(--wc-edge);
 }
-/* engine-turned guilloché, over the gradient and under the text */
+/* The tier's own texture, over the gradient and under the text. */
 .wc-card::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  opacity: 0.5;
-  background:
-    repeating-radial-gradient(circle at 18% 120%, transparent 0 7px, var(--wc-guilloche) 7px 8px),
-    repeating-linear-gradient(115deg, transparent 0 11px, var(--wc-guilloche) 11px 12px);
-  mix-blend-mode: overlay;
+  background: var(--wc-tex);
 }
 /* a single light sweep on open */
 .wc-card::after {
