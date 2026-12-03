@@ -895,7 +895,7 @@ function drawAurora(ctx: CanvasRenderingContext2D, W: number, H: number, DPR: nu
   // insets clear the card's own HTML chrome: the metric label (top-left) and
   // the state line (bottom-left) sit over the canvas, so the plot stays below
   // the first and above the second; the left inset is a small breathing margin.
-  const gutter = 12 * DPR, padR = 14 * DPR, padT = 23 * DPR, padB = 23 * DPR;
+  const gutter = 18 * DPR, padR = 16 * DPR, padT = 28 * DPR, padB = 30 * DPR;
   const plotW = W - gutter - padR, plotH = H - padT - padB, rng = (hi - lo) || 1;
   const X = (i: number) => gutter + (plotW * i) / (n - 1);
   const Y = (v: number) => (H - padB) - ((Math.max(lo, Math.min(hi, v)) - lo) / rng) * plotH;
