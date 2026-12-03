@@ -36,7 +36,7 @@ import type { CardContext } from "./cards/types";
 import { TickerDetail } from "./components/TickerDetail";
 import { AccountPanel } from "./components/AccountPanel";
 import { Welcome } from "./components/Welcome";
-import { hasWelcomed, markWelcomed } from "./welcome";
+import { hasWelcomed, markWelcomed, clearWelcomed } from "./welcome";
 import { VoiceOverlay } from "./components/VoiceOverlay";
 import { VoiceOrb } from "./components/VoiceOrb";
 import { AnalyticView } from "./components/analytic/AnalyticView";
@@ -1028,7 +1028,15 @@ export default function App() {
       ) : null}
 
       {accountOpen ? (
-        <AccountPanel ctx={cardCtx} onClose={() => setAccountOpen(false)} />
+        <AccountPanel
+          ctx={cardCtx}
+          onClose={() => setAccountOpen(false)}
+          onResetWelcome={() => {
+            clearWelcomed();
+            setAccountOpen(false);
+            setShowWelcome(true);
+          }}
+        />
       ) : null}
 
       {voice.enabled ? (

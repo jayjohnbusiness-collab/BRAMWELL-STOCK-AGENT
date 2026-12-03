@@ -20,3 +20,12 @@ export function markWelcomed(): void {
     /* storage unavailable — it may greet again, no harm done */
   }
 }
+
+/** Forget the welcome so it shows again — used by the dev Reset welcome tool. */
+export function clearWelcomed(): void {
+  try {
+    window.localStorage.removeItem(KEY);
+  } catch {
+    /* storage unavailable */
+  }
+}

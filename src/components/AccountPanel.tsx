@@ -31,6 +31,7 @@ import { LANGS, getLang, setLang, isLangPinned, detectLang, langName, type LangC
 import { currentTheme, setTheme, type Theme } from "../theme";
 import { chimeMuted, setChimeMuted } from "../chime";
 import { getProfile, setProfile } from "../profile";
+import { isDev } from "../auth";
 import { PortfolioCard } from "./cards/PortfolioCard";
 import { TriggersCard } from "./cards/TriggersCard";
 import { WatchlistManager } from "./WatchlistManager";
@@ -43,7 +44,15 @@ import "../styles/account.css";
  * preferences (theme, alert sound, notifications). A slide-in over a scrim,
  * like the detail drawer, closing on the backdrop or Escape.
  */
-export function AccountPanel({ ctx, onClose }: { ctx: CardContext; onClose: () => void }) {
+export function AccountPanel({
+  ctx,
+  onClose,
+  onResetWelcome,
+}: {
+  ctx: CardContext;
+  onClose: () => void;
+  onResetWelcome: () => void;
+}) {
   const closeRef = useRef<HTMLButtonElement>(null);
   // Keep the latest onClose in a ref so the effects below never need `onClose`
   // in their deps — if they did, every render (the live feed re-renders the app
@@ -126,6 +135,21 @@ export function AccountPanel({ ctx, onClose }: { ctx: CardContext; onClose: () =
             <LanguageSection />
           </Panel>
         </Group>
+
+        {/* Dev-only tools — present only for the dev account. */}
+        {isDev() ? (
+          <Group label="Developer" muted>
+            <div className="acc-dev">
+              <div>
+                <div className="acc-dev-title">Reset welcome</div>
+                <p className="acc-dev-note">Forget the once-shown welcome card and open it again.</p>
+              </div>
+              <button type="button" className="btn" onClick={onResetWelcome}>
+                Reset
+              </button>
+            </div>
+          </Group>
+        ) : null}
       </aside>
     </div>
   );
