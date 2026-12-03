@@ -163,7 +163,11 @@ export function PortfolioCard({
                 </span>
               </button>
               <span className="pf-figures">
-                {v.hasBasis ? (
+                {!v.priced ? (
+                  <span className="small" style={{ color: "var(--ink-soft)", minWidth: "6ch", textAlign: "left" }}>
+                    —
+                  </span>
+                ) : v.hasBasis ? (
                   <TickNumber
                     value={v.marketValue}
                     className="small tabular"
@@ -177,9 +181,15 @@ export function PortfolioCard({
                     —
                   </span>
                 )}
-                <TickNumber value={v.marketValue} className="price tabular">
-                  {money(v.marketValue)}
-                </TickNumber>
+                {!v.priced ? (
+                  <span className="price tabular" style={{ color: "var(--ink-soft)" }} title="Outside the tracked universe">
+                    no price
+                  </span>
+                ) : (
+                  <TickNumber value={v.marketValue} className="price tabular">
+                    {money(v.marketValue)}
+                  </TickNumber>
+                )}
               </span>
               {readOnly ? null : (
                 <button
