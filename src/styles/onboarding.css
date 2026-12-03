@@ -1,0 +1,110 @@
+/*
+ * First-run checklist — a quiet card on the home board; it raises the empty
+ * state and dissolves once the member is set up.
+ */
+
+.frc {
+  background: var(--paper);
+  border: var(--hairline) solid var(--rule);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  margin-bottom: var(--space-5);
+}
+.frc-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.frc-title {
+  font-family: var(--font-display, var(--font-body));
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+.frc-sub {
+  margin-top: 3px;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+.frc-dismiss {
+  flex: none;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 8px;
+}
+.frc-dismiss:hover {
+  color: var(--brass);
+}
+.frc-steps {
+  display: grid;
+  gap: var(--space-2);
+}
+.frc-step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  padding: 12px 14px;
+  border: var(--hairline) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--ground);
+  cursor: pointer;
+  transition: border-color 0.18s, background 0.18s;
+}
+.frc-step:hover {
+  border-color: var(--accent-line, var(--brass));
+}
+.frc-step.done {
+  cursor: default;
+}
+.frc-box {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 7px;
+  border: 1.8px solid var(--rule);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--paper);
+}
+.frc-step.done .frc-box {
+  background: var(--data-up);
+  border-color: var(--data-up);
+}
+.frc-ctext {
+  flex: 1;
+  min-width: 0;
+}
+.frc-ctext b {
+  display: block;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--ink);
+}
+.frc-step.done .frc-ctext b {
+  color: var(--ink-soft);
+  text-decoration: line-through;
+}
+.frc-ctext small {
+  display: block;
+  margin-top: 1px;
+  font-size: 0.78rem;
+  color: var(--ink-faint, var(--ink-soft));
+}
+.frc-go {
+  flex: none;
+  color: var(--ink-faint, var(--ink-soft));
+  font-size: 0.9rem;
+}

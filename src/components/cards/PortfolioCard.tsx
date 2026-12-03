@@ -3,6 +3,21 @@ import type { CardContext, CardSize } from "../../cards/types";
 import { rowLimit } from "../../cards/types";
 import { valuePosition, portfolioTotals } from "../../portfolio/types";
 import { cap, Empty, money, signedMoney, TickNumber } from "./parts";
+import { marketStatus } from "../../market/hours";
+
+/* A muted market-state note beside the value: nothing when open (the live dot
+   carries it), else the phase — and "as of 4:00 PM ET" once the session has
+   closed, so a static number never reads as live. */
+function MarketAsOf() {
+  const s = marketStatus(new Date());
+  if (s.phase === "open") return null;
+  const text = s.phase === "closed" ? "market closed · as of 4:00 PM ET" : s.label;
+  return (
+    <span className="pf-asof" style={{ color: "var(--ink-faint, var(--ink-soft))", marginLeft: 6 }}>
+      · {text}
+    </span>
+  );
+}
 
 /*
  * Portfolio: your positions valued live. Shares at an average cost become
@@ -97,6 +112,7 @@ export function PortfolioCard({
                   {ctx.live.label}
                 </span>
               ) : null}
+              <MarketAsOf />
             </span>
           </div>
           {totals.hasBasis ? (

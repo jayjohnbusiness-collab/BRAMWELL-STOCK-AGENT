@@ -46,6 +46,8 @@ import { PortfolioSummary } from "./components/mobile/PortfolioSummary";
 import { getProfile, joinYear } from "./profile";
 import { getTier, TIER_META } from "./tier";
 import { CommandBar } from "./components/CommandBar";
+import { FirstRunChecklist } from "./components/FirstRunChecklist";
+import { checklistDismissed, dismissChecklist } from "./onboarding";
 import { HoldingsView } from "./components/mobile/HoldingsView";
 import { MarketsView } from "./components/mobile/MarketsView";
 import "./styles/global.css";
@@ -160,6 +162,8 @@ export default function App() {
 
   // The ⌘K command bar (ask Bramwell, or jump to a name or view).
   const [cmdkOpen, setCmdkOpen] = useState(false);
+  // First-run checklist on the home board.
+  const [checklistHidden, setChecklistHidden] = useState(() => checklistDismissed());
   // The one-time welcome, shown on a visitor's first arrival.
   const [showWelcome, setShowWelcome] = useState(() => !hasWelcomed());
   // Mobile-only: which tab's view fills the main pane (Home = hero + board,
@@ -959,6 +963,24 @@ export default function App() {
                 );
               })()}
             </div>
+            {(() => {
+              if (checklistHidden) return null;
+              const steps = [
+                { key: "hold", label: "Add a holding", sub: "Tell Bramwell “I own 100 NVDA at 150”.", done: cardCtx.portfolio.all().length > 0, onAct: () => setAccountOpen(true) },
+                { key: "alert", label: "Set an alert", sub: "“Tell me if NVDA drops below 200.”", done: cardCtx.triggers.all().length > 0, onAct: () => setAccountOpen(true) },
+                { key: "ask", label: "Ask Bramwell", sub: "“What’s moving today?” — type or speak.", done: messages.some((m) => m.from === "user"), onAct: () => setChatOpen(true) },
+              ];
+              if (steps.every((s) => s.done)) return null;
+              return (
+                <FirstRunChecklist
+                  steps={steps}
+                  onDismiss={() => {
+                    dismissChecklist();
+                    setChecklistHidden(true);
+                  }}
+                />
+              );
+            })()}
             <div className="m-hero-wrap">
               <PortfolioSummary ctx={cardCtx} />
             </div>
