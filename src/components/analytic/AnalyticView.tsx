@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { CardContext } from "../../cards/types";
 import type { Candle, ChartRange } from "../../feed/types";
+import type { Instrument } from "../../agent/types";
 import { hasLiveKey } from "../../feed";
 import { Mark } from "../../brand/Mark";
 import type { SurfaceType } from "./Surface";
@@ -256,6 +257,170 @@ function useSeries(ctx: CardContext, sym: string, range: ChartRange): { sym: str
   return { sym, candles, last, chg, real: fromFeed && hasLiveKey() };
 }
 
+/** One watchlist name's intraday closes, for the overlay chart. */
+interface BookLine {
+  sym: string;
+  closes: number[];
+  times: number[];
+  chg: number;
+  up: boolean;
+}
+
+function mkLine(sym: string, cs: Candle[]): BookLine {
+  const closes = cs.map((p) => p.c);
+  const times = cs.map((p) => p.t);
+  const first = closes[0] || 1;
+  const last = closes[closes.length - 1] || first;
+  const chg = first ? ((last - first) / first) * 100 : 0;
+  return { sym, closes, times, chg, up: chg >= 0 };
+}
+
+/** Candle series for every watched name (first five), for the rebased overlay.
+ *  Mirrors useCorrelation's fetch; falls back to a synth walk per missing name. */
+function useBookSeries(ctx: CardContext, held: Instrument[], range: ChartRange): BookLine[] {
+  const names = held.slice(0, 5).map((i) => i.symbol);
+  const key = `${names.join(",")}|${range}`;
+  const seed = (): BookLine[] =>
+    held.slice(0, 5).map((i) => mkLine(i.symbol, synth(i.basePrice ?? 100, range)));
+  const [lines, setLines] = useState<BookLine[]>(seed);
+  useEffect(() => {
+    let alive = true;
+    if (!names.length) {
+      setLines([]);
+      return;
+    }
+    Promise.all(names.map((s) => ctx.candles(s, range).catch(() => null)))
+      .then((all) => {
+        if (!alive) return;
+        setLines(
+          names.map((s, i) => {
+            const cs = all[i];
+            if (cs && cs.length > 4) return mkLine(s, cs);
+            const base = ctx.market.bySymbol(s)?.basePrice ?? 100;
+            return mkLine(s, synth(base, range));
+          }),
+        );
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return lines;
+}
+
+/** A "nice" axis step (1/2/5 × 10ⁿ) near half the data's magnitude. */
+function niceTick(maxAbs: number): number {
+  const raw = Math.max(0.1, maxAbs / 2);
+  const pow = Math.pow(10, Math.floor(Math.log10(raw)));
+  const n = raw / pow;
+  const nice = n < 1.5 ? 1 : n < 3 ? 2 : n < 7 ? 5 : 10;
+  return nice * pow;
+}
+
+/** Compact axis time: "10a"/"2p" on a day, "Apr 3" over longer ranges. */
+function fmtAxisTime(t: number, range: ChartRange): string {
+  const d = new Date(t);
+  if (range === "1D") {
+    const h = d.getHours();
+    return `${h % 12 || 12}${h < 12 ? "a" : "p"}`;
+  }
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
+
+/*
+ * The symbol chart as a watchlist overlay: every name you follow, rebased to
+ * today's open so they share one %-change axis, the focused name drawn bold and
+ * aglow, the rest as faint context coloured by direction. One look answers
+ * whether your name is leading or lagging, whether the book moves as one or
+ * fans out, and whether the group is green or red — read off a 0% prior-close
+ * line with the names ranked at the right edge.
+ */
+function BookChart({ lines, selected, range }: { lines: BookLine[]; selected: string; range: ChartRange }) {
+  if (lines.length < 1) return null;
+  const W = 1000, H = 380, PADX = 16, PADY = 16, RM = 150;
+  const series = lines.map((l) => {
+    const o = l.closes[0] || 1;
+    return { ...l, pct: l.closes.map((c) => (c / o - 1) * 100), sel: l.sym === selected };
+  });
+  const allP = series.flatMap((l) => l.pct);
+  let hi = Math.max(0, ...allP);
+  let lo = Math.min(0, ...allP);
+  const span = Math.max(hi - lo, 0.6);
+  hi += span * 0.14;
+  lo -= span * 0.14;
+  const X = (i: number, n: number) => PADX + (i / Math.max(1, n - 1)) * (W - PADX - RM);
+  const Y = (p: number) => PADY + (1 - (p - lo) / (hi - lo)) * (H - PADY * 2);
+  const topPct = (p: number) => (Y(p) / H) * 100;
+  const pts = (l: { pct: number[] }) => l.pct.map((p, i) => `${X(i, l.pct.length).toFixed(1)},${Y(p).toFixed(1)}`).join(" ");
+
+  const step = niceTick(Math.max(Math.abs(hi), Math.abs(lo)));
+  const ticks: number[] = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) ticks.push(+v.toFixed(2));
+  if (!ticks.some((v) => Math.abs(v) < 1e-9)) ticks.push(0);
+  ticks.sort((a, b) => a - b);
+
+  const tLine = series.find((l) => l.sel) ?? series[0];
+  const xticks = [0, 0.34, 0.67, 1].map((f) => {
+    const idx = Math.round(f * Math.max(1, tLine.times.length - 1));
+    return { left: (X(idx, tLine.times.length) / W) * 100, label: fmtAxisTime(tLine.times[idx] ?? Date.now(), range) };
+  });
+
+  const peers = series.filter((l) => !l.sel);
+  const sel = series.find((l) => l.sel);
+  const ranked = series.slice().sort((a, b) => b.pct[b.pct.length - 1] - a.pct[a.pct.length - 1]);
+
+  return (
+    <div className="ana-wchart">
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+        {ticks.map((v) => (
+          <line
+            key={`h${v}`} x1={PADX} y1={Y(v)} x2={W - RM} y2={Y(v)}
+            className={Math.abs(v) < 1e-9 ? "wgrid0" : "wgrid"}
+            strokeDasharray={Math.abs(v) < 1e-9 ? "5 5" : undefined}
+            vectorEffect="non-scaling-stroke"
+          />
+        ))}
+        {xticks.map((xt, i) => (
+          <line key={`v${i}`} x1={(xt.left / 100) * W} y1={PADY} x2={(xt.left / 100) * W} y2={H - PADY} className="wgrid" vectorEffect="non-scaling-stroke" />
+        ))}
+        {peers.map((l) => (
+          <polyline key={l.sym} points={pts(l)} fill="none" className={`wpeer ${l.up ? "up" : "dn"}`} vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
+        ))}
+        {sel ? (
+          <polyline points={pts(sel)} fill="none" className={`wsel ${sel.up ? "up" : "dn"}`} vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
+        ) : null}
+      </svg>
+
+      <div className="ana-wy">
+        {ticks.map((v) => (
+          <span key={v} className={Math.abs(v) < 1e-9 ? "base" : ""} style={{ top: `${topPct(v)}%` }}>
+            {Math.abs(v) < 1e-9 ? "0%" : `${v > 0 ? "+" : ""}${v}%`}
+          </span>
+        ))}
+      </div>
+      <div className="ana-wx">
+        {xticks.map((xt, i) => (
+          <span key={i} style={{ left: `${xt.left}%` }}>{xt.label}</span>
+        ))}
+      </div>
+      <div className="ana-wends">
+        {ranked.map((l) => {
+          const e = l.pct[l.pct.length - 1];
+          return (
+            <div key={l.sym} className={`ana-wend ${l.up ? "up" : "dn"}${l.sel ? " sel" : ""}`} style={{ top: `${topPct(e)}%` }}>
+              {l.sel ? <span className="ana-wend-dot" /> : null}
+              <span className="ana-wend-t">{l.sym}</span>
+              <span className="ana-wend-p ana-num">{e >= 0 ? "+" : ""}{e.toFixed(1)}%</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 /** Chart intervals for the intraday card's toggle. */
 const CHART_RANGES: ChartRange[] = ["1D", "1W", "1M"];
 function rangeFull(r: ChartRange): string {
@@ -331,6 +496,7 @@ export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () =
   }, [held.map((i) => i.symbol).join(",")]);
 
   const series = useSeries(ctx, selected, range);
+  const book = useBookSeries(ctx, held, range);
   const selInst = ctx.market.bySymbol(selected);
   // Live correlation from candle returns (null until the first fetch resolves,
   // when readingData falls back to its deterministic matrix).
@@ -477,9 +643,9 @@ export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () =
       {/* Middle column: the intraday chart + the reading's side panels
           (Key levels / Unusual flow for Vol; Book wall; Pair watch, etc). */}
       <div className="ana-mid">
-        <section className="ana-card ana-chart-card" aria-label={`${series.sym} price`}>
+        <section className="ana-card ana-chart-card" aria-label={`${series.sym} versus your watchlist`}>
           <div className="ana-card-head">
-            <h2 className="ana-card-title">{series.sym}<span className="sub">{rangeFull(range)}</span></h2>
+            <h2 className="ana-card-title">{series.sym}<span className="sub">{rangeFull(range)} · your names</span></h2>
             <span className="ana-chart-hr">
               <span className="ana-iv" role="group" aria-label="Chart interval">
                 {CHART_RANGES.map((r) => (
@@ -494,7 +660,7 @@ export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () =
             </span>
           </div>
           <div className="ana-card-body ana-chan">
-            <LuminousChannel candles={series.candles} mono={false} symbol={series.sym} range={range} />
+            <BookChart lines={book} selected={selected} range={range} />
           </div>
         </section>
 

@@ -320,6 +320,36 @@
 .ana-chart-hr .ana-num.dn { color: var(--ana-down); }
 .ana-chan { flex: 1; min-height: 0; padding: 0 12px 12px; }
 
+/* watchlist overlay chart — rebased lines, focused name bold, names ranked right */
+.ana-wchart { position: relative; width: 100%; height: 100%; }
+.ana-wchart svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.ana-wchart .wgrid { stroke: var(--line); opacity: 0.65; }
+.ana-wchart .wgrid0 { stroke: var(--dim); opacity: 0.45; }
+.ana-wchart .wpeer { stroke-width: 1.7; opacity: 0.4; }
+.ana-wchart .wpeer.up { stroke: var(--ana-up); }
+.ana-wchart .wpeer.dn { stroke: var(--ana-down); }
+.ana-wchart .wsel { stroke-width: 2.6; }
+.ana-wchart .wsel.up { stroke: var(--ana-up); filter: drop-shadow(0 0 2.5px color-mix(in srgb, var(--ana-up) 70%, transparent)); }
+.ana-wchart .wsel.dn { stroke: var(--ana-down); filter: drop-shadow(0 0 2.5px color-mix(in srgb, var(--ana-down) 70%, transparent)); }
+.ana-wchart .ana-wy { position: absolute; left: 3px; top: 0; height: 100%; pointer-events: none; }
+.ana-wchart .ana-wy span { position: absolute; left: 0; transform: translateY(-50%); font-size: 9.5px; color: var(--faint); font-variant-numeric: tabular-nums; background: var(--panel); padding: 0 3px; border-radius: 3px; }
+.ana-wchart .ana-wy span.base { color: var(--dim); font-weight: 600; }
+.ana-wchart .ana-wx { position: absolute; left: 0; right: 0; bottom: 1px; height: 12px; pointer-events: none; }
+.ana-wchart .ana-wx span { position: absolute; transform: translateX(-50%); font-size: 9.5px; color: var(--faint); background: var(--panel); padding: 0 3px; border-radius: 3px; }
+.ana-wchart .ana-wends { position: absolute; inset: 0; pointer-events: none; }
+.ana-wend { position: absolute; right: 3px; transform: translateY(-50%); display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.ana-wend-t { font-size: 10.5px; font-weight: 700; letter-spacing: 0.02em; }
+.ana-wend-p { font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ana-wend.up .ana-wend-t, .ana-wend.up .ana-wend-p { color: var(--ana-up); }
+.ana-wend.dn .ana-wend-t, .ana-wend.dn .ana-wend-p { color: var(--ana-down); }
+.ana-wend:not(.sel) .ana-wend-t, .ana-wend:not(.sel) .ana-wend-p { opacity: 0.72; }
+.ana-wend.sel { background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 2px 8px; }
+.ana-wend.sel.up { border-color: color-mix(in srgb, var(--ana-up) 75%, var(--line)); }
+.ana-wend.sel.dn { border-color: color-mix(in srgb, var(--ana-down) 75%, var(--line)); }
+.ana-wend-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.ana-wend.up .ana-wend-dot { background: var(--ana-up); }
+.ana-wend.dn .ana-wend-dot { background: var(--ana-down); }
+
 .ana-panel-card { flex: none; }
 .ana-panel-body { padding: 2px 0 7px; }
 .ana-panel-note { padding: 4px 18px 2px; color: var(--dim); font-size: 12.5px; line-height: 1.4; }
