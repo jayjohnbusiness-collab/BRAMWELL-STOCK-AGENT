@@ -368,36 +368,36 @@ export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () =
         </div>
       </header>
 
+      {held.length ? (
+        <div className="ana-focus" role="group" aria-label="Focused name">
+          {held.map((i) => (
+            <button
+              key={i.symbol}
+              type="button"
+              className={`ana-focus-pill${i.symbol === selected ? " on" : ""}`}
+              aria-pressed={i.symbol === selected}
+              onClick={() => setSelected(i.symbol)}
+            >
+              {i.symbol}
+              <span className={`ana-num ${i.changePct >= 0 ? "up" : "dn"}`}>
+                {i.changePct >= 0 ? "+" : ""}{i.changePct.toFixed(1)}
+              </span>
+            </button>
+          ))}
+        </div>
+      ) : null}
+
       <div className="ana-board">
       <section className="ana-card ana-read-card">
       <div className="ana-card-head">
-        <h2 className="ana-card-title">{READING_LABEL[surface]}<span className="sub">{surface === "correlation" ? "your book" : selected}</span></h2>
+        <h2 className="ana-card-title">{reading.title}<span className="sub">{reading.sub}</span></h2>
+        <HelpDot term={surfaceDef(surface).term} def={surfaceDef(surface).def} />
       </div>
       <main className="rr-body">
         <div
           className={`rr-slide ${slideDir === "fwd" ? "from-right" : "from-left"}`}
           key={surface}
         >
-        {held.length > 1 && surface !== "correlation" ? (
-          <div className="rr-names" role="group" aria-label="Focused name">
-            {held.map((i) => (
-              <button
-                key={i.symbol}
-                type="button"
-                className={`rr-name${i.symbol === selected ? " on" : ""}`}
-                aria-pressed={i.symbol === selected}
-                onClick={() => setSelected(i.symbol)}
-              >
-                {i.symbol}
-              </button>
-            ))}
-          </div>
-        ) : null}
-
-        <div className="rr-kicker">
-          <LabelText text={`${reading.title} · ${reading.sub}`} />
-          <HelpDot term={surfaceDef(surface).term} def={surfaceDef(surface).def} />
-        </div>
         <h2 className="rr-q">{readingQuestion(surface, selected)}</h2>
 
         <div className="rr-viz" key={`${surface}-${selected}`}>
@@ -440,37 +440,6 @@ export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () =
       </section>
 
       <div className="ana-rail">
-        {/* The user's names as a live tape — click to focus. */}
-        <section className="ana-card ana-wl-card" aria-label="Watchlist">
-          <div className="ana-card-head">
-            <h2 className="ana-card-title">Watchlist<span className="sub">{held.length} {held.length === 1 ? "name" : "names"}</span></h2>
-          </div>
-          <div className="ana-card-body ana-wl">
-            {rows.map((r) => (
-              <button
-                key={r.sym}
-                type="button"
-                className={`ana-wl-row${r.sym === selected ? " on" : ""}`}
-                aria-pressed={r.sym === selected}
-                onClick={() => setSelected(r.sym)}
-              >
-                <span className="ana-wl-top">
-                  <span className="ana-wl-sym">{r.sym}</span>
-                  <span className="ana-wl-px">
-                    <span className={`ana-wl-chg ${r.up ? "up" : "dn"}`}>{`${r.chg >= 0 ? "+" : ""}${r.chg.toFixed(1)}%`}</span>
-                    <span className="ana-wl-last">{r.last.toFixed(2)}</span>
-                  </span>
-                </span>
-                <span className="ana-wl-spark">
-                  <svg viewBox="0 0 60 16" preserveAspectRatio="none" aria-hidden="true">
-                    <polyline points={r.spark} fill="none" stroke={r.up ? "var(--ana-up)" : "var(--ana-down)"} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </span>
-              </button>
-            ))}
-          </div>
-        </section>
-
         {/* The selected name's price reads — the three Aurora metrics. */}
         <section className="ana-card ana-reads-card" aria-label="Price reads">
           <div className="ana-card-head">
@@ -478,6 +447,33 @@ export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () =
           </div>
           <div className="ana-card-body">
             <Metrics candles={series.candles} mono={false} symbol={series.sym} />
+          </div>
+        </section>
+
+        {/* The user's names as a live tape — click to focus. */}
+        <section className="ana-card ana-flow-card" aria-label="Order flow">
+          <div className="ana-card-head">
+            <h2 className="ana-card-title">Order flow<span className="sub">your watchlist</span></h2>
+          </div>
+          <div className="ana-card-body ana-flow">
+            {rows.map((r) => (
+              <button
+                key={r.sym}
+                type="button"
+                className={`ana-of-row${r.sym === selected ? " on" : ""}`}
+                aria-pressed={r.sym === selected}
+                onClick={() => setSelected(r.sym)}
+              >
+                <span className="ana-of-sym">{r.sym}</span>
+                <span className="ana-of-spark">
+                  <svg viewBox="0 0 60 16" preserveAspectRatio="none" aria-hidden="true">
+                    <polyline points={r.spark} fill="none" stroke={r.up ? "var(--ana-up)" : "var(--ana-down)"} strokeWidth="1.6" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+                <span className={`ana-of-chg ${r.up ? "up" : "dn"}`}>{`${r.chg >= 0 ? "+" : ""}${r.chg.toFixed(1)}%`}</span>
+                <span className="ana-of-last ana-num">{r.last.toFixed(2)}</span>
+              </button>
+            ))}
           </div>
         </section>
       </div>

@@ -67,7 +67,7 @@ function VolSmile({ seed }: { seed: number }) {
   const wing = 34 + seed * 14; // y of the strike wings (lower number = higher)
   const d = `M6,${wing} C70,${wing + 52} 110,122 150,124 C190,122 230,${wing + 52} 294,${wing}`;
   return (
-    <svg viewBox="0 0 300 140" preserveAspectRatio="none" className="anm-svg" aria-hidden="true">
+    <svg viewBox="0 0 300 140" preserveAspectRatio="xMidYMid meet" className="anm-svg" aria-hidden="true">
       <g className="anm-grid" strokeWidth="1">
         <line x1="0" y1="35" x2="300" y2="35" />
         <line x1="0" y1="70" x2="300" y2="70" />
@@ -90,7 +90,7 @@ function DepthChart({ imbalance }: { imbalance: number }) {
   const bidPeakY = 42 - Math.max(-10, Math.min(10, imbalance * 0.3));
   const askPeakY = 46 + Math.max(-10, Math.min(10, imbalance * 0.3));
   return (
-    <svg viewBox="0 0 300 140" preserveAspectRatio="none" className="anm-svg" aria-hidden="true">
+    <svg viewBox="0 0 300 140" preserveAspectRatio="xMidYMid meet" className="anm-svg" aria-hidden="true">
       <defs>
         <linearGradient id={`b${uid}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#46c98a" stopOpacity="0.4" />
