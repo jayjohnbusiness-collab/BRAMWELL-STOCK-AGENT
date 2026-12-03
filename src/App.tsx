@@ -48,6 +48,8 @@ import { getTier, TIER_META } from "./tier";
 import { CommandBar } from "./components/CommandBar";
 import { FirstRunChecklist } from "./components/FirstRunChecklist";
 import { checklistDismissed, dismissChecklist } from "./onboarding";
+import { logAlert } from "./alertLog";
+import { archiveBrief } from "./briefArchive";
 import { HoldingsView } from "./components/mobile/HoldingsView";
 import { MarketsView } from "./components/mobile/MarketsView";
 import "./styles/global.css";
@@ -355,7 +357,10 @@ export default function App() {
     if (loadBriefedOn() === today) return; // already greeted today
     void buildBriefing(true).then(({ text }) => {
       saveBriefedOn(today);
-      if (text) emit(text);
+      if (text) {
+        emit(text);
+        archiveBrief(today, text);
+      }
     });
     // buildBriefing reads stable refs; run once, when prices first hydrate.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -378,6 +383,7 @@ export default function App() {
       const line = firedLine(t, q);
       emit(line);
       fireNotification("Bramwell", line);
+      logAlert({ symbol: t.symbol, name: i?.name ?? t.symbol, text: line, price: q.price, kind: t.kind });
     }
     forceRender((n) => n + 1);
   };

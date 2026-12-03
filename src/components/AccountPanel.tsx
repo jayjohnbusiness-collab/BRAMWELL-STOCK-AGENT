@@ -32,6 +32,8 @@ import { currentTheme, setTheme, type Theme } from "../theme";
 import { chimeMuted, setChimeMuted } from "../chime";
 import { getProfile, setProfile } from "../profile";
 import { isDev } from "../auth";
+import { alertLog } from "../alertLog";
+import { briefArchive } from "../briefArchive";
 import { PortfolioCard } from "./cards/PortfolioCard";
 import { TriggersCard } from "./cards/TriggersCard";
 import { WatchlistManager } from "./WatchlistManager";
@@ -120,6 +122,16 @@ export function AccountPanel({
           </Panel>
           <Panel title="Appearance & alerts" summary={themeLabel(currentTheme())}>
             <Preferences ctx={ctx} />
+          </Panel>
+        </Group>
+
+        {/* What Bramwell has done for you — a look-back drawer. */}
+        <Group label="History" muted>
+          <Panel title="Alert history" summary={countLabel(alertLog().length, "alert", "None yet")}>
+            <AlertHistorySection />
+          </Panel>
+          <Panel title="Daily briefs" summary={countLabel(briefArchive().length, "brief", "None yet")}>
+            <BriefArchiveSection />
           </Panel>
         </Group>
 
@@ -367,6 +379,67 @@ function DashboardCardsSection() {
 function countLabel(n: number, noun: string, empty: string): string {
   if (n === 0) return empty;
   return `${n} ${noun}${n === 1 ? "" : "s"}`;
+}
+
+function fmtPrice(n: number): string {
+  return "$" + n.toLocaleString(undefined, { maximumFractionDigits: 2 });
+}
+function fmtWhen(at: number): string {
+  const d = new Date(at);
+  const today = new Date();
+  const sameDay = d.toDateString() === today.toDateString();
+  const time = d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  if (sameDay) return `Today · ${time}`;
+  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+function fmtBriefDate(iso: string): string {
+  const [y, m, d] = iso.split("-").map((n) => parseInt(n, 10));
+  const date = new Date(y, (m || 1) - 1, d || 1);
+  const today = new Date();
+  if (date.toDateString() === today.toDateString()) return "Today";
+  return date.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+}
+
+/* Alert history — every fired alert and squawk, with the price at the time. */
+function AlertHistorySection() {
+  const items = alertLog();
+  if (items.length === 0) {
+    return <p className="acc-empty-note">Nothing yet — Bramwell will log alerts and squawks here as they fire.</p>;
+  }
+  return (
+    <div className="acc-log">
+      {items.map((a) => (
+        <div className="acc-log-row" key={a.id}>
+          <div className="acc-log-main">
+            <div className="acc-log-l">{a.text}</div>
+            <div className="acc-log-s">{a.name} · {a.symbol}</div>
+          </div>
+          <div className="acc-log-when">
+            <div className="acc-log-p">{fmtPrice(a.price)}</div>
+            <div>{fmtWhen(a.at)}</div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* Daily brief archive — scroll back through past morning briefs. */
+function BriefArchiveSection() {
+  const items = briefArchive();
+  if (items.length === 0) {
+    return <p className="acc-empty-note">No briefs yet — your morning brief will be kept here each day.</p>;
+  }
+  return (
+    <div className="acc-briefs">
+      {items.map((b, i) => (
+        <details className="acc-brief" key={b.date} open={i === 0}>
+          <summary className="acc-brief-sum">{fmtBriefDate(b.date)}</summary>
+          <p className="acc-brief-body">{b.text}</p>
+        </details>
+      ))}
+    </div>
+  );
 }
 
 function themeLabel(t: Theme): string {

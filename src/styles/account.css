@@ -454,3 +454,52 @@
 .acc-dev .btn {
   flex: none;
 }
+
+/* History drawer — alert log + brief archive. */
+.acc-empty-note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+.acc-log { display: grid; }
+.acc-log-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: var(--hairline) solid var(--rule);
+}
+.acc-log-row:last-child { border-bottom: 0; }
+.acc-log-l { font-weight: 600; font-size: 0.88rem; color: var(--ink); }
+.acc-log-s { color: var(--ink-faint, var(--ink-soft)); font-size: 0.78rem; margin-top: 1px; }
+.acc-log-when { text-align: right; color: var(--ink-faint, var(--ink-soft)); font-size: 0.76rem; }
+.acc-log-p { color: var(--ink-soft); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.acc-briefs { display: grid; gap: 8px; }
+.acc-brief {
+  border: var(--hairline) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+  overflow: hidden;
+}
+.acc-brief-sum {
+  list-style: none;
+  cursor: pointer;
+  padding: 11px 14px;
+  font-weight: 700;
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+.acc-brief-sum::-webkit-details-marker { display: none; }
+.acc-brief-sum::after { content: "›"; float: right; color: var(--ink-faint, var(--ink-soft)); transition: transform 0.2s; }
+.acc-brief[open] .acc-brief-sum::after { transform: rotate(90deg); }
+.acc-brief-body {
+  margin: 0;
+  padding: 0 14px 14px;
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
