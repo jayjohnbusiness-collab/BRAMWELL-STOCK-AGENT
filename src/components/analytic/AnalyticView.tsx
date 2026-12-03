@@ -368,6 +368,7 @@ export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () =
         </div>
       </header>
 
+      <div className="ana-rr-mid">
       <main className="rr-body">
         <div
           className={`rr-slide ${slideDir === "fwd" ? "from-right" : "from-left"}`}
@@ -433,10 +434,11 @@ export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () =
         </div>
       </main>
 
-      {/* The selected name's price reads, as a persistent Aurora strip beneath
-          the reading — the same three metrics the phone shows, laid three-up. */}
-      <div className="ana-rr-metrics">
-        <Metrics candles={series.candles} mono={false} symbol={series.sym} />
+      {/* The selected name's price reads, as a debossed column on the right —
+          the same three Aurora metrics the phone shows, stacked. */}
+        <aside className="ana-rr-metrics" aria-label="Price reads">
+          <Metrics candles={series.candles} mono={false} symbol={series.sym} />
+        </aside>
       </div>
 
       <footer className="ana-status">
