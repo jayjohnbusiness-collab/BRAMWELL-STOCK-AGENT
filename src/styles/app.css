@@ -131,6 +131,78 @@
   text-transform: uppercase;
   color: var(--ink-faint, var(--ink-soft));
 }
+
+/* The identity row: name · tier chip · since. */
+.home-greet-id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+.home-greet-id .home-greet-name,
+.home-greet-id .home-greet-since {
+  margin-top: 0;
+}
+
+/* The tier chip — a small metal pill finished to the member's tier, with its
+   own texture (brushed / sunray / engine-turned) echoing the welcome card. */
+.greet-chip {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px 5px 8px;
+  border-radius: 999px;
+  background: var(--gc-metal);
+  border: 1px solid var(--gc-edge);
+  color: var(--gc-engrave);
+  box-shadow: inset 0 1px 0 var(--gc-edge), 0 4px 12px -7px rgba(10, 16, 24, 0.5);
+}
+.greet-chip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--gc-tex);
+}
+.greet-chip-mk {
+  display: inline-flex;
+  color: var(--gc-mark);
+}
+.greet-chip-label {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.greet-chip[data-tier="free"] {
+  --gc-metal: linear-gradient(135deg, #39434f, #1c232c 30%, #44505d 55%, #202832 80%);
+  --gc-edge: rgba(255, 255, 255, 0.16);
+  --gc-engrave: #e6edf4;
+  --gc-mark: #aec4e0;
+  --gc-tex: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.13) 0 1px, transparent 1px 6px);
+}
+.greet-chip[data-tier="concierge"] {
+  --gc-metal: linear-gradient(135deg, #f6f8fb, #c6ccd5 28%, #eef1f5 52%, #b4bcc6 78%);
+  --gc-edge: rgba(23, 37, 58, 0.18);
+  --gc-engrave: #243f5e;
+  --gc-mark: #2b4a74;
+  --gc-tex: repeating-conic-gradient(from 210deg at 90% 0%, rgba(23, 37, 58, 0.06) 0deg 0.5deg, transparent 0.5deg 1.6deg);
+}
+.greet-chip[data-tier="office"] {
+  --gc-metal: linear-gradient(135deg, #2b2f35, #0d0f12 30%, #31363d 55%, #141619 80%);
+  --gc-edge: rgba(176, 196, 224, 0.3);
+  --gc-engrave: #eef2f7;
+  --gc-mark: #c7d3e2;
+  --gc-tex: repeating-radial-gradient(circle at 20% 0%, transparent 0 7px, rgba(190, 206, 224, 0.09) 7px 8px),
+    repeating-linear-gradient(115deg, transparent 0 10px, rgba(190, 206, 224, 0.07) 10px 11px),
+    repeating-linear-gradient(28deg, transparent 0 5px, rgba(0, 0, 0, 0.16) 5px 6px);
+}
 /* The small Arch peek is the MOBILE treatment (shown via mobile.css). On
    desktop it's replaced by the full-height .home-arch watermark below, so hide
    it here. Mobile repositions it to bleed off the phone's edge. */

@@ -44,6 +44,7 @@ import { conciergeEnabled } from "./analytic/gate";
 import { MobileTabBar } from "./components/mobile/MobileTabBar";
 import { PortfolioSummary } from "./components/mobile/PortfolioSummary";
 import { getProfile, joinYear } from "./profile";
+import { getTier, TIER_META } from "./tier";
 import { HoldingsView } from "./components/mobile/HoldingsView";
 import { MarketsView } from "./components/mobile/MarketsView";
 import "./styles/global.css";
@@ -907,11 +908,24 @@ export default function App() {
               {(() => {
                 const name = getProfile().name.trim();
                 if (!name) return null;
+                const tier = getTier();
                 return (
-                  <>
-                    <div className="home-greet-name">{name}</div>
-                    <div className="home-greet-since">Concierge · since &rsquo;{joinYear()}</div>
-                  </>
+                  <div className="home-greet-id">
+                    <span className="home-greet-name">{name}</span>
+                    <span className="greet-chip" data-tier={tier}>
+                      <span className="greet-chip-mk" aria-hidden="true">
+                        <svg width="17" height="17" viewBox="0 0 32 32" fill="none">
+                          <path
+                            d="M7 23 L7 15 A9 9 0 0 1 25 15 L25 23 L20.5 23 L20.5 15 A4.5 4.5 0 0 0 11.5 15 L11.5 23 Z"
+                            fill="currentColor"
+                          />
+                          <rect x="4" y="23.4" width="24" height="2.7" rx="1.35" fill="currentColor" />
+                        </svg>
+                      </span>
+                      <b className="greet-chip-label">{TIER_META[tier].label}</b>
+                    </span>
+                    <span className="home-greet-since">since &rsquo;{joinYear()}</span>
+                  </div>
                 );
               })()}
             </div>
