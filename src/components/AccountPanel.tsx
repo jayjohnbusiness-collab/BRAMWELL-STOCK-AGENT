@@ -111,6 +111,8 @@ export function AccountPanel({
               onAdd={ctx.watchAdd}
               onRemove={ctx.watchRemove}
               onSuggest={ctx.watchSuggest}
+              onReorder={ctx.watchReorder}
+              onOpen={ctx.openDetail}
               size="lg"
             />
           </Panel>

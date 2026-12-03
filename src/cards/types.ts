@@ -45,6 +45,8 @@ export interface CardContext {
   onAck: (id: string) => void;
   watchAdd: (text: string) => Promise<string>;
   watchRemove: (symbol: string) => void;
+  /** Persist a new watchlist order (drag-to-reorder). */
+  watchReorder: (symbols: string[]) => void;
   watchSuggest: (query: string) => Promise<{ symbol: string; name: string }[]>;
   earnings: (symbols: string[]) => Promise<MarketEvent[]>;
   /** Open the ticker detail drawer for a symbol. */

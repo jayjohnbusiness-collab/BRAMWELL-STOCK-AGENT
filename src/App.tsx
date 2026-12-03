@@ -763,6 +763,11 @@ export default function App() {
     persist();
   }
 
+  function handleReorder(symbols: string[]) {
+    market.reorderWatchlist(symbols);
+    persist();
+  }
+
   const lastReply = [...messages].reverse().find((m) => m.from === "bramwell")?.text;
 
   // A compact feed state for the Portfolio card's live badge: live when quotes
@@ -786,6 +791,7 @@ export default function App() {
     onAck: ack,
     watchAdd: handleAdd,
     watchRemove: handleRemove,
+    watchReorder: handleReorder,
     watchSuggest: handleSuggest,
     earnings: (symbols) => feedRef.current.events?.(symbols) ?? Promise.resolve([]),
     openDetail: (symbol) => setDetailSymbol(symbol),

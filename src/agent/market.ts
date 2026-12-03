@@ -19,6 +19,8 @@ export class Market {
   private instruments: Instrument[];
   /** The watchlist: the symbols the user follows. The source of truth. */
   private watched: Set<string>;
+  /** The watchlist order — the member's arrangement, the sequence held() returns. */
+  private order: string[];
   /** Live read of the user's positions (shares and cost per symbol), set by the app. */
   private positionsProvider: () => { symbol: string; shares: number; cost?: number }[] = () => [];
 
@@ -26,9 +28,8 @@ export class Market {
     // Clone so the registry stays pristine and updates don't mutate module state.
     this.instruments = registry.map((i) => ({ ...i }));
     // Seed the watchlist from the registry defaults; a persisted list overrides.
-    this.watched = new Set(
-      this.instruments.filter((i) => i.held).map((i) => i.symbol),
-    );
+    this.order = this.instruments.filter((i) => i.held).map((i) => i.symbol);
+    this.watched = new Set(this.order);
     this.syncHeld();
   }
 
@@ -51,9 +52,14 @@ export class Market {
     );
   }
 
-  /** The instruments on the watchlist ("the ones you follow"). */
+  /** The instruments on the watchlist ("the ones you follow"), in member order. */
   held(): Instrument[] {
-    return this.instruments.filter((i) => this.watched.has(i.symbol));
+    const out: Instrument[] = [];
+    for (const sym of this.order) {
+      const i = this.bySymbol(sym);
+      if (i) out.push(i);
+    }
+    return out;
   }
 
   /** Point the model at the user's live positions so it can weigh them. */
@@ -184,22 +190,23 @@ export class Market {
       .sort((a, b) => b.value - a.value);
   }
 
-  /** The watchlist as bare symbols, for persistence. */
+  /** The watchlist as bare symbols, in member order, for persistence. */
   watchlistSymbols(): string[] {
-    return this.instruments
-      .filter((i) => this.watched.has(i.symbol))
-      .map((i) => i.symbol);
+    return [...this.order];
   }
 
   isWatched(symbol: string): boolean {
     return this.watched.has(symbol.toUpperCase());
   }
 
-  /** Add to the watchlist. Returns false if the symbol isn't in the registry. */
+  /** Add to the watchlist (at the end). Returns false if not in the registry. */
   watch(symbol: string): boolean {
     const i = this.bySymbol(symbol);
     if (!i) return false;
-    this.watched.add(i.symbol);
+    if (!this.watched.has(i.symbol)) {
+      this.watched.add(i.symbol);
+      this.order.push(i.symbol);
+    }
     this.syncHeld();
     return true;
   }
@@ -209,17 +216,43 @@ export class Market {
     const i = this.bySymbol(symbol);
     if (!i || !this.watched.has(i.symbol)) return false;
     this.watched.delete(i.symbol);
+    this.order = this.order.filter((s) => s !== i.symbol);
     this.syncHeld();
     return true;
   }
 
-  /** Replace the whole watchlist — e.g. from a persisted list on load. */
+  /** Replace the whole watchlist — e.g. from a persisted list on load. Order
+      follows the given sequence (unknown symbols and duplicates dropped). */
   setWatchlist(symbols: string[]): void {
     const known = new Set(this.symbols());
-    this.watched = new Set(
-      symbols.map((s) => s.toUpperCase()).filter((s) => known.has(s)),
-    );
+    const seen = new Set<string>();
+    this.order = [];
+    for (const raw of symbols) {
+      const s = raw.toUpperCase();
+      if (known.has(s) && !seen.has(s)) {
+        seen.add(s);
+        this.order.push(s);
+      }
+    }
+    this.watched = seen;
     this.syncHeld();
+  }
+
+  /** Reorder the watchlist to the given sequence. Only currently-watched
+      symbols are honoured; any omitted watched names keep their relative order
+      at the end, so a partial list never silently drops a name. */
+  reorderWatchlist(symbols: string[]): void {
+    const next: string[] = [];
+    const seen = new Set<string>();
+    for (const raw of symbols) {
+      const s = raw.toUpperCase();
+      if (this.watched.has(s) && !seen.has(s)) {
+        seen.add(s);
+        next.push(s);
+      }
+    }
+    for (const s of this.order) if (!seen.has(s)) next.push(s);
+    this.order = next;
   }
 
   /** Keep the convenience `held` flag on each instrument in step with the set. */

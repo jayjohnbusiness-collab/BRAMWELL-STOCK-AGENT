@@ -503,3 +503,70 @@
   font-size: 0.88rem;
   line-height: 1.6;
 }
+
+/* Editable watchlist — drag to reorder, free-text groups as sections. */
+.wl-mgr { display: grid; }
+.wl-sec { margin-bottom: var(--space-3); }
+.wl-sec-lab {
+  margin: var(--space-3) 0 var(--space-2);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint, var(--ink-soft));
+}
+.wl-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-top: var(--hairline) solid var(--rule);
+}
+.wl-row.dragging { opacity: 0.45; }
+.wl-grip {
+  flex: none;
+  color: var(--ink-faint, var(--ink-soft));
+  cursor: grab;
+  line-height: 0;
+  padding: 2px;
+}
+.wl-grip:active { cursor: grabbing; }
+.wl-x { padding: 0 9px; line-height: 1.7; flex: none; }
+.wl-main { flex: 1; min-width: 0; }
+.wl-open {
+  min-width: 0;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 2px 6px;
+  margin: -2px -6px;
+  font: inherit;
+}
+.wl-open .label { color: var(--ink); display: block; }
+.wl-open .small { color: var(--ink-soft); }
+.wl-grp {
+  flex: none;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-faint, var(--ink-soft));
+  background: var(--ground);
+  border: var(--hairline) solid var(--rule);
+  border-radius: var(--radius-pill);
+  padding: 3px 9px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.wl-grp.set { color: var(--brass); border-color: var(--accent-line, var(--rule)); }
+.wl-grp-input {
+  flex: none;
+  width: 92px;
+  font: inherit;
+  font-size: 0.78rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: var(--hairline) solid var(--brass);
+  border-radius: var(--radius);
+  padding: 4px 8px;
+}
+.wl-grp-input:focus-visible { outline: none; box-shadow: var(--focus); }

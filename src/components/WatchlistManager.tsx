@@ -3,6 +3,7 @@ import type { Instrument } from "../agent/types";
 import type { CardSize } from "../cards/types";
 import { rowLimit } from "../cards/types";
 import { PriceCell } from "./PriceCell";
+import { loadGroups, saveGroups, type GroupMap } from "../watchlist/groups";
 
 type Suggestion = { symbol: string; name: string };
 
@@ -18,6 +19,7 @@ export function WatchlistManager({
   onSuggest,
   onOpen,
   onManage,
+  onReorder,
   size = "lg",
   readOnly = false,
 }: {
@@ -31,6 +33,8 @@ export function WatchlistManager({
   onOpen?: (symbol: string) => void;
   /** Jump to the Account panel to edit — shown only in read-only mode. */
   onManage?: () => void;
+  /** Persist a new watchlist order (drag-to-reorder); enables grouping too. */
+  onReorder?: (symbols: string[]) => void;
   size?: CardSize;
   /** A view-only list (no add form, no remove) — editing lives in the Account panel. */
   readOnly?: boolean;
@@ -101,6 +105,8 @@ export function WatchlistManager({
     await add(top ? top.symbol : value);
   }
 
+  const editable = !readOnly && !!onReorder;
+
   return (
     <>
       {watched.length === 0 ? (
@@ -109,6 +115,13 @@ export function WatchlistManager({
             ? "Nothing on the watch yet. Add names in your Account."
             : "Nothing on the watch yet. Add a name and I'll keep an eye on it."}
         </p>
+      ) : editable ? (
+        <GroupedWatchlist
+          watched={watched}
+          onRemove={onRemove}
+          onOpen={onOpen}
+          onReorder={onReorder!}
+        />
       ) : (
         <div style={{ marginBottom: "var(--space-4)" }}>
           {shown.map((i) => (
@@ -254,4 +267,140 @@ export function WatchlistManager({
 function cap(s: string): string {
   const t = s.replace(/^the\s+/i, "");
   return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+/* The editable watchlist: drag to reorder, and give a name a free-text group
+   so a longer list reads as sections. Order persists to the watchlist; groups
+   persist on their own. */
+function GroupedWatchlist({
+  watched,
+  onRemove,
+  onOpen,
+  onReorder,
+}: {
+  watched: Instrument[];
+  onRemove: (symbol: string) => void;
+  onOpen?: (symbol: string) => void;
+  onReorder: (symbols: string[]) => void;
+}) {
+  const [groups, setGroups] = useState<GroupMap>(() => loadGroups());
+  const [editing, setEditing] = useState<string | null>(null);
+  const [draft, setDraft] = useState("");
+  const [drag, setDrag] = useState<string | null>(null);
+
+  const order = watched.map((i) => i.symbol);
+
+  function setGroup(sym: string, name: string) {
+    const next: GroupMap = { ...groups };
+    const t = name.trim();
+    if (t) next[sym] = t;
+    else delete next[sym];
+    saveGroups(next);
+    setGroups(next);
+    setEditing(null);
+  }
+
+  function drop(targetSym: string) {
+    const from = drag;
+    setDrag(null);
+    if (!from || from === targetSym) return;
+    const arr = order.filter((s) => s !== from);
+    const idx = arr.indexOf(targetSym);
+    if (idx < 0) arr.push(from);
+    else arr.splice(idx, 0, from);
+    onReorder(arr);
+  }
+
+  // Sections: non-empty groups in first-appearance order, then the untagged.
+  const sectionNames: string[] = [];
+  for (const i of watched) {
+    const g = groups[i.symbol] ?? "";
+    if (g && !sectionNames.includes(g)) sectionNames.push(g);
+  }
+  const hasUntagged = watched.some((i) => !(groups[i.symbol] ?? ""));
+  if (hasUntagged) sectionNames.push("");
+  const sections = sectionNames.map((name) => ({
+    name,
+    items: watched.filter((i) => (groups[i.symbol] ?? "") === name),
+  }));
+  const showHeaders = sectionNames.filter((n) => n).length > 0;
+
+  return (
+    <div className="wl-mgr" style={{ marginBottom: "var(--space-4)" }}>
+      {sections.map((sec) => (
+        <div className="wl-sec" key={sec.name || "_"}>
+          {showHeaders ? (
+            <p className="wl-sec-lab">{sec.name || "Ungrouped"}</p>
+          ) : null}
+          {sec.items.map((i) => (
+            <div
+              className={`wl-row${drag === i.symbol ? " dragging" : ""}`}
+              key={i.symbol}
+              draggable
+              onDragStart={() => setDrag(i.symbol)}
+              onDragEnd={() => setDrag(null)}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={() => drop(i.symbol)}
+            >
+              <span className="wl-grip" aria-hidden="true" title="Drag to reorder">
+                <svg width="12" height="14" viewBox="0 0 24 24" fill="currentColor">
+                  <circle cx="8" cy="6" r="1.6" /><circle cx="8" cy="12" r="1.6" /><circle cx="8" cy="18" r="1.6" />
+                  <circle cx="16" cy="6" r="1.6" /><circle cx="16" cy="12" r="1.6" /><circle cx="16" cy="18" r="1.6" />
+                </svg>
+              </span>
+              <button
+                type="button"
+                className="chip wl-x"
+                aria-label={`Stop watching ${i.name}`}
+                title={`Stop watching ${i.name}`}
+                onClick={() => onRemove(i.symbol)}
+              >
+                ×
+              </button>
+              <span className="wl-main">
+                {onOpen ? (
+                  <button type="button" className="ticker-open wl-open" onClick={() => onOpen(i.symbol)} title={`Open ${i.symbol} details`}>
+                    <span className="label">{i.symbol}</span>
+                    <span className="small">{cap(i.name)}</span>
+                  </button>
+                ) : (
+                  <span>
+                    <span className="label" style={{ display: "block", color: "var(--ink)" }}>{i.symbol}</span>
+                    <span className="small" style={{ color: "var(--ink-soft)" }}>{cap(i.name)}</span>
+                  </span>
+                )}
+              </span>
+              {editing === i.symbol ? (
+                <input
+                  className="wl-grp-input"
+                  autoFocus
+                  value={draft}
+                  placeholder="Group name"
+                  onChange={(e) => setDraft(e.target.value)}
+                  onBlur={() => setGroup(i.symbol, draft)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") setGroup(i.symbol, draft);
+                    else if (e.key === "Escape") setEditing(null);
+                  }}
+                />
+              ) : (
+                <button
+                  type="button"
+                  className={`wl-grp${groups[i.symbol] ? " set" : ""}`}
+                  onClick={() => {
+                    setDraft(groups[i.symbol] ?? "");
+                    setEditing(i.symbol);
+                  }}
+                  title="Set a group"
+                >
+                  {groups[i.symbol] ?? "+ group"}
+                </button>
+              )}
+              <PriceCell instrument={i} />
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
 }

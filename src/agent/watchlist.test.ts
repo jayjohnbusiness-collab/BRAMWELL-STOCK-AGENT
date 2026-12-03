@@ -44,6 +44,38 @@ describe("Market watchlist membership", () => {
   });
 });
 
+describe("Market watchlist order", () => {
+  it("setWatchlist keeps the given order (and held() follows it)", () => {
+    const m = new Market(FIXTURE);
+    m.setWatchlist(["star", "moon"]);
+    expect(m.watchlistSymbols()).toEqual(["STAR", "MOON"]);
+    expect(m.held().map((i) => i.symbol)).toEqual(["STAR", "MOON"]);
+  });
+
+  it("watch appends to the end; unwatch removes in place", () => {
+    const m = new Market(FIXTURE);
+    m.setWatchlist(["star", "moon"]);
+    m.watch("wheel");
+    expect(m.watchlistSymbols()).toEqual(["STAR", "MOON", "WHEEL"]);
+    m.unwatch("moon");
+    expect(m.watchlistSymbols()).toEqual(["STAR", "WHEEL"]);
+  });
+
+  it("reorderWatchlist reorders, keeping any omitted names at the end", () => {
+    const m = new Market(FIXTURE);
+    m.setWatchlist(["star", "moon", "wheel"]);
+    m.reorderWatchlist(["wheel", "star"]);
+    expect(m.watchlistSymbols()).toEqual(["WHEEL", "STAR", "MOON"]);
+  });
+
+  it("reorderWatchlist ignores names that aren't watched", () => {
+    const m = new Market(FIXTURE);
+    m.setWatchlist(["star", "moon"]);
+    m.reorderWatchlist(["moon", "ghost", "star"]);
+    expect(m.watchlistSymbols()).toEqual(["MOON", "STAR"]);
+  });
+});
+
 describe("editing the watchlist by asking Bramwell", () => {
   it("adds a name and confirms in character", () => {
     const b = new Bramwell(new Market(FIXTURE));
