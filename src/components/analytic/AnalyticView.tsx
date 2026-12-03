@@ -433,6 +433,12 @@ export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () =
         </div>
       </main>
 
+      {/* The selected name's price reads, as a persistent Aurora strip beneath
+          the reading — the same three metrics the phone shows, laid three-up. */}
+      <div className="ana-rr-metrics">
+        <Metrics candles={series.candles} mono={false} symbol={series.sym} />
+      </div>
+
       <footer className="ana-status">
         <span>
           <span className="ana-accent">●</span> {series.real ? "Finnhub · live prices" : "Simulated data"}
@@ -785,8 +791,124 @@ function MetricCanvas({
   return <canvas ref={ref} className="ana-metric-canvas" aria-hidden="true" />;
 }
 
-const glowFor = (mono: boolean, dir: number) => (mono ? "122,170,226" : dir >= 0 ? "70,201,138" : "226,114,111");
-const dustFor = (mono: boolean, dir: number) => (mono ? "150,200,255" : dir >= 0 ? "120,205,160" : "230,150,150");
+/* ---- Aurora chart style ------------------------------------------------
+ * The three metrics render in the "Aurora" cut: a smooth luminous core line
+ * over a soft halo and a gradient wash, read against a reference line/band,
+ * with the live point marked by a glowing bead. Theme-aware — it paints with
+ * source-over (no additive blend) and reads its colours from the app's theme
+ * tokens, so it sits correctly on the light paper and the dark panel alike.
+ * Colour is directional (green up / red down), or the steel accent in mono. */
+function cssVar(name: string, fallback: string): string {
+  if (typeof window === "undefined") return fallback;
+  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return v || fallback;
+}
+/** A colour (hex or rgb[a]) reduced to an "r,g,b" triple for rgba() strings. */
+function rgbParts(color: string, fallback: string): string {
+  const hex = color.match(/^#([0-9a-f]{6})$/i);
+  if (hex) { const n = parseInt(hex[1], 16); return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`; }
+  const rgb = color.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
+  if (rgb) return `${rgb[1]},${rgb[2]},${rgb[3]}`;
+  return fallback;
+}
+/** Directional line colour as "r,g,b", pulled from the live theme tokens. */
+function metricRGB(mono: boolean, dir: number): string {
+  if (mono) return rgbParts(cssVar("--brass", "#5f93cf"), "95,147,207");
+  return dir >= 0
+    ? rgbParts(cssVar("--data-up", "#1f7a4d"), "31,122,77")
+    : rgbParts(cssVar("--data-down", "#b23b3b"), "178,59,59");
+}
+function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  const rr = Math.min(r, h / 2, w / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr);
+  ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr);
+  ctx.arcTo(x, y, x + w, y, rr);
+  ctx.closePath();
+}
+
+type AuroraOpts = {
+  series: number[]; lo: number; hi: number; rgb: string;
+  refs?: { v: number; label?: string; accent?: boolean }[];
+  band?: [number, number]; tag?: string; t: number; reduced: boolean;
+};
+/** Paint one metric in the Aurora style into the canvas. */
+function drawAurora(ctx: CanvasRenderingContext2D, W: number, H: number, DPR: number, o: AuroraOpts) {
+  const { series, lo, hi, rgb } = o;
+  const n = series.length;
+  ctx.clearRect(0, 0, W, H);
+  if (n < 2) return;
+  // insets clear the card's own HTML chrome: the metric label (top-left) and
+  // the state line (bottom-left) sit over the canvas, so the plot stays below
+  // the first and above the second; the left inset is a small breathing margin.
+  const gutter = 12 * DPR, padR = 14 * DPR, padT = 23 * DPR, padB = 23 * DPR;
+  const plotW = W - gutter - padR, plotH = H - padT - padB, rng = (hi - lo) || 1;
+  const X = (i: number) => gutter + (plotW * i) / (n - 1);
+  const Y = (v: number) => (H - padB) - ((Math.max(lo, Math.min(hi, v)) - lo) / rng) * plotH;
+
+  const axisRGB = rgbParts(cssVar("--rule", "#e4e9ef"), "228,233,239");
+  const paper = cssVar("--paper", "#ffffff");
+
+  // reference band (value units) — the thing the curve is read against
+  if (o.band) {
+    const yA = Y(o.band[1]), yB = Y(o.band[0]);
+    ctx.fillStyle = `rgba(${rgb},0.08)`;
+    ctx.fillRect(gutter, Math.min(yA, yB), W - gutter - padR, Math.abs(yB - yA));
+  }
+  // reference lines (the card's HTML chrome + readout already name the figures,
+  // so the live cell carries the lines without their own numeric axis labels)
+  for (const rf of o.refs || []) {
+    const y = Y(rf.v);
+    ctx.strokeStyle = rf.accent ? `rgba(${rgb},0.5)` : `rgba(${axisRGB},0.9)`;
+    ctx.lineWidth = 1; ctx.setLineDash([3 * DPR, 4 * DPR]);
+    ctx.beginPath(); ctx.moveTo(gutter, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  const pts: [number, number][] = series.map((v, i) => [X(i), Y(v)]);
+  const trace = () => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < n; i++) ctx.lineTo(pts[i][0], pts[i][1]); };
+
+  // gradient wash under the line
+  trace();
+  ctx.lineTo(pts[n - 1][0], H - padB); ctx.lineTo(pts[0][0], H - padB); ctx.closePath();
+  const wash = ctx.createLinearGradient(0, padT, 0, H - padB);
+  wash.addColorStop(0, `rgba(${rgb},0.17)`); wash.addColorStop(1, `rgba(${rgb},0)`);
+  ctx.fillStyle = wash; ctx.fill();
+
+  // halo pass (soft glow via shadow), then a crisp core
+  ctx.lineJoin = "round"; ctx.lineCap = "round";
+  ctx.save();
+  ctx.shadowColor = `rgba(${rgb},0.9)`; ctx.shadowBlur = 9 * DPR;
+  ctx.strokeStyle = `rgba(${rgb},0.55)`; ctx.lineWidth = 2.2 * DPR; trace(); ctx.stroke();
+  ctx.restore();
+  ctx.strokeStyle = `rgb(${rgb})`; ctx.lineWidth = 2 * DPR; trace(); ctx.stroke();
+
+  // live bead at the present
+  const [nx, ny] = pts[n - 1];
+  const pulse = o.reduced ? 1 : 0.6 + 0.4 * Math.sin(o.t * 0.004);
+  const halo = ctx.createRadialGradient(nx, ny, 0, nx, ny, 12 * DPR);
+  halo.addColorStop(0, `rgba(${rgb},${0.5 * pulse})`); halo.addColorStop(1, `rgba(${rgb},0)`);
+  ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(nx, ny, 12 * DPR, 0, 6.2832); ctx.fill();
+  ctx.fillStyle = `rgb(${rgb})`; ctx.beginPath(); ctx.arc(nx, ny, 3.4 * DPR, 0, 6.2832); ctx.fill();
+  ctx.lineWidth = 1.5 * DPR; ctx.strokeStyle = paper;
+  ctx.beginPath(); ctx.arc(nx, ny, 3.4 * DPR, 0, 6.2832); ctx.stroke();
+
+  // optional "now" value pill, placed left of the bead and clamped into the plot
+  if (o.tag) {
+    ctx.font = `700 ${10.5 * DPR}px "Archivo Variable", ui-sans-serif, sans-serif`;
+    const tw = ctx.measureText(o.tag).width + 12 * DPR, th = 17 * DPR;
+    let tx = nx - tw - 9 * DPR;
+    if (tx < gutter + 2 * DPR) tx = Math.min(nx + 9 * DPR, W - padR - tw);
+    const ty = Math.max(padT, Math.min(ny - th / 2, H - padB - th));
+    roundRect(ctx, tx, ty, tw, th, 8 * DPR);
+    ctx.fillStyle = paper; ctx.fill();
+    ctx.lineWidth = 1; ctx.strokeStyle = `rgba(${rgb},0.9)`; ctx.stroke();
+    ctx.fillStyle = `rgb(${rgb})`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(o.tag, tx + tw / 2, ty + th / 2 + 0.5 * DPR);
+  }
+}
 
 export function Metrics({ candles, mono, symbol }: { candles: Candle[]; mono: boolean; symbol: string }) {
   const s = useMemo(() => metricStats(candles), [candles]);
@@ -798,27 +920,17 @@ export function Metrics({ candles, mono, symbol }: { candles: Candle[]; mono: bo
   const momCanvas = (
     <MetricCanvas
       candles={candles} mono={mono} symbol={symbol}
-      setup={(n) => Array.from({ length: 90 }, () => ({ fi: Math.random() * (n - 1), ph: Math.random() * 6.28 }))}
-      render={(ctx, W, H, t, m, DPR, reduced, st) => {
-        const dust = st as { fi: number; ph: number }[];
-        const rsi = s.rsi, rN = rsi.length;
-        const glow = glowFor(m, s.rsiRising ? 1 : -1), dcol = dustFor(m, s.rsiRising ? 1 : -1);
-        const padX = 15 * DPR, y0 = H * 0.74, amp = H * 0.5;
-        ctx.clearRect(0, 0, W, H);
-        const tW = W - padX * 2;
-        ctx.strokeStyle = "rgba(255,255,255,0.08)"; ctx.lineWidth = 1; ctx.setLineDash([2 * DPR, 3 * DPR]);
-        [30, 70].forEach((z) => { const zx = padX + (tW * z) / 100; ctx.beginPath(); ctx.moveTo(zx, y0 - amp); ctx.lineTo(zx, y0 + 6 * DPR); ctx.stroke(); });
-        ctx.setLineDash([]);
-        ctx.strokeStyle = "rgba(255,255,255,0.10)"; ctx.lineWidth = 1.5 * DPR; ctx.beginPath(); ctx.moveTo(padX, y0); ctx.lineTo(padX + tW, y0); ctx.stroke();
-        ctx.globalCompositeOperation = "lighter";
-        ctx.strokeStyle = `rgba(${glow},0.5)`; ctx.lineWidth = 1.4 * DPR; ctx.beginPath();
-        for (let i = 0; i < rN; i++) { const x = padX + (tW * i) / (rN - 1), yy = y0 - (rsi[i] / 100) * amp; i === 0 ? ctx.moveTo(x, yy) : ctx.lineTo(x, yy); }
-        ctx.stroke();
-        for (const d of dust) { if (!reduced) { d.fi += 0.02; if (d.fi > rN - 1) d.fi -= rN - 1; } const x = padX + (tW * d.fi) / (rN - 1), top = y0 - (lerp(rsi, d.fi) / 100) * amp, yy = top + (y0 - top) * (0.15 + 0.8 * Math.abs(Math.sin(d.ph + t * 0.001))); const tw = 0.4 + 0.6 * Math.sin(t * 0.003 + d.ph); ctx.fillStyle = `rgba(${dcol},${0.05 + tw * 0.1})`; ctx.fillRect(x, yy, 1.1 * DPR, 1.1 * DPR); }
-        const cur = rsi[rN - 1], bx = padX + (tW * cur) / 100, by = y0 - (cur / 100) * amp, pulse = reduced ? 1 : 0.6 + 0.4 * Math.sin(t * 0.004);
-        const g = ctx.createRadialGradient(bx, by, 0, bx, by, 13 * DPR); g.addColorStop(0, `rgba(${glow},${0.6 * pulse})`); g.addColorStop(1, `rgba(${glow},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(bx, by, 13 * DPR, 0, 6.28); ctx.fill();
-        ctx.fillStyle = "#eef3f9"; ctx.beginPath(); ctx.arc(bx, by, 2.6 * DPR, 0, 6.28); ctx.fill();
-        ctx.globalCompositeOperation = "source-over";
+      setup={() => null}
+      render={(ctx, W, H, t, m, DPR, reduced) => {
+        const rsi = s.rsi;
+        let dmin = Infinity, dmax = -Infinity;
+        for (const v of rsi) { if (v < dmin) dmin = v; if (v > dmax) dmax = v; }
+        const lo = Math.min(25, Math.floor(dmin / 5) * 5), hi = Math.max(75, Math.ceil(dmax / 5) * 5);
+        drawAurora(ctx, W, H, DPR, {
+          series: rsi, lo, hi, rgb: metricRGB(m, s.rsiRising ? 1 : -1),
+          refs: [{ v: 70 }, { v: 30 }],
+          tag: s.rsiNow.toFixed(0), t, reduced,
+        });
       }}
     />
   );
@@ -827,25 +939,16 @@ export function Metrics({ candles, mono, symbol }: { candles: Candle[]; mono: bo
   const trendCanvas = (
     <MetricCanvas
       candles={candles} mono={mono} symbol={symbol}
-      setup={(n) => Array.from({ length: 80 }, () => ({ fi: Math.random() * (n - 1), ph: Math.random() * 6.28 }))}
-      render={(ctx, W, H, t, m, DPR, reduced, st) => {
-        const dust = st as { fi: number; ph: number }[];
-        const stretch = s.stretch, N = stretch.length;
-        let sMax = 0.6; for (let i = 0; i < N; i++) sMax = Math.max(sMax, Math.abs(stretch[i]));
-        const cy = H * 0.6, cx = W * 0.5, half = W * 0.4, amp = H * 0.34;
-        ctx.clearRect(0, 0, W, H);
-        ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx, cy - 18 * DPR); ctx.lineTo(cx, cy + 12 * DPR); ctx.stroke();
-        ctx.strokeStyle = "rgba(255,255,255,0.08)"; ctx.beginPath(); ctx.moveTo(cx - half, cy); ctx.lineTo(cx + half, cy); ctx.stroke();
-        ctx.globalCompositeOperation = "lighter";
-        const glow = glowFor(m, s.stretchNow);
-        ctx.strokeStyle = `rgba(${glow},0.42)`; ctx.lineWidth = 1.3 * DPR; ctx.beginPath();
-        for (let i = 0; i < N; i++) { const x = cx - half + (2 * half * i) / (N - 1), yy = cy - (stretch[i] / sMax) * amp; i === 0 ? ctx.moveTo(x, yy) : ctx.lineTo(x, yy); }
-        ctx.stroke();
-        for (const d of dust) { if (!reduced) { d.fi += 0.02; if (d.fi > N - 1) d.fi -= N - 1; } const x = cx - half + (2 * half * d.fi) / (N - 1), v = lerp(stretch, d.fi), yy = cy - (v / sMax) * amp; const tw = 0.4 + 0.6 * Math.sin(t * 0.003 + d.ph); ctx.fillStyle = `rgba(${dustFor(m, v)},${0.05 + tw * 0.1})`; ctx.fillRect(x, yy, 1.1 * DPR, 1.1 * DPR); }
-        const cur = stretch[N - 1], bx = cx + half, by = cy - (cur / sMax) * amp, pulse = reduced ? 1 : 0.6 + 0.4 * Math.sin(t * 0.004);
-        const g = ctx.createRadialGradient(bx, by, 0, bx, by, 13 * DPR); g.addColorStop(0, `rgba(${glow},${0.6 * pulse})`); g.addColorStop(1, `rgba(${glow},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(bx, by, 13 * DPR, 0, 6.28); ctx.fill();
-        ctx.fillStyle = "#eef3f9"; ctx.beginPath(); ctx.arc(bx, by, 2.6 * DPR, 0, 6.28); ctx.fill();
-        ctx.globalCompositeOperation = "source-over";
+      setup={() => null}
+      render={(ctx, W, H, t, m, DPR, reduced) => {
+        const stretch = s.stretch;
+        let sMax = 0.6; for (const v of stretch) sMax = Math.max(sMax, Math.abs(v));
+        sMax *= 1.15; // headroom so the curve and the fair line clear the edges
+        drawAurora(ctx, W, H, DPR, {
+          series: stretch, lo: -sMax, hi: sMax, rgb: metricRGB(m, s.stretchNow),
+          refs: [{ v: 0, accent: true }],
+          tag: `${s.stretchNow >= 0 ? "+" : ""}${s.stretchNow.toFixed(1)}%`, t, reduced,
+        });
       }}
     />
   );
@@ -854,23 +957,16 @@ export function Metrics({ candles, mono, symbol }: { candles: Candle[]; mono: bo
   const rangeCanvas = (
     <MetricCanvas
       candles={candles} mono={mono} symbol={symbol}
-      setup={() => Array.from({ length: 70 }, () => ({ f: Math.random(), off: Math.random() - 0.5, ph: Math.random() * 6.28 }))}
-      render={(ctx, W, H, t, m, DPR, reduced, st) => {
-        const dust = st as { f: number; off: number; ph: number }[];
-        const pos = s.rangePct / 100;
-        const glow = glowFor(m, s.rangePct - 50), dcol = dustFor(m, s.rangePct - 50);
-        const x0 = W * 0.66, top = H * 0.34, bot = H * 0.84, colH = bot - top;
-        ctx.clearRect(0, 0, W, H);
-        ctx.strokeStyle = "rgba(255,255,255,0.10)"; ctx.lineWidth = 1; [top, bot].forEach((yy) => { ctx.beginPath(); ctx.moveTo(x0 - 10 * DPR, yy); ctx.lineTo(x0 + 10 * DPR, yy); ctx.stroke(); });
-        ctx.strokeStyle = "rgba(255,255,255,0.08)"; ctx.beginPath(); ctx.moveTo(x0, top); ctx.lineTo(x0, bot); ctx.stroke();
-        ctx.globalCompositeOperation = "lighter";
-        const py = bot - colH * pos;
-        const grad = ctx.createLinearGradient(0, bot, 0, py); grad.addColorStop(0, `rgba(${glow},0)`); grad.addColorStop(1, `rgba(${glow},0.35)`); ctx.strokeStyle = grad; ctx.lineWidth = 3 * DPR; ctx.beginPath(); ctx.moveTo(x0, bot); ctx.lineTo(x0, py); ctx.stroke();
-        for (const d of dust) { if (!reduced) { d.f += 0.004; if (d.f > 1) d.f -= 1; } const yy = bot - colH * d.f * pos, xx = x0 + d.off * 9 * DPR; const tw = 0.4 + 0.6 * Math.sin(t * 0.003 + d.ph); ctx.fillStyle = `rgba(${dcol},${0.05 + tw * 0.1})`; ctx.fillRect(xx, yy, 1.2 * DPR, 1.2 * DPR); }
-        const pulse = reduced ? 1 : 0.6 + 0.4 * Math.sin(t * 0.004);
-        const g = ctx.createRadialGradient(x0, py, 0, x0, py, 14 * DPR); g.addColorStop(0, `rgba(${glow},${0.6 * pulse})`); g.addColorStop(1, `rgba(${glow},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x0, py, 14 * DPR, 0, 6.28); ctx.fill();
-        ctx.fillStyle = "#eef3f9"; ctx.beginPath(); ctx.arc(x0, py, 2.8 * DPR, 0, 6.28); ctx.fill();
-        ctx.globalCompositeOperation = "source-over";
+      setup={() => null}
+      render={(ctx, W, H, t, m, DPR, reduced) => {
+        // where each close sat inside the window's high–low, ending at rangePct
+        const span = (s.hi - s.lo) || 1;
+        const pos = s.closes.map((c) => ((c - s.lo) / span) * 100);
+        drawAurora(ctx, W, H, DPR, {
+          series: pos, lo: 0, hi: 100, rgb: metricRGB(m, s.rangePct - 50),
+          band: [0, 15], // the session floor the print is loitering near
+          tag: `${s.rangePct.toFixed(0)}%`, t, reduced,
+        });
       }}
     />
   );

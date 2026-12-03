@@ -114,14 +114,14 @@
   letter-spacing: -0.02em;
   color: var(--ink);
 }
+/* The name now rides inline in the headline — "Good evening, Jay" — rather
+   than sitting on its own line, so it inherits the display size and ink. */
 .home-greet-name {
-  margin-top: 14px;
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 1.15rem;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
+  font-weight: 800;
+  letter-spacing: inherit;
+  text-transform: none;
+  color: inherit;
 }
 .home-greet-since {
   margin-top: 18px;
@@ -140,7 +140,6 @@
   gap: 12px;
   margin-top: 14px;
 }
-.home-greet-id .home-greet-name,
 .home-greet-id .home-greet-since {
   margin-top: 0;
 }
