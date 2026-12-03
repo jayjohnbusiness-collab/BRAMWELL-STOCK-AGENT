@@ -332,6 +332,13 @@
   overscroll-behavior: contain;
   padding: var(--space-2) var(--space-2) var(--space-5) 0;
 }
+/* Rest the log on the composer: a short brief sits just above the input
+   instead of stranding a gap in the middle of the rail. The auto-margin
+   spacer collapses to 0 once messages overflow, so the top stays scrollable. */
+.messages::before {
+  content: "";
+  margin-top: auto;
+}
 
 /*
  * Quiet, thin scrollbars so the pane edge doesn't read as a hard divider.
