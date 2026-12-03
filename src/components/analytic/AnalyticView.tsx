@@ -256,6 +256,19 @@ function useSeries(ctx: CardContext, sym: string, range: ChartRange): { sym: str
   return { sym, candles, last, chg, real: fromFeed && hasLiveKey() };
 }
 
+/** Chart intervals for the intraday card's toggle. */
+const CHART_RANGES: ChartRange[] = ["1D", "1W", "1M"];
+function rangeFull(r: ChartRange): string {
+  return r === "1D" ? "1 Day" : r === "1W" ? "1 Week" : "1 Month";
+}
+/** Plain-language help for the reading's side panels (mirrors the mobile map). */
+function panelHelpDesk(title: string): { term: string; def: string } | null {
+  if (title === "Key levels") return { term: "Key levels", def: DEFS.keyLevels };
+  if (title === "Unusual flow") return { term: "Unusual flow", def: DEFS.unusualFlow };
+  if (title === "Pair watch") return { term: "Correlation", def: DEFS.correlation };
+  return null;
+}
+
 export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () => void }) {
   const [surface, setSurface] = useState<SurfaceType>("iv");
   // Which way the reading slides when the surface changes: forward (new tab to
@@ -399,6 +412,16 @@ export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () =
         </div>
       ) : null}
 
+      {/* The market's mood, read on top — the same gauge the phone leads with. */}
+      <div className="ana-mood" aria-label="Risk appetite">
+        <span className="ana-mood-n ana-num">68</span>
+        <div className="ana-mood-mid">
+          <span className="ana-lab ana-with-help">Risk appetite<HelpDot term="Risk appetite" def={DEFS.riskAppetite} /></span>
+          <span className="ana-mood-st">Risk-on · expanding</span>
+        </div>
+        <div className="ana-mood-meter"><i /></div>
+      </div>
+
       <div className="ana-board">
       <section className="ana-card ana-read-card">
       <div className="ana-card-head">
@@ -450,6 +473,52 @@ export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () =
         </div>
       </main>
       </section>
+
+      {/* Middle column: the intraday chart + the reading's side panels
+          (Key levels / Unusual flow for Vol; Book wall; Pair watch, etc). */}
+      <div className="ana-mid">
+        <section className="ana-card ana-chart-card" aria-label={`${series.sym} price`}>
+          <div className="ana-card-head">
+            <h2 className="ana-card-title">{series.sym}<span className="sub">{rangeFull(range)}</span></h2>
+            <span className="ana-chart-hr">
+              <span className="ana-iv" role="group" aria-label="Chart interval">
+                {CHART_RANGES.map((r) => (
+                  <button key={r} type="button" className={range === r ? "on" : ""} aria-pressed={range === r} onClick={() => setRange(r)} title={`View ${rangeFull(r)}`}>
+                    {r}
+                  </button>
+                ))}
+              </span>
+              <span className={`ana-num ${series.chg >= 0 ? "up" : "dn"}`}>
+                {series.last.toFixed(2)} {series.chg >= 0 ? "▲" : "▼"} {series.chg >= 0 ? "+" : ""}{series.chg.toFixed(2)}%
+              </span>
+            </span>
+          </div>
+          <div className="ana-card-body ana-chan">
+            <LuminousChannel candles={series.candles} mono={false} symbol={series.sym} range={range} />
+          </div>
+        </section>
+
+        {reading.panels.map((p) => {
+          const help = panelHelpDesk(p.title);
+          return (
+            <section className="ana-card ana-panel-card" key={p.title} aria-label={p.title}>
+              <div className="ana-card-head">
+                <h2 className="ana-card-title">{p.title}</h2>
+                {help ? <HelpDot term={help.term} def={help.def} /> : null}
+              </div>
+              <div className="ana-card-body ana-panel-body">
+                {p.note ? <p className="ana-panel-note">{p.note}</p> : null}
+                {p.rows.map((r, idx) => (
+                  <div className="ana-kv" key={`${r.k}-${idx}`}>
+                    <span className="k">{r.k}</span>
+                    <span className={`v ana-num ${r.tone ?? ""}`}><AnimatedNumber text={r.v} /></span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          );
+        })}
+      </div>
 
       <div className="ana-rail">
         {/* The selected name's price reads — the three Aurora metrics. */}
