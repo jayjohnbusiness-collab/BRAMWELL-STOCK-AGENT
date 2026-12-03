@@ -1269,6 +1269,10 @@
   .tagline {
     display: none;
   }
+  /* The glass header carries its own hairline edge; drop the separate rule. */
+  .rule {
+    display: none;
+  }
 
   /* The action icons stay inline with the wordmark, pinned to the top-right —
      not dropped to a second row. The brand lockup shrinks a touch so the whole
@@ -1276,8 +1280,28 @@
   .live-detail {
     display: none;
   }
+  /* On a phone the header becomes a frosted-glass bar pinned to the top: it
+     bleeds past the shell's gutters to the screen edges (cancelling the
+     shell padding, re-adding it inside so content still clears the notch and
+     sides), blurs the board scrolling under it, and carries a hairline edge. */
   .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
     flex-wrap: nowrap;
+    margin: calc(-1 * max(var(--space-5), env(safe-area-inset-top, 0px)))
+      calc(-1 * max(var(--space-4), env(safe-area-inset-right, 0px)))
+      0
+      calc(-1 * max(var(--space-4), env(safe-area-inset-left, 0px)));
+    padding: max(var(--space-4), env(safe-area-inset-top, 0px))
+      max(var(--space-4), env(safe-area-inset-right, 0px))
+      var(--space-3)
+      max(var(--space-4), env(safe-area-inset-left, 0px));
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.3);
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.3);
+    border-bottom: var(--hairline) solid var(--glass-border);
+    box-shadow: 0 1px 0 var(--glass-sheen) inset;
   }
   .wordmark {
     font-size: 19px;
