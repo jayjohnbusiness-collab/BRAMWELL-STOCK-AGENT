@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { LuminousChannel, Metrics, HelpDot, DEFS, surfaceDef } from "./AnalyticView";
+import { HelpDot, DEFS, surfaceDef } from "./AnalyticView";
+import { LedgerChart, LedgerMetrics } from "./LedgerChart";
 import { AnimatedNumber } from "./AnimatedNumber";
 import { useSlidingPill } from "./useSlidingPill";
 import { readingData } from "./readings";
@@ -261,33 +262,39 @@ export function StudyMobile(props: StudyMobileProps) {
           )}
         </section>
 
-        {/* real-data band — intraday chart + the three metrics */}
-        <section className="anm-band">
+        {/* real-data band — the "Ledger line" chart + the three metrics */}
+        <section className="anm-band" aria-label="Price chart">
           <div className="anm-band-h">
-            <span className="ana-lab">
-              {series.sym} · {rangeMeta.full}
-            </span>
-            <div className="anm-band-hr">
-              <div className="ana-iv" role="group" aria-label="Chart interval">
-                {RANGES.map((r) => (
-                  <button key={r.key} type="button" className={range === r.key ? "on" : ""} aria-pressed={range === r.key} onClick={() => setRange(r.key)} title={`View ${r.full}`}>
-                    {r.label}
-                  </button>
-                ))}
-              </div>
-              <span className={`ana-lab ana-num ${series.chg >= 0 ? "up" : "dn"}`}>
-                {series.last.toFixed(2)} {series.chg >= 0 ? "▲" : "▼"} {series.chg >= 0 ? "+" : ""}
-                {series.chg.toFixed(2)}%
+            <div className="anm-band-hl">
+              <span className="ana-lab">
+                {series.sym} · {rangeMeta.full}
+              </span>
+              <span className="anm-band-px ana-num">
+                {series.last.toFixed(2)}{" "}
+                <small className={series.chg >= 0 ? "up" : "dn"}>
+                  {series.chg >= 0 ? "+" : "−"}
+                  {Math.abs(series.last - series.last / (1 + series.chg / 100)).toFixed(2)} · {series.chg >= 0 ? "+" : "−"}
+                  {Math.abs(series.chg).toFixed(2)}%
+                </small>
               </span>
             </div>
+            <div className="ana-iv" role="group" aria-label="Chart interval">
+              {RANGES.map((r) => (
+                <button key={r.key} type="button" className={range === r.key ? "on" : ""} aria-pressed={range === r.key} onClick={() => setRange(r.key)} title={`View ${r.full}`}>
+                  {r.label}
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="anm-chan">
-            <LuminousChannel candles={series.candles} mono={false} symbol={series.sym} range={range} />
-          </div>
+          <LedgerChart
+            candles={series.candles}
+            range={range}
+            prevClose={selInst && selInst.changePct > -100 ? selInst.basePrice / (1 + selInst.changePct / 100) : undefined}
+          />
         </section>
 
         <section className="anm-metrics-wrap" aria-label="Price metrics">
-          <Metrics candles={series.candles} mono={false} symbol={series.sym} />
+          <LedgerMetrics candles={series.candles} />
         </section>
 
         <footer className="anm-foot">

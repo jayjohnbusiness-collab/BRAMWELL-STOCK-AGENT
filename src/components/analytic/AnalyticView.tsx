@@ -699,12 +699,12 @@ function rsiSeries(closes: number[], period = 14): number[] {
   return out;
 }
 
-type MetricStats = {
+export type MetricStats = {
   closes: number[]; rsi: number[]; stretch: number[]; meanL: number[];
   rsiNow: number; rsiRising: boolean; stretchNow: number; rangePct: number; lo: number; hi: number;
 };
 
-function metricStats(candles: Candle[]): MetricStats {
+export function metricStats(candles: Candle[]): MetricStats {
   const closes = candles.map((c) => c.c);
   const n = closes.length;
   const { meanL } = channelBands(closes);

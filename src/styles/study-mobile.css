@@ -526,39 +526,230 @@
   line-height: 1.5;
 }
 
-/* ---- real-data band ---- */
+/* ---- real-data band: "Ledger line" (Study charts revamp, Direction A) ---- */
 .anm-band {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 12px;
-  overflow: hidden;
+  padding: 13px 13px 12px;
   display: flex;
   flex-direction: column;
+  gap: 8px;
 }
 .anm-band-h {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 10px 13px 6px;
 }
-.anm-band-hr {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-}
-.anm-chan {
-  height: 190px;
+.anm-band-hl {
   display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.anm-band-px {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.anm-band-px small {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.ldg {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ldg-scrub {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 16px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.ldg-scrub-t,
+.ldg-scrub-hint {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--faint);
+}
+.ldg-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+.ldg-fill-top {
+  stop-color: var(--live);
+  stop-opacity: 0.16;
+}
+.ldg-fill-bot {
+  stop-color: var(--live);
+  stop-opacity: 0;
+}
+.ldg-rule {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.ldg-prev {
+  stroke: var(--dim);
+  stroke-opacity: 0.6;
+  stroke-dasharray: 2 3;
+}
+.ldg-line {
+  fill: none;
+  stroke: var(--live);
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.ldg-cross {
+  stroke: var(--dim);
+  stroke-opacity: 0.5;
+}
+.ldg-halo {
+  fill: var(--live);
+  fill-opacity: 0.16;
+}
+.ldg-dot {
+  fill: var(--live);
+}
+.ldg-tick {
+  font-family: var(--font-display);
+  font-size: 10px;
+  fill: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.ldg-ohlc {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+.ldg-cell {
+  background: var(--void);
+  border-radius: 9px;
+  padding: 7px 9px;
+  min-width: 0;
+}
+.ldg-cell .k {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.ldg-cell .v {
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ldg-empty {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--faint);
+  font-size: 12px;
 }
 
 .anm-metrics-wrap {
+  background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 12px;
-  overflow: hidden;
+  padding: 0 13px;
 }
-.ana-m .ana-metrics {
-  grid-template-rows: repeat(3, 76px);
+.ldg-track {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px 0 12px;
+}
+.ldg-track + .ldg-track {
+  border-top: 1px solid var(--line);
+}
+.ldg-track-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ldg-track-v {
+  font-size: 18px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.ldg-track-v small {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--dim);
+}
+.ldg-bar {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--void);
+  margin: 3px 0;
+}
+.ldg-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.ldg-zone:first-child {
+  border-radius: 999px 0 0 999px;
+}
+.ldg-zone.dn {
+  background: color-mix(in srgb, var(--ana-down) 16%, transparent);
+}
+.ldg-zone.up {
+  background: color-mix(in srgb, var(--ana-up) 16%, transparent);
+  border-radius: 0 999px 999px 0;
+}
+.ldg-zone.fair {
+  background: color-mix(in srgb, var(--live) 20%, transparent);
+  border-radius: 0;
+}
+.ldg-knob {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--panel);
+  border: 3px solid var(--live);
+  transition: left 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.ldg-knob.up {
+  border-color: var(--ana-up);
+}
+.ldg-knob.dn {
+  border-color: var(--ana-down);
+}
+.ldg-track-f {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--faint);
+}
+.ldg-state {
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ldg-knob {
+    transition: none;
+  }
 }
 
 /* ---- footer ---- */
