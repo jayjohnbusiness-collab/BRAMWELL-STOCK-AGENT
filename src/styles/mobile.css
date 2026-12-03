@@ -209,6 +209,21 @@
     padding: var(--space-3) var(--space-4);
   }
 
+  /* In the glass themes these mobile surfaces turn to frosted glass like the
+     board cards, instead of a flat paper panel. */
+  :root[data-theme="glass"] .m-hero,
+  :root[data-theme="glass-light"] .m-hero,
+  :root[data-theme="glass"] .m-card,
+  :root[data-theme="glass-light"] .m-card,
+  :root[data-theme="glass"] .m-list,
+  :root[data-theme="glass-light"] .m-list {
+    background: var(--glass-bg);
+    border-color: var(--glass-border);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat, 140%));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat, 140%));
+    box-shadow: var(--shadow-card), inset 0 1px 0 var(--glass-sheen);
+  }
+
   /* --- Holdings view --- */
   .m-holdings {
     display: flex;

@@ -111,12 +111,13 @@
  * them. A brighter edge and sheen keep them legible against what shows behind.
  */
 :root[data-theme="glass"] {
-  /* A thin, near-neutral veil — low alpha so the wash behind reads clearly
-     through the pane, and only a whisper of blue so the glass looks like clear
-     frost catching light rather than a solid navy panel. */
-  --glass-bg: rgba(30, 41, 56, 0.14);
-  --glass-border: rgba(255, 255, 255, 0.18);
-  --glass-sheen: rgba(255, 255, 255, 0.14);
+  /* A frosted slate veil. The old 0.14 was so clear that over the dark regions
+     of the wash the cards vanished into the base and read as plain dark panels;
+     this carries enough presence to read as a distinct pane of frosted glass
+     everywhere, while still refracting the wash and blur behind it. */
+  --glass-bg: rgba(40, 54, 74, 0.46);
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-sheen: rgba(255, 255, 255, 0.12);
   --glass-blur: 20px;
   /* Just past neutral — enough to keep the frost lively without amplifying the
      dark ground into a saturated blue (the old 190% did exactly that). */

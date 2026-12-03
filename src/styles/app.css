@@ -1312,7 +1312,18 @@
     gap: var(--space-2);
     flex: none;
   }
+  /* The Study has its own tab in the bottom bar on a phone, so drop its header
+     button and let the search grow to fill the freed space. */
+  .analytic-btn {
+    display: none;
+  }
+  .header-right {
+    flex: 1;
+    min-width: 0;
+  }
   .header-actions {
+    flex: 1;
+    min-width: 0;
     gap: var(--space-2);
   }
   .account-btn .btn-label {
@@ -1320,6 +1331,25 @@
   }
   .account-btn {
     padding: 8px 10px;
+  }
+  /* The search becomes a full-width field: icon + "Search" placeholder left,
+     the ⌘K hint pinned right. */
+  .cmdk-trigger {
+    flex: 1;
+    min-width: 0;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+  .cmdk-trigger .btn-label {
+    display: inline;
+    color: var(--ink-soft);
+    font-weight: 500;
+  }
+  .cmdk-trigger .cmdk-kbd {
+    margin-left: auto;
+  }
+  .account-btn:not(.cmdk-trigger) {
+    flex: none;
   }
 
   /* The market cards are the main view; leave room for the floating orb. */

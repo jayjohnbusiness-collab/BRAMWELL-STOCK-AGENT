@@ -238,10 +238,22 @@
   background: var(--live);
   border-color: var(--live);
 }
+/* The selected fill is --live, which is a DARK navy in the light themes and a
+   LIGHT steel in the dark themes — so the text must flip with it. Default
+   (light themes): light text on the navy fill. */
 .anm-chip.on .s {
-  color: #0b1017;
+  color: #f4f8fd;
 }
 .anm-chip.on .d {
+  color: rgba(244, 248, 253, 0.82);
+}
+/* Dark themes: --live is a light steel, so go back to dark text. */
+:root[data-theme="dark"] .anm-chip.on .s,
+:root[data-theme="glass"] .anm-chip.on .s {
+  color: #0b1017;
+}
+:root[data-theme="dark"] .anm-chip.on .d,
+:root[data-theme="glass"] .anm-chip.on .d {
   color: #0b2037;
 }
 .anm-chip:focus-visible {
