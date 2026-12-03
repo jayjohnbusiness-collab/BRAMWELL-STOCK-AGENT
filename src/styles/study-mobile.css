@@ -238,11 +238,13 @@
   background: var(--live);
   border-color: var(--live);
 }
+/* Text on the selected chip follows --on-accent, so it reads on every theme:
+   white on the light themes' deep navy, near-black on the dark themes' steel. */
 .anm-chip.on .s {
-  color: #0b1017;
+  color: var(--on-accent);
 }
 .anm-chip.on .d {
-  color: #0b2037;
+  color: color-mix(in srgb, var(--on-accent) 78%, var(--live));
 }
 .anm-chip:focus-visible {
   outline: 2px solid var(--live);

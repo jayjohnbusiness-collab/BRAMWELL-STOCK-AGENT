@@ -1278,18 +1278,26 @@
   }
   .app-header {
     flex-wrap: nowrap;
+    column-gap: 10px;
   }
   .wordmark {
     font-size: 19px;
   }
+  /* The right cluster takes all the room left after the brand lockup, so the
+     search field can stretch across it. */
   .header-right {
     margin-left: auto;
     margin-top: 0;
     gap: var(--space-2);
-    flex: none;
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: flex-end;
   }
   .header-actions {
-    gap: var(--space-2);
+    gap: 6px;
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: flex-end;
   }
   .account-btn .btn-label {
     display: none;
@@ -1297,6 +1305,40 @@
   .account-btn {
     padding: 8px 10px;
   }
+  /* The Study lives in the bottom tab bar on the phone, so the header copy is
+     dropped here (desktop keeps it — there's no tab bar there). */
+  .analytic-btn {
+    display: none;
+  }
+  /* Search grows into the freed space: a field-like pill with the icon and a
+     quiet "Search" label. The ⌘K hint is dropped on the phone — there's no
+     keyboard to press it on, and the label earns the room instead. */
+  .cmdk-trigger {
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: flex-start;
+    gap: 6px;
+    padding-left: 11px;
+    padding-right: 10px;
+  }
+  .cmdk-trigger svg {
+    flex: none;
+  }
+  .cmdk-trigger .btn-label {
+    display: inline;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+    color: var(--ink-soft);
+  }
+  .cmdk-trigger .cmdk-kbd {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
 
   /* The market cards are the main view; leave room for the floating orb. */
   .screen-pane {
