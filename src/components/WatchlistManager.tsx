@@ -287,6 +287,7 @@ function GroupedWatchlist({
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [drag, setDrag] = useState<string | null>(null);
+  const [overGroup, setOverGroup] = useState<string | null>(null);
 
   const order = watched.map((i) => i.symbol);
 
@@ -300,15 +301,43 @@ function GroupedWatchlist({
     setEditing(null);
   }
 
-  function drop(targetSym: string) {
-    const from = drag;
-    setDrag(null);
-    if (!from || from === targetSym) return;
-    const arr = order.filter((s) => s !== from);
-    const idx = arr.indexOf(targetSym);
-    if (idx < 0) arr.push(from);
-    else arr.splice(idx, 0, from);
+  // Move `sym` into `group` (blank clears it) and splice it into the order:
+  // before `beforeSym` when dropped on a row, else after that group's last
+  // current member so a drop into a section lands at the section's end.
+  function applyMove(sym: string, group: string, beforeSym?: string) {
+    const nextGroups: GroupMap = { ...groups };
+    const t = group.trim();
+    if (t) nextGroups[sym] = t;
+    else delete nextGroups[sym];
+    const arr = order.filter((s) => s !== sym);
+    let idx = beforeSym ? arr.indexOf(beforeSym) : -1;
+    if (idx < 0 && !beforeSym) {
+      const members = arr.filter((s) => (nextGroups[s] ?? "") === t);
+      if (members.length) idx = arr.indexOf(members[members.length - 1]) + 1;
+    }
+    if (idx < 0) arr.push(sym);
+    else arr.splice(idx, 0, sym);
+    saveGroups(nextGroups);
+    setGroups(nextGroups);
     onReorder(arr);
+    setDrag(null);
+    setOverGroup(null);
+  }
+
+  function dropOnRow(targetSym: string, targetGroup: string) {
+    if (!drag || drag === targetSym) {
+      setDrag(null);
+      setOverGroup(null);
+      return;
+    }
+    applyMove(drag, targetGroup, targetSym);
+  }
+  function dropOnSection(name: string) {
+    if (!drag) {
+      setOverGroup(null);
+      return;
+    }
+    applyMove(drag, name, undefined);
   }
 
   // Sections: non-empty groups in first-appearance order, then the untagged.
@@ -328,7 +357,20 @@ function GroupedWatchlist({
   return (
     <div className="wl-mgr" style={{ marginBottom: "var(--space-4)" }}>
       {sections.map((sec) => (
-        <div className="wl-sec" key={sec.name || "_"}>
+        <div
+          className={`wl-sec${overGroup === sec.name && drag ? " drop-over" : ""}`}
+          key={sec.name || "_"}
+          onDragOver={(e) => {
+            if (drag) {
+              e.preventDefault();
+              setOverGroup(sec.name);
+            }
+          }}
+          onDrop={(e) => {
+            e.preventDefault();
+            dropOnSection(sec.name);
+          }}
+        >
           {showHeaders ? (
             <p className="wl-sec-lab">{sec.name || "Ungrouped"}</p>
           ) : null}
@@ -338,9 +380,22 @@ function GroupedWatchlist({
               key={i.symbol}
               draggable
               onDragStart={() => setDrag(i.symbol)}
-              onDragEnd={() => setDrag(null)}
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={() => drop(i.symbol)}
+              onDragEnd={() => {
+                setDrag(null);
+                setOverGroup(null);
+              }}
+              onDragOver={(e) => {
+                if (drag) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setOverGroup(sec.name);
+                }
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropOnRow(i.symbol, sec.name);
+              }}
             >
               <span className="wl-grip" aria-hidden="true" title="Drag to reorder">
                 <svg width="12" height="14" viewBox="0 0 24 24" fill="currentColor">
