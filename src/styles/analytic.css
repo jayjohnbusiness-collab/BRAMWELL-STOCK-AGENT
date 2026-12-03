@@ -244,21 +244,17 @@
 /* Desktop reading view: the reading and the metrics sit side by side, so the
    price reads no longer crowd the volatility figures. */
 .ana-rr-mid { flex: 1; min-height: 0; display: flex; }
-/* The metrics are a debossed column on the right — pressed into the panel. */
-.ana-rr-metrics { flex: none; width: 336px; border-left: 1px solid var(--line); min-height: 0; display: flex; }
-.ana-rr-metrics .ana-metrics { width: 100%; height: 100%; }
-/* Debossed cards: a recessed well with an inner top shadow and a soft lower
-   lip, so each metric reads as engraved into the surface. */
-.ana-rr-metrics .ana-metric {
-  background: color-mix(in srgb, var(--panel) 95%, var(--ink));
-  box-shadow: inset 0 2px 5px rgba(20, 28, 40, 0.09), inset 0 -1px 0 rgba(255, 255, 255, 0.7);
-}
-.ana-rr-metrics .ana-metric-readout { border-left-color: color-mix(in srgb, var(--rule) 70%, transparent); }
-:root[data-theme="dark"] .ana-rr-metrics .ana-metric,
-:root[data-theme="glass"] .ana-rr-metrics .ana-metric {
-  background: color-mix(in srgb, var(--panel) 88%, #000);
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
-}
+/* The metrics are an OPEN LEDGER column, not boxed cards — they share the
+   Study's own ground and the reading's card-less language. Each read is set
+   off only by a single hairline, like ledger rules; no panel fill, no
+   borders around the cell, no deboss. A hairline divides it from the
+   reading. */
+.ana-rr-metrics { flex: none; width: 340px; min-height: 0; display: flex;
+  background: var(--ground); border-left: 1px solid var(--rule); }
+.ana-rr-metrics .ana-metrics { width: 100%; height: 100%; background: transparent; gap: 0; }
+.ana-rr-metrics .ana-metric { background: transparent; box-shadow: none; }
+.ana-rr-metrics .ana-metric + .ana-metric { border-top: 1px solid var(--rule); }
+.ana-rr-metrics .ana-metric-readout { border-left: 1px solid var(--rule); }
 .ana-metric { background: var(--panel); display: grid; grid-template-columns: minmax(0, 1fr) 104px; min-width: 0; min-height: 0; overflow: hidden; }
 .ana-metric-viz { position: relative; overflow: hidden; min-width: 0; }
 .ana-metric-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }

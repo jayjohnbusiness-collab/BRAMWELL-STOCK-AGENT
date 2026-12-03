@@ -813,6 +813,18 @@ function rgbParts(color: string, fallback: string): string {
   if (rgb) return `${rgb[1]},${rgb[2]},${rgb[3]}`;
   return fallback;
 }
+/** The nearest opaque background behind an element — so the bead ring and the
+ * value pill read as cut from whatever surface the chart actually sits on (the
+ * Study's ground on desktop, the panel on mobile), not a fixed token. */
+function nearestBg(el: Element | null): string {
+  let n: Element | null = el;
+  while (n) {
+    const c = getComputedStyle(n).backgroundColor;
+    if (c && c !== "transparent" && !/rgba?\([^)]*,\s*0\)/.test(c)) return c;
+    n = n.parentElement;
+  }
+  return cssVar("--paper", "#ffffff");
+}
 /** Directional line colour as "r,g,b", pulled from the live theme tokens. */
 function metricRGB(mono: boolean, dir: number): string {
   if (mono) return rgbParts(cssVar("--brass", "#5f93cf"), "95,147,207");
@@ -851,7 +863,7 @@ function drawAurora(ctx: CanvasRenderingContext2D, W: number, H: number, DPR: nu
   const Y = (v: number) => (H - padB) - ((Math.max(lo, Math.min(hi, v)) - lo) / rng) * plotH;
 
   const axisRGB = rgbParts(cssVar("--rule", "#e4e9ef"), "228,233,239");
-  const paper = cssVar("--paper", "#ffffff");
+  const paper = nearestBg(ctx.canvas);
 
   // reference band (value units) — the thing the curve is read against
   if (o.band) {
