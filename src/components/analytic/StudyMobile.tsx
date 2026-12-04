@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LuminousChannel, Metrics, HelpDot, DEFS, surfaceDef } from "./AnalyticView";
+import { BookChart, Metrics, HelpDot, DEFS, surfaceDef, type BookLine } from "./AnalyticView";
 import { AnimatedNumber } from "./AnimatedNumber";
 import { useSlidingPill } from "./useSlidingPill";
 import { readingData } from "./readings";
@@ -54,6 +54,7 @@ export interface StudyMobileProps {
   range: ChartRange;
   setRange: (r: ChartRange) => void;
   series: StudySeries;
+  bookLines: BookLine[];
   selInst: Instrument | undefined;
 }
 
@@ -87,7 +88,7 @@ function panelHelp(title: string): { term: string; def: string } | null {
 }
 
 export function StudyMobile(props: StudyMobileProps) {
-  const { ctx, onClose, clock, held, rows, selected, setSelected, surface, setSurface, range, setRange, series, selInst } = props;
+  const { ctx, onClose, clock, held, rows, selected, setSelected, surface, setSurface, range, setRange, series, bookLines, selInst } = props;
   // Real correlation from the feed's candle returns (Phase 2); null until the
   // first fetch resolves, when readingData falls back to the deterministic matrix.
   const corr = useCorrelation(ctx, held);
@@ -282,7 +283,7 @@ export function StudyMobile(props: StudyMobileProps) {
             </div>
           </div>
           <div className="anm-chan">
-            <LuminousChannel candles={series.candles} mono={false} symbol={series.sym} range={range} />
+            <BookChart lines={bookLines} selected={selected} range={range} />
           </div>
         </section>
 

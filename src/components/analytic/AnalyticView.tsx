@@ -258,7 +258,7 @@ function useSeries(ctx: CardContext, sym: string, range: ChartRange): { sym: str
 }
 
 /** One watchlist name's intraday closes, for the overlay chart. */
-interface BookLine {
+export interface BookLine {
   sym: string;
   closes: number[];
   times: number[];
@@ -337,7 +337,7 @@ function fmtAxisTime(t: number, range: ChartRange): string {
  * fans out, and whether the group is green or red — read off a 0% prior-close
  * line with the names ranked at the right edge.
  */
-function BookChart({ lines, selected, range }: { lines: BookLine[]; selected: string; range: ChartRange }) {
+export function BookChart({ lines, selected, range }: { lines: BookLine[]; selected: string; range: ChartRange }) {
   if (lines.length < 1) return null;
   const W = 1000, H = 380, PADX = 16, PADY = 16, RM = 150;
   const series = lines.map((l) => {
@@ -362,9 +362,15 @@ function BookChart({ lines, selected, range }: { lines: BookLine[]; selected: st
   ticks.sort((a, b) => a - b);
 
   const tLine = series.find((l) => l.sel) ?? series[0];
+  const seenX = new Set<string>();
   const xticks = [0, 0.34, 0.67, 1].map((f) => {
     const idx = Math.round(f * Math.max(1, tLine.times.length - 1));
-    return { left: (X(idx, tLine.times.length) / W) * 100, label: fmtAxisTime(tLine.times[idx] ?? Date.now(), range) };
+    let label = fmtAxisTime(tLine.times[idx] ?? Date.now(), range);
+    // Drop a repeat (e.g. a 1D view a few minutes after midnight) so the axis
+    // never reads the same tick four times.
+    if (seenX.has(label)) label = "";
+    else seenX.add(label);
+    return { left: (X(idx, tLine.times.length) / W) * 100, label };
   });
 
   const peers = series.filter((l) => !l.sel);
@@ -401,7 +407,7 @@ function BookChart({ lines, selected, range }: { lines: BookLine[]; selected: st
         ))}
       </div>
       <div className="ana-wx">
-        {xticks.map((xt, i) => (
+        {xticks.filter((xt) => xt.label).map((xt, i) => (
           <span key={i} style={{ left: `${xt.left}%` }}>{xt.label}</span>
         ))}
       </div>
@@ -520,6 +526,7 @@ export function AnalyticView({ ctx, onClose }: { ctx: CardContext; onClose: () =
         range={range}
         setRange={setRange}
         series={series}
+        bookLines={book}
         selInst={selInst}
       />
     );
